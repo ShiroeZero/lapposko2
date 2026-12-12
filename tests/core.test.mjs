@@ -88,20 +88,21 @@ test("render correct original WhatsApp introduction, numbering, and exact closin
   const r=evaluate("2026-12-12");
   const polda=generatePolda(r);
   const polres=generatePolres(r);
-  assert.equal(polda,""); // Polda sudah melapor; file tidak memuat daftar subkode yang wajib dilaporkan.
+  assert.match(polda,/berikut hasil pemeriksaan kekurangan pelaporan tingkat Polda Jawa Timur/);
   assert.doesNotMatch(polres,/Polda Jawa Timur \(1\.7 6\.3\)/);
   assert.match(polres,/\n\n1\. Polres Alfa\n\* Polsek Kosong — belum ada laporan sama sekali/);
   assert.match(polres,/\n\n2\. Polres Beta — belum ada laporan sendiri/);
   assert.match(polres,/\* Polsek Lama — belum ada laporan sama sekali/);
   const tail="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
-  assert.equal(generatePolda(r),"");
+  assert.match(generatePolda(r),/Subkode yang belum dilaporkan tidak dapat ditentukan/);
+  assert.ok(polda.endsWith(tail));
   assert.ok(polres.endsWith(tail));
   assert.doesNotMatch(polres,/\n\nA\. POLRES|\n\nB\. POLSEK|subkode wajib.*belum/);
 });
 test("no roster -> no unjustified absent-unit narrative",()=>{
   const r=analyze({dataRows:rows,rosterRows:[],summaryRows:[],date:"all"});
   assert.equal(r.hasRoster,false);
-  assert.equal(generatePolres(r),"");
+  assert.match(generatePolres(r),/Rincian satuan yang belum melapor tidak dapat ditentukan/);
   assert.ok(r.warnings.some(x=>x.includes("tidak tersedia")));
 });
 test("names shared across Polres stay distinct",()=>{
@@ -128,5 +129,20 @@ test("narasi Polda hanya memuat unit yang benar-benar belum melapor",()=>{
 test("tidak boleh mengarang kekurangan subkode Polda dari subkode yang sudah dilaporkan",()=>{
   const r=evaluate("all");
   assert.deepEqual(r.polda[0].reported,["1.7","6.3"]);
-  assert.equal(generatePolda(r),"");
+  assert.match(generatePolda(r),/Subkode yang belum dilaporkan tidak dapat ditentukan/);
+});
+
+test("Polda reminder is never blank when Polda has reports but mandatory-code source is absent",()=>{
+  const result=evaluate("all");
+  const narrative=generatePolda(result);
+  assert.ok(narrative.length>200);
+  assert.match(narrative,/1\. Polda Jawa Timur — tidak ditemukan satuan tingkat Polda yang sama sekali belum melapor/);
+  assert.doesNotMatch(narrative,/Polda Jawa Timur \(1\.7 6\.3\)/);
+  assert.match(narrative,/Mohon kiranya dilakukan pengecekan dan konfirmasi/);
+});
+test("Polres reminder does not disappear when roster sheet is absent",()=>{
+  const result=analyze({dataRows:rows,rosterRows:[],summaryRows:[],date:"2026-12-12"});
+  const narrative=generatePolres(result);
+  assert.match(narrative,/Rincian satuan yang belum melapor tidak dapat ditentukan/);
+  assert.doesNotMatch(narrative,/Polsek Kosong — belum ada laporan sama sekali/);
 });
