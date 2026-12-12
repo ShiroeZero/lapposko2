@@ -81,7 +81,7 @@ test("numeric zero is not equivalent to blank, missing, or invalid",()=>{
 test("unknown roster counts are not accused as definitely absent",()=>{
   const broken=roster.map(u=>u.Satuan==="Polsek Kosong"?{...u,"Laporan sendiri":""}:u);
   const r=evaluate("all",broken);
-  assert.doesNotMatch(generatePolres(r),/\* Polsek Kosong — belum ada laporan sama sekali/);
+  assert.doesNotMatch(generatePolres(r),/- Polsek Kosong — belum ada laporan sama sekali/);
   assert.ok(r.warnings.some(w=>w.includes("kosong")));
 });
 
@@ -109,10 +109,10 @@ test("Polda narration lists only absent codes, never reported codes",()=>{
 test("Polres/Polsek narrative formats missing codes in original numbered hierarchy",()=>{
   const r=evaluate("2026-12-12");
   const nar=generatePolres(r);
-  assert.match(nar,/\n\n1\. Polres Alfa\n\* Polsek Gondang \(7\.1\)\n\* Polsek Kosong \(3\.1 5\.4 7\.1\) — belum ada laporan sama sekali/);
-  assert.match(nar,/\n\n2\. Polres Beta \(1\.5\) — belum ada laporan sendiri\n\* Polsek Kawi \(3\.1 5\.4\)/);
-  assert.match(nar,/\* Polsek Lama \(3\.1 5\.4 7\.1\) — belum ada laporan sama sekali/);
-  assert.doesNotMatch(nar,/A\. POLRES|B\. POLSEK|\* Polsek Gondang \(3\.1/);
+  assert.match(nar,/\n\n1\. Polres Alfa\n- Polsek Gondang \(7\.1\)\n- Polsek Kosong \(3\.1 5\.4 7\.1\) — belum ada laporan sama sekali/);
+  assert.match(nar,/\n\n2\. Polres Beta \(1\.5\) — belum ada laporan sendiri\n- Polsek Kawi \(3\.1 5\.4\)/);
+  assert.match(nar,/- Polsek Lama \(3\.1 5\.4 7\.1\) — belum ada laporan sama sekali/);
+  assert.doesNotMatch(nar,/A\. POLRES|B\. POLSEK|- Polsek Gondang \(3\.1/);
 });
 test("Polda with no records still has a source-derived missing-code narrative",()=>{
   const withoutPolda=rows.filter(r=>r.Tingkat!=="Polda");
@@ -161,7 +161,7 @@ test("narasi WhatsApp murni, tanpa istilah teknis atau kalimat buatan",()=>{
     assert.ok(narrative.endsWith("Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan."));
   }
   assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
-  assert.match(polres,/\n\* Polsek Gondang \(7\.1\)/);
+  assert.match(polres,/\n- Polsek Gondang \(7\.1\)/);
 });
 
 test("narasi tidak menampilkan Polsek lengkap dan tetap menyertakan kode Polsek belum lengkap",()=>{
@@ -188,7 +188,15 @@ test("narasi tidak menampilkan Polsek lengkap dan tetap menyertakan kode Polsek 
   assert.deepEqual(result.polsek.find(x=>x.name==="Polsek Kurang").notObserved,["3.1"]);
   assert.deepEqual(result.polsek.find(x=>x.name==="Polsek Lengkap").notObserved,[]);
   const narrative=generatePolres(result);
-  assert.match(narrative,/\n\n1\. Polres Alfa\n\* Polsek Kurang \(3\.1\)\n\n/);
+  assert.match(narrative,/\n\n1\. Polres Alfa\n- Polsek Kurang \(3\.1\)\n\n/);
   assert.doesNotMatch(narrative,/Polsek Lengkap/);
   assert.doesNotMatch(narrative,/Polres Beta/);
+});
+
+test("Polsek rows use hyphen, Polres retain numbering and unchanged missing-code content",()=>{
+  const narrative=generatePolres(evaluate("2026-12-12"));
+  assert.match(narrative,/\n\n1\. Polres Alfa\n- Polsek Gondang \(7\.1\)/);
+  assert.match(narrative,/\n- Polsek Kosong \(3\.1 5\.4 7\.1\) — belum ada laporan sama sekali/);
+  assert.match(narrative,/\n\n2\. Polres Beta/);
+  assert.doesNotMatch(narrative,/\n\* Polsek/);
 });
