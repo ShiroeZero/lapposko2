@@ -8,7 +8,7 @@
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
   <link rel="stylesheet" href="./style.css">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=restore-narasi-20261212"></script>
 </head>
 <body>
 <div class="shell">
@@ -63,7 +63,7 @@
         <article class="narrative-panel">
           <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
           <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
-          <div class="warning" id="narrativeNotice" role="status" hidden></div>
+          
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
           <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
           <p class="caption">Kata “belum tercatat” mengacu pada file yang diunggah, bukan kepastian bahwa kegiatan tidak dilaksanakan.</p>
