@@ -1,182 +1,260 @@
-// LAPHAR MONITORING QW
-// Single source of truth: uploaded Excel file. No benchmark, previous-day comparison, or mandatory-code list.
+// LAPHAR Monitoring Quick Wins — Excel Posko as the only source of truth.
+// This module DOES NOT mutate source rows, assume mandatory QW codes, or compare previous reports.
 
 export function compareCode(a,b) {
-  const [am,an]=a.split(".").map(Number),[bm,bn]=b.split(".").map(Number);
-  return am-bm || an-bn;
+  const [x,y]=String(a).split(".").map(Number);
+  const [z,w]=String(b).split(".").map(Number);
+  return x-z || y-w;
 }
 export function parseCodes(value) {
-  const matches=String(value??"").match(/(?:QW\s*)?[1-8]\s*[.]\s*[0-9]{1,2}/gi)||[];
-  return [...new Set(matches.map(s=>s.replace(/QW\s*/ig,"").replace(/\s/g,"")))].sort(compareCode);
+  const codes=String(value??"").match(/(?:QW\s*)?[1-8]\s*\.\s*[0-9]{1,2}/gi)||[];
+  return [...new Set(codes.map(v=>v.replace(/QW\s*/ig,"").replace(/\s/g,"")))].sort(compareCode);
 }
 export function normalizeCode(value) {return parseCodes(value)[0]||"";}
 export function normalizeDate(value) {
-  if(value instanceof Date && !Number.isNaN(value.getTime())) {
+  if(value instanceof Date&&!Number.isNaN(value.getTime()))
     return [value.getFullYear(),String(value.getMonth()+1).padStart(2,"0"),String(value.getDate()).padStart(2,"0")].join("-");
-  }
-  const s=String(value??"").trim();
-  const iso=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  const v=String(value??"").trim();
+  const iso=v.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
   if(iso)return iso[1]+"-"+iso[2].padStart(2,"0")+"-"+iso[3].padStart(2,"0");
-  const local=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  const local=v.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
   if(local)return local[3]+"-"+local[2].padStart(2,"0")+"-"+local[1].padStart(2,"0");
   return "";
 }
-function norm(v){return String(v??"").trim().replace(/\s+/g," ");}
-function get(row,fields) {
-  for(const key of fields)if(row[key]!==undefined && row[key]!==null)return row[key];
-  return "";
+const clean=x=>String(x??"").trim().replace(/\s+/g," ");
+const norm=x=>clean(x).toLocaleLowerCase("id");
+function field(row,names){
+  if(!row||typeof row!=="object")return {present:false,value:undefined};
+  const keys=Object.keys(row);
+  for(const name of names){
+    const key=keys.find(k=>norm(k)===norm(name));
+    if(key!==undefined)return {present:true,value:row[key]};
+  }
+  return {present:false,value:undefined};
 }
-function levelOf(v){
-  const s=norm(v).toLocaleLowerCase("id");
-  if(s==="polda")return "polda";
-  if(["polres","polresta","polrestabes"].includes(s))return "polres";
-  if(s==="polsek")return "polsek";
+const get=(row,names)=>field(row,names).value;
+export function numericField(row,name){
+  const item=field(row,[name]);
+  if(!item.present)return {state:"unavailable",value:null};
+  if(item.value===undefined||item.value===null||String(item.value).trim()==="")
+    return {state:"blank",value:null};
+  if(typeof item.value==="boolean")return {state:"invalid",value:null};
+  const text=String(item.value).trim();
+  if(!/^\d+$/.test(text))return {state:"invalid",value:null};
+  return {state:"number",value:Number(text)};
+}
+function levelOf(value){
+  const t=norm(value);
+  if(t==="polda")return "polda";
+  if(["polres","polresta","polrestabes"].includes(t))return "polres";
+  if(t==="polsek")return "polsek";
   return "";
 }
 function identity(row){
-  const level=levelOf(get(row,["Tingkat","tingkat","Level"]));
-  const polda=norm(get(row,["Polda","polda"]))||"Polda Jawa Timur";
-  const polres=norm(get(row,["Polres","polres","Polres induk","Induk Polres"]));
-  const polsek=norm(get(row,["Polsek","polsek"]));
-  const named=norm(get(row,["Satuan","satuan","Nama Satuan"]));
-  const name=named||(level==="polda"?polda:level==="polres"?polres:polsek);
-  return {level,name,polres:level==="polsek"?polres:level==="polres"?(polres||name):"",polda};
+  const level=levelOf(get(row,["Tingkat","Level"]));
+  const polda=clean(get(row,["Polda"]));
+  const polres=clean(get(row,["Polres","Polres induk","Induk Polres"]));
+  const polsek=clean(get(row,["Polsek"]));
+  const name=clean(get(row,["Satuan","Nama satuan"]))||
+    (level==="polda"?polda:level==="polres"?polres:level==="polsek"?polsek:"");
+  return {level,name,polda,polres:level==="polres"?(polres||name):level==="polsek"?polres:""};
 }
-function unitKey(u){
-  const parent=u.level==="polsek"?norm(u.polres).toLocaleLowerCase("id")+"|":"";
-  return u.level+"|"+parent+norm(u.name).toLocaleLowerCase("id");
+function unitKey(u) {
+  // Polsek with equal names in different Polres are distinct entities.
+  return u.level+"|"+(u.level==="polsek"?norm(u.polres)+"|":"")+norm(u.name);
 }
-function sortUnits(a,b){
-  return a.name.localeCompare(b.name,"id",{sensitivity:"base"}) || a.polres.localeCompare(b.polres,"id",{sensitivity:"base"});
-}
+const byName=(a,b)=>a.name.localeCompare(b.name,"id",{sensitivity:"base"});
+const ownPresent=u=>u.rowCount>0;
+const countBy=(arr,test)=>arr.filter(test).length;
+const totalBy=(arr,key)=>arr.reduce((sum,u)=>sum+(u[key]||0),0);
 
-export function analyze({dataRows,rosterRows=[],date="all"}) {
-  if(!Array.isArray(dataRows)||!dataRows.length)throw new Error("Sheet Data kosong atau tidak tersedia.");
-  const dates=[...new Set(dataRows.map(row=>normalizeDate(get(row,["Tanggal kegiatan","Tanggal Kegiatan","Tanggal"]))).filter(Boolean))].sort();
-  if(!dates.length)throw new Error("Kolom Tanggal kegiatan tidak tersedia.");
-  const selectedDate=date==="all"?"all":date||"all";
-  if(selectedDate!=="all"&&!dates.includes(selectedDate))throw new Error("Tanggal tersebut tidak ada dalam Excel.");
-  const hasRoster=Array.isArray(rosterRows)&&rosterRows.some(row=>identity(row).level&&identity(row).name);
-  const map=new Map();
-  let malformed=0,unknownParent=0;
-  const upsert=id=>{
+export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
+  if(!Array.isArray(dataRows)||!dataRows.length)throw Error("Sheet Data kosong atau tidak tersedia.");
+  const sourceDates=[...new Set(dataRows.map(r=>normalizeDate(get(r,["Tanggal kegiatan","Tanggal"]))).filter(Boolean))].sort();
+  if(!sourceDates.length)throw Error("Tanggal kegiatan tidak ditemukan di sheet Data.");
+  const selected=date==="all"||!date?"all":normalizeDate(date);
+  if(selected!=="all"&&!sourceDates.includes(selected))throw Error("Tanggal pilihan tidak terdapat pada Data.");
+  const hasRoster=Array.isArray(rosterRows)&&rosterRows.some(r=>identity(r).level&&identity(r).name);
+  const units=new Map(), warnings=[];
+  function upsert(id,isRoster=false) {
     if(!id.level||!id.name)return null;
     const k=unitKey(id);
-    if(!map.has(k))map.set(k,{...id,codes:new Set(),ids:new Set(),rowCount:0,reportCount:0,reported:[],sheetReported:null});
-    return map.get(k);
-  };
+    if(!units.has(k))units.set(k,{
+      ...id,registered:false,codes:new Set(),reportIds:new Set(),missingIds:0,
+      rowCount:0,reportCount:0,reported:[],branchCount:0,branchRowCount:0,
+      excelOwn:{state:"unavailable",value:null},excelBranch:{state:"unavailable",value:null},
+      excelRows:{state:"unavailable",value:null},excelBranchRows:{state:"unavailable",value:null}
+    });
+    const unit=units.get(k);
+    if(isRoster){
+      unit.registered=true;
+      unit.excelOwn=numericField(isRoster,"Laporan sendiri");
+      unit.excelBranch=numericField(isRoster,"Laporan jajaran");
+      unit.excelRows=numericField(isRoster,"Baris sendiri");
+      unit.excelBranchRows=numericField(isRoster,"Baris jajaran");
+    }
+    return unit;
+  }
+  let blankRosterNames=0;
   for(const row of rosterRows){
-    const id=identity(row),u=upsert(id);
-    if(u)u.sheetReported=Number(get(row,["Laporan sendiri"]))||0;
+    if(!upsert(identity(row),row))blankRosterNames++;
   }
-  for(const row of dataRows)upsert(identity(row));
-  let selectedRows=0,latest="";
-  dataRows.forEach((row,i)=>{
-    const rowDate=normalizeDate(get(row,["Tanggal kegiatan","Tanggal Kegiatan","Tanggal"]));
-    if(selectedDate!=="all"&&rowDate!==selectedDate)return;
-    selectedRows++;
-    const id=identity(row);
-    const u=upsert(id);
-    if(!u){malformed++;return;}
-    if(u.level==="polsek"&&!u.polres)unknownParent++;
-    const code=normalizeCode(get(row,["Kode","kode","Subkode","Sub Kode"]));
-    if(code)u.codes.add(code);
-    const reportId=norm(get(row,["ID laporan utama","ID Laporan Utama","ID laporan"]));
-    u.ids.add(reportId||"baris-"+i);
-    u.rowCount++;
-    const time=norm(get(row,["Tanggal lapor (WIB)","Tanggal lapor","Waktu lapor"]));
-    if(time>latest)latest=time;
+  const filtered=dataRows.filter(r=>selected==="all"||normalizeDate(get(r,["Tanggal kegiatan","Tanggal"]))===selected);
+  let malformed=0,missingIdRows=0,missingDateRows=0,noParent=0,latest="";
+  filtered.forEach((row,i)=>{
+    const day=normalizeDate(get(row,["Tanggal kegiatan","Tanggal"]));
+    if(!day)missingDateRows++;
+    const id=identity(row),unit=upsert(id);
+    if(!unit){malformed++;return;}
+    if(unit.level==="polsek"&&!unit.polres)noParent++;
+    unit.rowCount++;
+    const rawId=clean(get(row,["ID laporan utama","ID laporan"]));
+    if(rawId)unit.reportIds.add(rawId); else{unit.missingIds++;missingIdRows++;}
+    const code=normalizeCode(get(row,["Kode","Subkode","Sub Kode"]));
+    if(code)unit.codes.add(code);
+    const reportedAt=clean(get(row,["Tanggal lapor (WIB)","Tanggal lapor","Waktu lapor"]));
+    if(reportedAt>latest)latest=reportedAt;
   });
-  for(const u of map.values()){
-    u.reportCount=u.ids.size;
-    u.reported=[...u.codes].sort(compareCode);
+  for(const unit of units.values()){
+    unit.reportCount=unit.reportIds.size;
+    unit.reported=[...unit.codes].sort(compareCode);
   }
-  const polda=[...map.values()].filter(u=>u.level==="polda").sort(sortUnits);
-  const polres=[...map.values()].filter(u=>u.level==="polres").sort(sortUnits);
-  const polsek=[...map.values()].filter(u=>u.level==="polsek").sort(sortUnits);
+  const polda=[...units.values()].filter(u=>u.level==="polda").sort(byName);
+  const polres=[...units.values()].filter(u=>u.level==="polres").sort(byName);
+  const polsek=[...units.values()].filter(u=>u.level==="polsek").sort(byName);
   const children=new Map();
-  for(const u of polsek){
-    const parent=norm(u.polres).toLocaleLowerCase("id");
-    if(!children.has(parent))children.set(parent,[]);
-    children.get(parent).push(u);
+  for(const unit of polsek){
+    const k=norm(unit.polres);
+    if(!children.has(k))children.set(k,[]);
+    children.get(k).push(unit);
   }
-  for(const list of children.values())list.sort(sortUnits);
-  const warnings=[];
-  if(!hasRoster)warnings.push("Tidak ada daftar satuan pada sheet 'Satuan tanpa laporan'. Hanya satuan yang muncul dalam Data dapat diidentifikasi; daftar satuan tanpa laporan tidak lengkap.");
-  if(dates.length>1)warnings.push("Excel memuat "+dates.length+" tanggal kegiatan ("+dates[0]+" s.d. "+dates.at(-1)+"). Pilih Semua tanggal untuk cakupan seluruh file atau satu tanggal tertentu.");
-  if(malformed)warnings.push(malformed+" baris tidak memiliki Tingkat/Satuan yang dapat dikenali.");
-  if(unknownParent)warnings.push(unknownParent+" baris Polsek tidak memiliki nama Polres induk.");
-  if(polres.length!==39)warnings.push("Dalam Excel terdeteksi "+polres.length+" Polres. Pastikan cakupan satuan sesuai kebutuhan.");
-  if(selectedDate==="all"&&hasRoster){
-    const mismatch=[...map.values()].filter(u=>u.sheetReported!==null && u.sheetReported!==u.reportCount);
-    if(mismatch.length)warnings.push("Ditemukan "+mismatch.length+" perbedaan antara hitungan unik laporan Data dan kolom Laporan sendiri pada sheet daftar satuan. Angka pada aplikasi dihitung dari ID laporan di Data.");
+  for(const arr of children.values())arr.sort(byName);
+  // Semantics of Posko Excel: Laporan jajaran includes own reports + descendants.
+  for(const u of polsek){u.branchCount=u.reportCount;u.branchRowCount=u.rowCount;}
+  for(const u of polres){
+    const child=children.get(norm(u.name))||[];
+    u.branchCount=u.reportCount+totalBy(child,"reportCount");
+    u.branchRowCount=u.rowCount+totalBy(child,"rowCount");
   }
-  const countReported=arr=>arr.filter(u=>u.reportCount>0).length;
-  return {
-    date:selectedDate,dates,latest,selectedRows,hasRoster,warnings,
-    polda,polres,polsek,children,
+  for(const u of polda){
+    const own=polres.filter(x=>!u.polda||!x.polda||norm(x.polda)===norm(u.polda));
+    const extras=polsek.filter(x=>!own.some(parent=>norm(parent.name)===norm(x.polres)));
+    u.branchCount=u.reportCount+totalBy(own,"branchCount")+totalBy(extras,"reportCount");
+    u.branchRowCount=u.rowCount+totalBy(own,"branchRowCount")+totalBy(extras,"rowCount");
+  }
+  const all=[...units.values()];
+  const unknownUnits=all.filter(u=>!u.registered);
+  if(!hasRoster)warnings.push("Sheet 'Satuan tanpa laporan' tidak tersedia atau tidak memiliki satuan. Satuan yang belum pernah melapor tidak dapat diidentifikasi lengkap.");
+  else if(unknownUnits.length)warnings.push(unknownUnits.length+" satuan pada Data tidak ditemukan di daftar satuan Excel.");
+  if(blankRosterNames)warnings.push(blankRosterNames+" baris daftar satuan tanpa jenjang/nama yang dapat dikenali.");
+  if(malformed)warnings.push(malformed+" baris Data tidak memiliki jenjang/nama satuan yang dapat dikenali.");
+  if(noParent)warnings.push(noParent+" baris Polsek tidak memuat Polres induk.");
+  if(missingIdRows)warnings.push(missingIdRows+" baris tidak mempunyai ID laporan utama. Jumlah laporan unik tidak bisa diverifikasi sepenuhnya; status ada/tidaknya baris tetap dapat dibaca.");
+  if(missingDateRows)warnings.push(missingDateRows+" baris Data tanpa tanggal kegiatan.");
+  if(sourceDates.length>1)warnings.push("Excel memuat tanggal "+sourceDates[0]+" sampai "+sourceDates.at(-1)+". Hasil dapat dipilih untuk semua tanggal atau satu tanggal kegiatan.");
+  if(selected==="all"&&hasRoster){
+    let ownMismatch=0,branchMismatch=0,rowMismatch=0,blank=0,unavailable=0,invalid=0;
+    for(const u of all.filter(x=>x.registered)){
+      for(const m of [u.excelOwn,u.excelBranch,u.excelRows,u.excelBranchRows]){
+        if(m.state==="blank")blank++;
+        else if(m.state==="unavailable")unavailable++;
+        else if(m.state==="invalid")invalid++;
+      }
+      if(u.excelOwn.state==="number"&&u.missingIds===0&&u.excelOwn.value!==u.reportCount)ownMismatch++;
+      if(u.excelBranch.state==="number"&&u.excelBranch.value!==u.branchCount&&u.missingIds===0)branchMismatch++;
+      if(u.excelRows.state==="number"&&u.excelRows.value!==u.rowCount)rowMismatch++;
+    }
+    if(ownMismatch)warnings.push(ownMismatch+" selisih nilai Laporan sendiri antara Data dan daftar satuan.");
+    if(branchMismatch)warnings.push(branchMismatch+" selisih nilai Laporan jajaran antara Data dan daftar satuan.");
+    if(rowMismatch)warnings.push(rowMismatch+" selisih Baris sendiri antara Data dan daftar satuan.");
+    if(blank||unavailable||invalid)warnings.push("Kolom hitungan daftar satuan: "+blank+" kosong, "+unavailable+" tidak tersedia, "+invalid+" tidak valid. Ketiganya tidak disamakan dengan nol.");
+  }
+  const groups={polda,polres,polsek};
+  const summary=[];
+  for(const level of ["polda","polres","polsek"]){
+    const list=groups[level],count=list.length;
+    const ownReported=countBy(list,ownPresent);
+    const branchReported=countBy(list,u=>u.branchRowCount>0);
+    const source=summaryRows.find(row=>levelOf(get(row,["Tingkat"]))===level);
+    const excelSummary=source?{
+      active:numericField(source,"Satuan aktif"),
+      withReport:numericField(source,"Satuan dengan laporan"),
+      withoutReport:numericField(source,"Satuan tanpa laporan")
+    }:null;
+    summary.push({
+      level,total:count,
+      ownReported,ownMissing:count-ownReported,
+      branchReported,branchMissing:count-branchReported,
+      excelSummary
+    });
+    if(selected==="all"&&excelSummary){
+      const fields=[[excelSummary.active,count,"Satuan aktif"],[excelSummary.withReport,branchReported,"Satuan dengan laporan"],[excelSummary.withoutReport,count-branchReported,"Satuan tanpa laporan"]];
+      for(const [metric,computed,label] of fields)
+        if(metric.state==="number"&&metric.value!==computed)
+          warnings.push("Ringkasan satuan Excel berbeda pada "+level+" / "+label+": Excel "+metric.value+", hitungan Data "+computed+".");
+    }
+  }
+  return{
+    date:selected,dates:sourceDates,latest,selectedRows:filtered.length,
+    hasRoster,hasSummary:summary.some(x=>!!x.excelSummary),warnings,
+    polda,polres,polsek,children,summary,
     stats:{
-      poldaTotal:polda.length,poldaReported:countReported(polda),poldaNoReport:polda.length-countReported(polda),
-      poldaReports:polda.reduce((n,u)=>n+u.reportCount,0),
-      polresTotal:polres.length,polresReported:countReported(polres),polresNoReport:polres.length-countReported(polres),
-      polsekTotal:polsek.length,polsekReported:countReported(polsek),polsekNoReport:polsek.length-countReported(polsek)
+      poldaReports:totalBy(polda,"reportCount"),
+      polresOwnMissing:countBy(polres,u=>!ownPresent(u)),
+      polresBranchMissing:countBy(polres,u=>u.branchRowCount===0),
+      polsekOwnMissing:countBy(polsek,u=>!ownPresent(u)),
+      poldaMissing:countBy(polda,u=>!ownPresent(u)),
+      units:all.length,rows:filtered.length
     }
   };
 }
-// Redaksi pengingat dipertahankan mengikuti contoh asli pengguna.
-// Bagian yang menyatakan kekurangan SUBKODE berdasarkan pembanding tidak boleh
-// diterbitkan dari Excel berisi laporan masuk saja; hanya status yang terbukti.
-function hariDanTanggal(iso) {
-  const d = new Date(iso + "T00:00:00Z");
-  if (Number.isNaN(d.getTime())) return iso;
-  const hari = new Intl.DateTimeFormat("id-ID", {weekday:"long",timeZone:"UTC"}).format(d);
-  const tanggal = new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"2-digit",year:"numeric",timeZone:"UTC"}).format(d);
-  return hari + ", " + tanggal;
-}
-function cakupanTanggal(result) {
-  if (result.date !== "all") return hariDanTanggal(result.date);
-  if (result.dates.length === 1) return hariDanTanggal(result.dates[0]);
-  return hariDanTanggal(result.dates[0]) + " s.d. " + hariDanTanggal(result.dates.at(-1));
-}
-function jamLaporan(result) {
-  const text = String(result.latest || "");
-  return text.match(/(?:\s|T)(\d{2}:\d{2})(?::\d{2})?/)?.[1] ||
-    text.match(/^(\d{2}:\d{2})(?::\d{2})?/)?.[1] || "tidak tersedia";
-}
-function pembuka(result, jenis) {
-  const lead = "Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari " +
-    cakupanTanggal(result) + ", hingga pukul " + jamLaporan(result).replace(":",".") + " WIB, ";
-  return lead + (jenis === "polda"
-    ? "berikut rincian pelaporan tingkat Polda Jawa Timur berdasarkan data Excel:"
-    : "berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melapor berdasarkan data Excel:");
-}
-const penutup = "Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
 
-export function generatePolda(result) {
-  if (!result) return "";
-  const lines = result.polda.length
-    ? result.polda.map(u => u.reportCount > 0
-      ? u.name + (u.reported.length ? " (" + u.reported.join(" ") + ")" : "")
-      : u.name + " — belum ada laporan sama sekali")
-    : ["Data pelaporan tingkat Polda tidak tercantum dalam Excel."];
-  return pembuka(result,"polda") + "\n\n" + lines.join("\n") + "\n\n" + penutup;
+function hariTanggal(iso){
+  const d=new Date(iso+"T00:00:00Z");
+  if(Number.isNaN(d.getTime()))return iso;
+  return new Intl.DateTimeFormat("id-ID",{weekday:"long",timeZone:"UTC"}).format(d)+", "+
+    new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"UTC"}).format(d);
 }
-export function generatePolres(result,selectedPolres="") {
-  if (!result) return "";
-  const units = selectedPolres
-    ? result.polres.filter(u=>u.name===selectedPolres)
-    : result.polres;
-  const blocks = [];
-  units.forEach(u=>{
-    const children = result.children.get(u.name.toLocaleLowerCase("id")) || [];
-    const absent = children.filter(s=>s.reportCount===0);
-    if (u.reportCount > 0 && absent.length === 0) return;
-    const lines=[(blocks.length+1)+". "+u.name+(u.reportCount===0?" — belum ada laporan sama sekali":"")];
-    absent.forEach(s=>lines.push("* "+s.name+" — belum ada laporan sama sekali"));
-    blocks.push(lines.join("\n"));
-  });
-  const content = blocks.length
-    ? blocks.join("\n\n")
-    : "Tidak ditemukan Polres atau Polsek yang belum memiliki laporan sendiri pada data satuan yang tercantum dalam Excel.";
-  return pembuka(result,"polres") + "\n\n" + content + "\n\n" + penutup;
+function tanggalCakupan(result){
+  if(result.date!=="all")return hariTanggal(result.date);
+  if(result.dates.length===1)return hariTanggal(result.dates[0]);
+  return hariTanggal(result.dates[0])+" s.d. "+hariTanggal(result.dates.at(-1));
+}
+function jam(result) {
+  const t=String(result.latest||"");
+  const time=t.match(/(?:\s|T)(\d{2}:\d{2})(?::\d{2})?/)?.[1]||
+    t.match(/^(\d{2}:\d{2})(?::\d{2})?/)?.[1];
+  return time?time.replace(":","."):"tidak tersedia";
+}
+function pembuka(result,type){
+  const start="Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
+    tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
+  return start+(type==="polda"
+    ?"berikut rincian tingkat Polda Jawa Timur yang telah tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:"
+    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:");
+}
+const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
+
+export function generatePolda(result){
+  if(!result)return "";
+  const lines=result.polda.map((u,i)=>(i+1)+". "+u.name+
+    (u.rowCount>0?(u.reported.length?" ("+u.reported.join(" ")+")":""):
+      " — belum ada laporan sendiri"));
+  if(!lines.length)return "";
+  return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
+}
+export function generatePolres(result,selectedPolres=""){
+  if(!result||!result.hasRoster)return "";
+  const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
+  const sections=[];
+  for(const u of units){
+    const absent=(result.children.get(norm(u.name))||[]).filter(s=>!ownPresent(s));
+    if(ownPresent(u)&&!absent.length)continue;
+    const lines=[(sections.length+1)+". "+u.name+(!ownPresent(u)
+      ?(u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"):"")];
+    for(const s of absent)lines.push("* "+s.name+" — belum ada laporan sama sekali");
+    sections.push(lines.join("\n"));
+  }
+  if(!sections.length)return pembuka(result,"polres")+"\n\nTidak ditemukan Polres atau Polsek tanpa laporan sendiri dalam file.\n\n"+penutup;
+  return pembuka(result,"polres")+"\n\n"+sections.join("\n\n")+"\n\n"+penutup;
 }
