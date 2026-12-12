@@ -287,7 +287,7 @@ export function generatePolres(result,selectedPolres=""){
       .filter(s=>s.notObserved.length>0||confirmedMissingOwn(s,result));
     if(u.notObserved.length===0&&!confirmedMissingOwn(u,result)&&!children.length)continue;
     const lines=[(blocks.length+1)+". "+u.name+codeSuffix(u,result)];
-    for(const s of children)lines.push("* "+s.name+codeSuffix(s,result));
+    for(const s of children)lines.push("- "+s.name+codeSuffix(s,result));
     blocks.push(lines.join("\n"));
   }
   const body=blocks.length?blocks.join("\n\n"):
