@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0d2142">
   <meta name="description" content="Pemeriksa pelaporan Quick Wins Polda Jatim, berbasis Excel, gratis dan diproses di browser.">
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
-  <link rel="stylesheet" href="./style.css?v=polsek-codes-20261212">
+  <link rel="stylesheet" href="./style.css?v=jadwal-qw-20261212">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=polsek-codes-20261212"></script>
+  <script type="module" src="./app.js?v=jadwal-qw-20261212"></script>
 </head>
 <body>
 <div class="shell">
@@ -18,7 +18,7 @@
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca seluruh sheet Data, Satuan tanpa laporan, dan Ringkasan satuan; memisahkan laporan sendiri serta laporan jajaran Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca seluruh sheet Data, Satuan tanpa laporan, dan Ringkasan satuan; memisahkan laporan sendiri serta laporan jajaran Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>narasi jadwal harian serta dua narasi pengingat satuan</b> yang siap disalin ke WhatsApp.</p></div>
       <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
@@ -35,7 +35,7 @@
 
     <section id="emptyState" class="empty-state">
       <div class="empty-symbol">▤</div><h3>Siap memeriksa laporan</h3>
-      <p>Gunakan Excel dengan lembar <b>Data</b> dan, untuk mengetahui satuan tanpa laporan, <b>Satuan tanpa laporan</b>. Dua jenis narasi akan terbentuk setelah file diproses.</p>
+      <p>Gunakan Excel dengan lembar <b>Data</b> dan, untuk mengetahui satuan tanpa laporan, <b>Satuan tanpa laporan</b>. Narasi jadwal kegiatan dan dua narasi satuan tersedia setelah file diproses.</p>
     </section>
 
     <section id="results" hidden>
@@ -51,6 +51,24 @@
         <div class="report-head"><div><div class="eyebrow">VERIFIKASI DARI EXCEL POSKO</div><h2>Ringkasan satuan</h2></div><p>Status jajaran mencakup laporan sendiri dan laporan satuan di bawahnya.</p></div>
         <div class="table-scroll"><table class="status-table"><thead><tr><th>Jenjang</th><th>Satuan aktif</th><th>Dengan laporan (jajaran)</th><th>Tanpa laporan (jajaran)</th><th>Dengan laporan sendiri</th><th>Tanpa laporan sendiri</th></tr></thead><tbody id="poskoSummaryBody"></tbody></table></div>
         <p class="caption" id="sourceScope"></p>
+      </section>
+
+
+      <section class="schedule-section" aria-labelledby="scheduleTitle">
+        <div class="report-head"><div><div class="eyebrow">PENGINGAT KEGIATAN HARI INI</div><h2 id="scheduleTitle">Jadwal pelaporan Quick Wins</h2></div><p>Disusun menurut tanggal kegiatan yang dipilih.</p></div>
+        <article class="narrative-panel schedule-panel">
+          <div class="panel-title">
+            <div><h3>Narasi kegiatan harian</h3><small id="scheduleMeta">Menunggu hasil pemeriksaan tanggal kegiatan</small></div>
+            <span class="source-mark">JADWAL</span>
+          </div>
+          <div id="scheduleWarning" class="warning" role="status" hidden></div>
+          <textarea id="scheduleNarrative" readonly spellcheck="false" aria-label="Narasi jadwal kegiatan Quick Wins"></textarea>
+          <div class="actions">
+            <button id="copyScheduleBtn" class="primary" type="button">Salin Narasi Jadwal</button>
+            <button id="downloadScheduleBtn" class="secondary" type="button">Unduh .txt</button>
+          </div>
+          <p class="caption">Jadwal mengikuti contoh kegiatan yang telah diberikan, bukan disimpulkan dari jumlah laporan Excel. Hari tanpa jadwal mingguan yang terkonfirmasi tidak dibuatkan narasi otomatis.</p>
+        </article>
       </section>
 
       <div class="report-head"><div><div class="eyebrow">DUA LAPORAN TERPISAH</div><h2>Narasi pengingat</h2></div><p>Data laporan sendiri tidak digabung dengan laporan jajaran.</p></div>
