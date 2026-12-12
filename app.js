@@ -1,4 +1,4 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=observed-subcodes-v2-20261212";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narasi-murni-20261212";
 
 const $=id=>document.getElementById(id);
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
