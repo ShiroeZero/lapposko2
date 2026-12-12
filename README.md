@@ -9,6 +9,8 @@ Aplikasi statis **tanpa VPS, tanpa backend, tanpa pembayaran** untuk memeriksa E
 
 **Tidak memakai daftar pembanding subkode, kewajiban pelaporan buatan, tanggal sebelumnya, atau aturan eksternal.**
 
+Aplikasi hanya menyatakan apa yang terlihat pada file. **Narasi WhatsApp mengikuti redaksi dan bentuk contoh asli pengguna:** pembuka satu paragraf, daftar satuan (Polres bernomor dan Polsek bertanda `*`), serta penutup yang sama persis. Tidak ditambahkan judul A/B, ringkasan baru, atau catatan tambahan di dalam narasi. Hanya informasi dinamis (tanggal, waktu, nama satuan, dan subkode yang memang tercatat) yang mengikuti Excel. **Satu klausa yang menyatakan kekurangan subkode dari pembanding tidak dipakai**, karena file laporan masuk saja tidak dapat membuktikannya.
+
 Aplikasi hanya menyatakan apa yang terlihat pada file:
 - **Sudah melapor**: ada satu atau lebih **ID laporan sendiri** di sheet \`Data\`.
 - **Belum melapor**: terdaftar di sheet \`Satuan tanpa laporan\`, tetapi **tidak memiliki satu pun laporan sendiri** dalam cakupan tanggal yang dipilih.
