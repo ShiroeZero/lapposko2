@@ -28,6 +28,7 @@ Untuk menjalankan lokal dari folder kode: \`python -m http.server 8000\`, lalu b
 4. Periksa **Pengaturan pembanding subkode**; ubah sesuai jukrah dan periode yang berlaku, kemudian klik **Terapkan pembanding**.
 5. Pilih tab **Satker Polda** atau **Polres & Polsek jajaran**.
 6. Klik **Salin Narasi** atau **Unduh .txt**. Untuk Polres, dapat memilih satu wilayah atau seluruh jajaran.
+7. Pada tabel **Status pelaporan setiap satuan**, pilih **Polsek / Polres / Polda** dan filter **Sudah melapor / Belum melapor**; gunakan pencarian nama satuan atau Polres induk. Klik **Unduh daftar CSV** untuk mendapatkan seluruh nama dan status satuan.
 
 **Penting**: pencarian pada daftar satuan hanya menyaring tampilan; narasi Polres tetap memuat semua wilayah kecuali wilayah dipilih melalui menu **Pilih wilayah**.
 
@@ -37,7 +38,7 @@ Untuk menjalankan lokal dari folder kode: \`python -m http.server 8000\`, lalu b
 - Sheet **Satuan tanpa laporan**: daftar seluruh satuan (\`Satuan\`, \`Tingkat\`, \`Polres\`, \`Polsek\`) untuk mendeteksi Polres/Polsek **tanpa laporan sama sekali**.
 - Sheet **Ringkasan satuan** bersifat opsional; aplikasi menghitung ulang berdasarkan baris \`Data\` dan roster.
 
-\`Tingkat\` harus bernilai **Polda**, **Polres**, atau **Polsek**. **Laporan Polsek tidak dihitung sebagai laporan Polres sendiri.** \`ID laporan utama\` dipakai untuk menghitung jumlah laporan berbeda, sedangkan subkode dihitung menurut kemunculan \`Kode\`.
+\`Tingkat\` harus bernilai **Polda**, **Polres**, atau **Polsek**. **Laporan Polsek tidak dihitung sebagai laporan Polres sendiri.** Satuan diidentifikasi berdasarkan jenjang, nama, dan untuk Polsek juga **Polres induk**, agar nama-nama yang sama di Polres berbeda tidak tergabung. \`ID laporan utama\` dipakai untuk menghitung jumlah laporan berbeda, sedangkan subkode dihitung menurut kemunculan \`Kode\`.
 
 Jika sheet roster tidak ada, aplikasi hanya dapat membandingkan satuan yang ada pada sheet Data. Satuan yang sama sekali tidak pernah muncul **tidak boleh disimpulkan telah melapor**.
 
