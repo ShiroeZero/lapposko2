@@ -2,6 +2,61 @@ import {analyze,generatePolda,generatePolres} from "./core.mjs?v=polsek-strip-20
 import {getScheduleFromExcel} from "./schedule.mjs?v=excel-theme-20261212";
 
 const $=id=>document.getElementById(id);
+function setupPWA(){
+  const installButton=$("installAppBtn");
+  const help=$("installHelpDialog");
+  const closeHelp=$("installHelpClose");
+  if(!installButton||!help||!closeHelp)return;
+  let deferredInstall=null;
+  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||
+    window.navigator.standalone===true;
+  const refresh=()=>{
+    installButton.hidden=standalone()||
+      !(/Android/i.test(navigator.userAgent)||deferredInstall);
+  };
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();
+    deferredInstall=event;
+    refresh();
+  });
+  window.addEventListener("appinstalled",()=>{
+    deferredInstall=null;
+    installButton.hidden=true;
+  });
+  installButton.addEventListener("click",async()=>{
+    if(standalone()){installButton.hidden=true;return;}
+    if(deferredInstall){
+      const event=deferredInstall;
+      deferredInstall=null;
+      try{
+        await event.prompt();
+        const response=await event.userChoice;
+        if(response?.outcome==="accepted"){installButton.hidden=true;return;}
+      }catch(error){console.warn("Install prompt unavailable:",error);}
+      refresh();
+      return;
+    }
+    if(typeof help.showModal==="function")help.showModal();
+    else help.hidden=false;
+  });
+  closeHelp.addEventListener("click",()=>{
+    if(typeof help.close==="function")help.close();
+    else help.hidden=true;
+  });
+  help.addEventListener("click",event=>{
+    if(event.target===help && typeof help.close==="function")help.close();
+  });
+  refresh();
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",()=>{
+      navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>{
+        console.warn("Offline shell unavailable:",error);
+      });
+    });
+  }
+}
+setupPWA();
+
 function setupTheme(){
   const button=$("themeToggle");
   if(!button)return;
