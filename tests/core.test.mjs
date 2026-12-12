@@ -124,7 +124,7 @@ test("Polda with no records still has a source-derived missing-code narrative",(
 test("no roster -> no unjustified claims about absent Polres",()=>{
   const r=analyze({dataRows:rows,rosterRows:[],summaryRows:[],date:"all"});
   assert.equal(r.hasRoster,false);
-  assert.match(generatePolres(r),/Daftar satuan Polres dan Polsek tidak tersedia dalam file sumber/);
+  assert.match(generatePolres(r),/Rincian Polres dan Polsek belum tersedia/);
 });
 test("zero, empty and unavailable keep separate meanings; no invented code when universe is empty",()=>{
   assert.deepEqual(numericField({"Laporan sendiri":0},"Laporan sendiri"),{state:"number",value:0});
@@ -156,7 +156,7 @@ test("narasi WhatsApp murni, tanpa istilah teknis atau kalimat buatan",()=>{
   const polda=generatePolda(r),polres=generatePolres(r);
   for(const narrative of [polda,polres]){
     assert.match(narrative,/^Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins/);
-    assert.doesNotMatch(narrative,/\bsubkode\b|berdasarkan data|file sumber|pembanding|Excel|AI|kecerdasan buatan/i);
+    assert.doesNotMatch(narrative,/\bsubkode\b|berdasarkan data|file sumber|pembanding|Excel|\bAI\b|kecerdasan buatan/i);
     assert.match(narrative,/hingga pukul 09\.12 WIB,/);
     assert.ok(narrative.endsWith("Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan."));
   }
