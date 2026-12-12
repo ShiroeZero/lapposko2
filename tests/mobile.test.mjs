@@ -68,3 +68,11 @@ test("complete units are filtered out by default, missing codes shown in table a
   assert.match(app,/u\.notObserved\.join\(" "\)\|\|"Lengkap"/);
   assert.match(app,/u\.reported\.join\(" "\),u\.notObserved\.join\(" "\)/);
 });
+
+test("public interface stays focused on monitoring without technical marketing labels",()=>{
+  assert.doesNotMatch(html,/Tanpa VPS|Gratis|Lokal di browser|server aplikasi|Repository sumber|Pemeriksaan berbasis file/i);
+  assert.match(html,/LAPHAR <span>QW<\/span>/);
+  assert.match(html,/id="fileBadge"/);
+  assert.match(html,/id="scheduleNarrative"/);
+  assert.match(html,/id="narrative"/);
+});
