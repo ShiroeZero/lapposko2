@@ -1,6 +1,7 @@
 # LAPHAR Monitoring Quick Wins — Polda Jawa Timur
 
-Website gratis untuk membaca satu Excel ekspor Posko dan membuat **dua narasi pengingat WhatsApp**:
+Website gratis untuk membaca satu Excel ekspor Posko dan membuat **tiga narasi WhatsApp**, terdiri atas **narasi jadwal kegiatan harian** di atas dua narasi pengingat satuan:
+- **Jadwal kegiatan hari ini**: PROGRAM MINGGUAN dan 29 kegiatan PROGRAM HARIAN sesuai teks jadwal yang diberikan pengguna; hanya hari Sabtu (QW 1.7) dan Kamis (QW 1.3) yang memiliki jadwal mingguan terkonfirmasi dalam contoh. Hari lain tidak dibuatkan otomatis agar tidak ada kegiatan mingguan yang dikarang.
 - **Satker Polda**: subkode yang tidak tercatat pada laporan Polda dalam file yang diunggah.
 - **Polres/Polsek jajaran**: subkode yang tidak tercatat menurut satuan masing-masing, disusun per Polres beserta Polsek di bawahnya. Satuan tanpa laporan sendiri juga diberi keterangan.
 
@@ -27,8 +28,9 @@ Kode dalam kurung pada narasi WhatsApp adalah **kode yang tidak ditemukan pada s
 2. Unggah Excel \`report-sent*.xlsx\` atau \`Terbaru.xlsx\`.
 3. Website membaca sheet **Data**, **Satuan tanpa laporan**, dan **Ringkasan satuan** tanpa mengubah file.
 4. Pilih **Semua tanggal dalam Excel** atau satu tanggal kegiatan. Himpunan kode otomatis dihitung ulang dari **tanggal yang dipilih saja**; tidak mencampurkan hari lain secara tersembunyi.
-5. Pilih narasi **Satker Polda** atau **Polres & Polsek jajaran**; klik **Salin Narasi** atau **Unduh .txt**.
-6. Periksa daftar satuan, jumlah laporan sendiri dan laporan jajaran, serta peringatan ketidaksesuaian antar-sheet.
+5. Narasi **Jadwal kegiatan harian** muncul di atas dua tab Satker Polda dan Polres/Polsek, mengikuti tanggal kegiatan yang dipilih. Klik **Salin Narasi Jadwal** atau **Unduh .txt**. Jika pilihan tanggal adalah Semua tanggal, jadwal memakai tanggal kegiatan terbaru dalam file dan menampilkannya di keterangan.
+6. Pilih narasi **Satker Polda** atau **Polres & Polsek jajaran**; klik **Salin Narasi** atau **Unduh .txt**.
+7. Periksa daftar satuan, jumlah laporan sendiri dan laporan jajaran, serta peringatan ketidaksesuaian antar-sheet.
 
 ## Mengapa hitungan Posko berbeda?
 
@@ -58,3 +60,12 @@ Untuk pengujian lokal gunakan Node.js 20+ dan \`node --test\`. Workflow GitHub A
 Pada layar 320–760 px, unggah Excel dan ringkasan tetap tersedia. Narasi Polda/Polres tampil **sebelum** daftar satuan dan dua tombol salin/unduh ada di bagian atas pratinjau agar lebih mudah diakses. Daftar satuan dapat dibuka dengan tombol **Daftar satuan**; filter wilayah tetap tersedia. Ringkasan dan daftar unit ditampilkan sebagai kartu yang dapat dibaca tanpa menggulir ke samping; daftar unit ditampilkan bertahap (40 satuan) melalui **Tampilkan satuan berikutnya**, sedangkan **Unduh daftar CSV** tetap berisi *semua* satuan hasil filter. Tampilan desktop tidak berubah secara substansial.
 
 Pembaruan hanya menyentuh HTML, CSS, dan interaksi; perhitungan Excel, kode kegiatan, dan redaksi narasi WhatsApp tidak diubah.
+
+
+## Asal dan batasan narasi jadwal
+
+Jadwal harian **berasal dari daftar 29 kegiatan yang disampaikan pengguna pada 12 Desember 2026**, bukan hasil menyimpulkan kewajiban dari file Excel. Jadwal mingguan **Sabtu QW 1.7 (Suling)** dan **Kamis QW 1.3 (Poliran)** adalah yang saat ini tersedia sesuai contoh. Nama, urutan, dan deskripsi dipertahankan. Tidak ada asumsi tentang kegiatan mingguan pada hari lain; aplikasi menampilkan penjelasan di luar narasi WhatsApp apabila jadwalnya belum tersedia.
+
+Batas waktu umum 20.00 WIB mengikuti contoh teks pengguna. Waktu pada pembuka berasal dari **waktu laporan terakhir yang tercatat pada Excel yang dipilih**, bukan asumsi waktu pengambilan data; jika waktunya tidak tersedia, pembuka tanpa klaim jam pemeriksaan. Jadwal tanggal yang dipilih **bukan hasil pembandingan kode belum tercatat**. Narasi Satker Polda dan Polres/Polsek yang sudah ada **tidak diubah** oleh penambahan fitur ini.
+
+Berkas `schedule.mjs` memuat data jadwal tekstual dari pengguna; `tests/schedule.test.mjs` memverifikasi Sabtu 12 Desember 2026, 29 kegiatan, dan pencegahan jadwal mingguan yang tidak memiliki sumber.
