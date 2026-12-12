@@ -1,17 +1,20 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v1-20261212";
+const SHELL_CACHE="laphar-shell-v2-icons-20261212";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
   "./index.html",
-  "./manifest.webmanifest",
-  "./style.css?v=pwa-android-20261212",
-  "./app.js?v=pwa-android-20261212",
+  "./manifest.webmanifest?v=brand-20261212",
+  "./style.css?v=compact-icons-20261212",
+  "./app.js?v=compact-icons-20261212",
   "./core.mjs?v=polsek-strip-20261212",
   "./schedule.mjs?v=excel-theme-20261212",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/favicon.svg?v=brand-20261212",
+  "./icons/favicon-32.png?v=brand-20261212",
+  "./icons/favicon.ico?v=brand-20261212",
+  "./icons/icon-192.png?v=brand-20261212",
+  "./icons/icon-512.png?v=brand-20261212"
 ];
 self.addEventListener("install",event=>{
   event.waitUntil(
