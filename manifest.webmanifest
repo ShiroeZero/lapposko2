@@ -1,0 +1,31 @@
+{
+  "id": "/lapposko2/",
+  "name": "LAPHAR Monitoring Quick Wins",
+  "short_name": "LAPHAR QW",
+  "description": "Monitoring pelaporan Quick Wins Polda Jawa Timur dan penyusunan narasi pengingat.",
+  "lang": "id",
+  "start_url": "/lapposko2/",
+  "scope": "/lapposko2/",
+  "display": "standalone",
+  "background_color": "#0a1321",
+  "theme_color": "#0d2142",
+  "orientation": "any",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
