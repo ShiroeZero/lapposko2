@@ -2,69 +2,72 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {parseCodes,normalizeDate,analyze,generatePolda,generatePolres} from "../core.mjs";
 
-const roster = [
-  {Satuan:"Polda Jawa Timur",Tingkat:"Polda",Polda:"Polda Jawa Timur"},
-  {Satuan:"Polres Contoh",Tingkat:"Polres",Polres:"Polres Contoh"},
-  {Satuan:"Polsek A",Tingkat:"Polsek",Polres:"Polres Contoh",Polsek:"Polsek A"},
-  {Satuan:"Polsek B",Tingkat:"Polsek",Polres:"Polres Contoh",Polsek:"Polsek B"}
+const roster=[
+  {Satuan:"Polda Jawa Timur",Tingkat:"Polda","Laporan sendiri":1},
+  {Satuan:"Polres Satu",Tingkat:"Polres",Polres:"Polres Satu","Laporan sendiri":1},
+  {Satuan:"Polres Dua",Tingkat:"Polres",Polres:"Polres Dua","Laporan sendiri":0},
+  {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu","Laporan sendiri":1},
+  {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Dua","Laporan sendiri":0},
+  {Satuan:"Polsek A",Tingkat:"Polsek",Polres:"Polres Satu","Laporan sendiri":0}
 ];
-const date="2026-12-12";
+const make=(d,level,name,polres,code,id)=>({
+  "Tanggal kegiatan":d,"Tanggal lapor (WIB)":d+" 08:29",
+  "Tingkat":level,"Satuan":name,"Polres":polres||"","Kode":code,"ID laporan utama":id
+});
 const rows=[
-  {"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:29","Satuan":"Polda Jawa Timur",Tingkat:"Polda",Kode:"QW1.7","ID laporan utama":"p1"},
-  {"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:28","Satuan":"Polres Contoh",Tingkat:"Polres",Polres:"Polres Contoh",Kode:"QW1.5","ID laporan utama":"r1"},
-  {"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:27","Satuan":"Polsek A",Tingkat:"Polsek",Polres:"Polres Contoh",Polsek:"Polsek A",Kode:"QW1.6","ID laporan utama":"s1"},
-  {"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:27","Satuan":"Polsek A",Tingkat:"Polsek",Polres:"Polres Contoh",Polsek:"Polsek A",Kode:"QW3.1","ID laporan utama":"s1"}
+  make("2026-12-12","Polda","Polda Jawa Timur","","QW6.3","p1"),
+  make("2026-12-12","Polres","Polres Satu","Polres Satu","QW1.5","r1"),
+  make("2026-12-12","Polsek","Polsek Gondang","Polres Satu","QW7.3","s1"),
+  make("2026-12-12","Polsek","Polsek Gondang","Polres Satu","QW1.7","s1"),
+  make("2026-12-11","Polsek","Polsek A","Polres Satu","QW5.4","s2")
 ];
-const rules={polda:"1.7 6.3",polres:"1.5 2.2",polsek:"1.6 3.1"};
-test("normalisasi subkode tidak mencampur 1.1 dan 1.10",()=>{
-  assert.deepEqual(parseCodes("QW1.10, QW1.1; QW7.3 QW1.10"),["1.1","1.10","7.3"]);
+test("parses only recorded codes, not invented requirements",()=>{
+  assert.deepEqual(parseCodes("QW1.10; QW1.1 QW7.3 QW1.10"),["1.1","1.10","7.3"]);
 });
-test("normalisasi tanggal YYYY-MM-DD dan DD/MM/YYYY",()=>{
-  assert.equal(normalizeDate("2026-12-12"),date);
-  assert.equal(normalizeDate("12/12/2026"),date);
+test("date formats parse correctly",()=>{
+  assert.equal(normalizeDate("2026-12-12"),"2026-12-12");
+  assert.equal(normalizeDate("12/12/2026"),"2026-12-12");
 });
-test("polda, polres dan polsek dipisah; roster menemukan satuan tanpa laporan",()=>{
-  const result=analyze({dataRows:rows,rosterRows:roster,date,rules});
-  assert.equal(result.polda.length,1);
-  assert.equal(result.polres.length,1);
-  assert.equal(result.polsek.length,2);
-  assert.deepEqual(result.polda[0].missing,["6.3"]);
-  assert.deepEqual(result.polres[0].missing,["2.2"]);
-  assert.equal(result.polsek.find(x=>x.name==="Polsek B").reportCount,0);
-  assert.equal(result.stats.polsekNoReport,1);
-  assert.equal(result.polsek.find(x=>x.name==="Polsek A").reportCount,1);
-  assert.match(generatePolda(result),/Polda Jawa Timur \(6.3\)/);
-  assert.match(generatePolres(result),/Polsek B \(1.6 3.1\) — belum ada laporan sendiri/);
-  assert.match(generatePolres(result),/Polres Contoh \(2.2\)/);
-  assert.doesNotMatch(generatePolres(result),/QW1.7/);
+test("all dates is default and aligns with file-wide roster",()=>{
+  const r=analyze({dataRows:rows,rosterRows:roster});
+  assert.equal(r.date,"all");
+  assert.equal(r.selectedRows,5);
+  assert.deepEqual(r.dates,["2026-12-11","2026-12-12"]);
+  assert.equal(r.polsek.length,3);
+  assert.equal(r.stats.polsekReported,2);
+  assert.equal(r.stats.polsekNoReport,1);
+  assert.equal(r.stats.polresNoReport,1);
+  assert.equal(r.stats.poldaReports,1);
+  assert.deepEqual(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reported,["1.7","7.3"]);
+  assert.equal(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reportCount,1);
+  assert.match(generatePolda(r),/subkode tercatat: 6\.3/);
+  assert.match(generatePolres(r),/Polres Dua/);
+  assert.doesNotMatch(generatePolres(r),/subkode wajib.*belum/i);
 });
-test("tidak menuduh satuan tanpa laporan tanpa roster",()=>{
-  const result=analyze({dataRows:rows,rosterRows:[],date,rules});
-  assert.equal(result.polsek.length,1);
-  assert.ok(result.warnings.some(w=>w.includes("Tidak ada sheet")));
+test("date filtering does not reuse reports from other dates",()=>{
+  const r=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12"});
+  assert.equal(r.selectedRows,4);
+  assert.equal(r.stats.polsekReported,1);
+  assert.equal(r.stats.polsekNoReport,2);
+  assert.match(generatePolres(r),/Polsek A/);
 });
-test("perbandingan satu tanggal tidak mencampur hari lain",()=>{
-  const earlier={...rows[0],"Tanggal kegiatan":"2026-12-11","Kode":"QW6.3"};
-  const result=analyze({dataRows:[...rows,earlier],rosterRows:roster,date,rules});
-  assert.deepEqual(result.polda[0].missing,["6.3"]);
-  assert.equal(result.selectedRows,4);
-  assert.deepEqual(result.dates,["2026-12-11","2026-12-12"]);
+test("identical Polsek names in different Polres stay separated",()=>{
+  const r=analyze({dataRows:rows,rosterRows:roster});
+  const same=r.polsek.filter(u=>u.name==="Polsek Gondang");
+  assert.equal(same.length,2);
+  assert.equal(same.find(u=>u.polres==="Polres Satu").reportCount,1);
+  assert.equal(same.find(u=>u.polres==="Polres Dua").reportCount,0);
 });
-test("output Polres dapat disaring sesuai satu Polres",()=>{
-  const result=analyze({dataRows:rows,rosterRows:roster,date,rules});
-  assert.match(generatePolres(result,"Polres Contoh"),/Polsek A/);
-  assert.doesNotMatch(generatePolres(result,"Polres Tak Ada"),/Polsek A/);
+test("no roster means cannot infer unseen units",()=>{
+  const r=analyze({dataRows:rows,rosterRows:[]});
+  assert.equal(r.hasRoster,false);
+  assert.equal(r.stats.polresNoReport,0);
+  assert.ok(r.warnings.some(w=>w.includes("Tidak ada daftar satuan")));
+  assert.match(generatePolres(r),/PERINGATAN/);
 });
-test("Polsek dengan nama sama di dua Polres tidak digabung",()=>{
-  const rosters=[
-    {Satuan:"Polres Satu",Tingkat:"Polres",Polres:"Polres Satu"},
-    {Satuan:"Polres Dua",Tingkat:"Polres",Polres:"Polres Dua"},
-    {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu"},
-    {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Dua"}
-  ];
-  const entry={"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:29","Satuan":"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu",Kode:"QW1.6","ID laporan utama":"g1"};
-  const r=analyze({dataRows:[entry],rosterRows:rosters,date,rules});
-  assert.equal(r.polsek.length,2);
-  assert.equal(r.polsek.find(x=>x.polres==="Polres Satu").reportCount,1);
-  assert.equal(r.polsek.find(x=>x.polres==="Polres Dua").reportCount,0);
+test("discrepancies among Excel sheets surface as warnings",()=>{
+  const changed=roster.map(u=>u.Satuan==="Polres Satu"?{...u,"Laporan sendiri":3}:u);
+  const r=analyze({dataRows:rows,rosterRows:changed});
+  assert.ok(r.warnings.some(w=>w.includes("perbedaan")));
+  assert.equal(r.polres.find(u=>u.name==="Polres Satu").reportCount,1);
 });
