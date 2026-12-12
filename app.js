@@ -65,8 +65,23 @@ function renderNarrative(){
   $("tabPolres").setAttribute("aria-selected",String(isPolres));
   $("reportTitle").textContent=isPolres?"Pengingat Polres dan Polsek jajaran":"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
-  $("narrative").value=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
+  const narrative=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
+  $("narrative").value=narrative;
   $("narrative").scrollTop=0;
+  // Jangan mengirim narasi kekurangan QW ketika file tidak mengandung daftar
+  // target/kewajiban subkode. Tidak ada kekurangan unit sendiri yang terverifikasi.
+  const noNarrative=!narrative;
+  $("narrative").hidden=noNarrative;
+  $("narrativeNotice").hidden=!noNarrative;
+  $("narrativeNotice").textContent=noNarrative
+    ? isPolres
+      ? "Daftar satuan yang belum melapor tidak dapat diverifikasi dari Excel ini. Pastikan sheet daftar satuan tersedia."
+      : result.hasRoster
+        ? "Tidak terdapat satuan tingkat Polda tanpa laporan sendiri pada data Excel. Subkode yang BELUM dilaporkan tidak dapat diketahui hanya dari daftar laporan masuk, sehingga narasi kekurangan Polda tidak dibuat."
+        : "Daftar seluruh satuan Polda tidak tersedia dalam Excel. Narasi kekurangan tidak dibuat."
+    : "";
+  $("copyBtn").disabled=noNarrative;
+  $("downloadBtn").disabled=noNarrative;
 }
 function collectStatusUnits(){
   if(!result)return [];
