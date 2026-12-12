@@ -18,8 +18,8 @@
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
-      <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Bandingkan subkode</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek tanpa pembanding subkode atau data hari sebelumnya, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
+      <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
@@ -42,7 +42,7 @@
       <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
       <div class="stats">
         <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
-        <article><span>Subkode Polda belum tercatat</span><strong id="statPolda">—</strong><small>Menurut pembanding sementara</small></article>
+        <article><span>Jumlah laporan Polda</span><strong id="statPolda">—</strong><small>Menurut baris Data di Excel</small></article>
         <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
         <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Menurut daftar satuan file</small></article>
       </div>
@@ -72,23 +72,12 @@
           <button id="exportStatus" type="button" class="secondary">Unduh daftar CSV</button>
         </div>
         <div id="statusCount" class="caption"></div>
-        <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status laporan sendiri</th><th>Jumlah laporan</th><th>Subkode belum tercatat*</th></tr></thead><tbody id="statusBody"></tbody></table></div>
-        <p class="caption">*Kolom subkode memakai pembanding sementara yang dapat disesuaikan di bawah. Nama Polsek yang sama di Polres berbeda diperlakukan sebagai dua satuan yang berbeda.</p>
+        <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status laporan sendiri</th><th>Jumlah laporan</th><th>Subkode tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
+        <p class="caption">Subkode tercatat adalah kode kegiatan yang benar-benar muncul dalam Excel. Status satuan dihitung dari laporan sendiri, bukan laporan Polres/Polsek induk atau bawahannya.</p>
       </section>
     </section>
-    <details class="config-card" id="ruleSection"><summary><span><b>⚙ Pengaturan pembanding subkode</b><small>Periksa acuan sebelum mengirim pengingat resmi</small></span><span class="summary-arrow">⌄</span></summary>
-      <div class="config-body">
-        <div class="warning"><b>Acuan sementara — belum tervalidasi.</b> Daftar di bawah diinferensikan dari contoh pelaporan 11 Desember 2026, bukan jukrah resmi. Aturan bisa berbeda menurut tingkat, tanggal, mingguan/bulanan, dan jenis kegiatan. Subkode Polsek 1.14 tidak dipukul rata. Sesuaikan dengan ketentuan sebenarnya agar daftar “belum tercatat” akurat.</div>
-        <div class="rule-grid">
-          <label>Subkode tingkat Polda<textarea id="rulePolda" rows="4" spellcheck="false"></textarea></label>
-          <label>Subkode tingkat Polres<textarea id="rulePolres" rows="4" spellcheck="false"></textarea></label>
-          <label>Subkode tingkat Polsek<textarea id="rulePolsek" rows="4" spellcheck="false"></textarea></label>
-        </div>
-        <div class="actions"><button id="saveRules" class="primary" type="button">Terapkan pembanding</button><button id="resetRules" class="secondary" type="button">Kembalikan acuan awal</button></div>
-        <p class="caption">Pengaturan pembanding disimpan hanya di browser Anda. Tidak disimpan ke GitHub atau server.</p>
-      </div>
-    </details>
-  </main>
+    <section class="config-card"><div class="config-body" style="border:0;padding:19px 21px"><b>Hasil murni dari Excel yang diunggah.</b><p class="caption">Tidak ada pembanding subkode wajib, aturan dari tanggal lain, atau asumsi tentang kewajiban laporan. Jika ada beberapa tanggal kegiatan dalam file, pilih Semua tanggal atau tanggal tertentu. Tanpa sheet daftar satuan, aplikasi tidak dapat mengetahui satuan yang tidak pernah muncul dalam Data.</p></div></section>
+</main>
   <footer>© LAPHAR MONITORING QW · Pemeriksaan berbasis file · <a href="https://github.com/ShiroeZero/LAPHAR-MONITORING-QW-" target="_blank" rel="noopener noreferrer">Repository sumber</a></footer>
 </div>
 </body>
