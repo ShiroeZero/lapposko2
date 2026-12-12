@@ -128,3 +128,9 @@
 @media(prefers-reduced-motion:reduce){
   .mobile-units-arrow{transition:none}
 }
+
+@media(max-width:760px){
+  .narrative-panel{scroll-margin-top:76px}
+  .mobile-units-toggle:focus-visible{outline:3px solid #80aefc;outline-offset:2px}
+  .status-show-more:focus-visible{outline:3px solid #80aefc;outline-offset:2px}
+}
