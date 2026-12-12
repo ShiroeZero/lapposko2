@@ -2,6 +2,17 @@ import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narasi-murni-20
 
 const $=id=>document.getElementById(id);
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
+let statusVisibleLimit=40;
+function resetMobileUnits(){
+  const panel=$("unitsPanel"),toggle=$("mobileUnitsToggle");
+  panel.classList.add("is-collapsed");
+  toggle.setAttribute("aria-expanded","false");
+}
+function toggleMobileUnits(){
+  const panel=$("unitsPanel"),toggle=$("mobileUnitsToggle");
+  const open=panel.classList.toggle("is-collapsed")===false;
+  toggle.setAttribute("aria-expanded",String(open));
+}
 function notice(message,type="success"){
   const el=$("notice");el.hidden=!message;el.className="notice "+type;el.textContent=message||"";
 }
@@ -51,6 +62,7 @@ function renderList(){
   const q=$("searchUnits").value.trim().toLocaleLowerCase("id");
   const shown=units.filter(u=>!q||u.name.toLocaleLowerCase("id").includes(q)||(result.children.get(u.name.toLocaleLowerCase("id"))||[]).some(p=>p.name.toLocaleLowerCase("id").includes(q)));
   $("unitCount").textContent=shown.length+" satuan";
+  $("mobileUnitsToggle").querySelector("span").textContent=activeTab==="polda"?"Daftar Satker Polda ("+shown.length+")":"Daftar Polres ("+shown.length+")";
   shown.forEach(u=>list.appendChild(makeUnitItem(u)));
   if(!shown.length){
     const empty=document.createElement("p");empty.className="caption";empty.textContent="Satuan tidak ditemukan.";
@@ -95,13 +107,15 @@ function renderStatuses(){
   const body=$("statusBody");body.replaceChildren();
   if(!result)return;
   const units=collectStatusUnits(),total=result[$("statusLevel").value].length;
-  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan · "+units.filter(u=>u.rowCount>0).length+" memiliki laporan sendiri · "+units.filter(u=>u.branchRowCount>0).length+" memiliki laporan jajaran";
+  const visible=units.slice(0,statusVisibleLimit);
+  $("statusCount").textContent=units.length+" dari "+total+" satuan cocok · "+visible.length+" ditampilkan · "+units.filter(u=>u.rowCount>0).length+" laporan sendiri ada · "+units.filter(u=>u.branchRowCount>0).length+" laporan jajaran ada";
+  const columns=["Satuan","Polres induk","Status sendiri","Laporan sendiri (Data)","Nilai Excel sendiri","Status jajaran","Laporan jajaran (Data)","Nilai Excel jajaran","Subkode tercatat"];
   const frag=document.createDocumentFragment();
-  for(const u of units){
+  for(const u of visible){
     const tr=document.createElement("tr");
     const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":hasProofOfAbsence(u)?"Belum":"Tidak tersedia",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,excelDisplay(u.excelBranch),u.reported.join(" ")||"—"];
     vals.forEach((value,i)=>{
-      const cell=document.createElement("td");cell.textContent=value;
+      const cell=document.createElement("td");cell.textContent=value;cell.dataset.label=columns[i];
       if(i===2&&u.rowCount>0)cell.className="status-ok";
       else if(i===2&&hasProofOfAbsence(u))cell.className="status-no";
       tr.appendChild(cell);
@@ -109,6 +123,9 @@ function renderStatuses(){
     frag.appendChild(tr);
   }
   body.appendChild(frag);
+  const more=$("statusShowMore");
+  more.hidden=units.length<=visible.length;
+  if(!more.hidden)more.textContent="Tampilkan "+Math.min(40,units.length-visible.length)+" satuan berikutnya";
 }
 function exportStatuses(){
   if(!result)return;
@@ -150,6 +167,7 @@ function renderSummary(){
     const values=[labels[s.level],s.total,s.branchReported,s.branchMissing,s.ownReported,s.ownMissing];
     values.forEach((v,i)=>{
       const td=document.createElement("td");td.textContent=String(v);
+      td.dataset.label=["Jenjang","Satuan aktif","Dengan laporan (jajaran)","Tanpa laporan (jajaran)","Dengan laporan sendiri","Tanpa laporan sendiri"][i];
       if(i===0)td.style.fontWeight="750";
       tr.appendChild(td);
     });
@@ -171,6 +189,8 @@ function refresh(date="all"){
     $("statPolsek").textContent=result.stats.polsekOwnMissing.toLocaleString("id-ID");
     const latest=result.latest.match(/\d{2}:\d{2}/)?.[0]||"tidak tersedia";
     $("fileMeta").textContent=fileName+" · waktu laporan terakhir tercatat "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
+    statusVisibleLimit=40;
+    resetMobileUnits();
     renderDateOptions();renderPolresOptions();showWarnings();renderSummary();renderList();renderNarrative();renderStatuses();
   }catch(e){result=null;$("results").hidden=true;$("emptyState").hidden=false;notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
 }
@@ -212,11 +232,13 @@ for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event
 for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
 $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
-$("tabPolda").addEventListener("click",()=>{activeTab="polda";$("searchUnits").value="";renderList();renderNarrative();});
-$("tabPolres").addEventListener("click",()=>{activeTab="polres";$("searchUnits").value="";renderList();renderNarrative();});
+$("tabPolda").addEventListener("click",()=>{activeTab="polda";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
+$("tabPolres").addEventListener("click",()=>{activeTab="polres";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
 $("polresFilter").addEventListener("change",e=>{selectedPolres=e.target.value;renderList();renderNarrative();});
 $("searchUnits").addEventListener("input",renderList);
-for(const id of ["statusLevel","statusFilter","statusSearch"])$(id).addEventListener(id==="statusSearch"?"input":"change",renderStatuses);
+for(const id of ["statusLevel","statusFilter","statusSearch"])$(id).addEventListener(id==="statusSearch"?"input":"change",()=>{statusVisibleLimit=40;renderStatuses();});
+$("mobileUnitsToggle").addEventListener("click",toggleMobileUnits);
+$("statusShowMore").addEventListener("click",()=>{statusVisibleLimit+=40;renderStatuses();});
 $("exportStatus").addEventListener("click",exportStatuses);
 $("copyBtn").addEventListener("click",async()=>{
   const text=$("narrative").value;if(!text)return;
