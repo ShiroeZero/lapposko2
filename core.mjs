@@ -140,7 +140,7 @@ function intro(result) {
   return "Mohon izin mengingatkan Komandan.\n\nBerdasarkan file Excel pelaporan Quick Wins (QW 1 s.d. QW 8) untuk "+scope(result)+", dengan waktu laporan terakhir yang tercatat pukul "+stamp+" WIB, berikut hasil pemeriksaan berdasarkan data yang terdapat dalam file:";
 }
 const closing="\n\nMohon kiranya dilakukan pengecekan serta konfirmasi kepada satuan terkait terhadap data pelaporan tersebut. Terima kasih, Komandan.";
-const disclaimer="\n\nCatatan: status 'belum melapor' berarti tidak ada laporan sendiri pada cakupan Excel yang dipilih. Pemeriksaan ini tidak memakai pembanding subkode wajib maupun data hari sebelumnya.";
+const disclaimer="\n\nCatatan: status 'belum melapor' berarti tidak ada laporan sendiri pada cakupan tanggal yang dipilih. Hasil pemeriksaan hanya berasal dari file Excel yang diunggah.";
 function detail(u){return u.name+": "+u.reportCount+" laporan sendiri"+(u.reported.length?" (subkode tercatat: "+u.reported.join(" ")+")":" (belum ada subkode tercatat)");}
 export function generatePolda(result){
   if(!result)return "";
