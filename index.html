@@ -8,7 +8,7 @@
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
   <link rel="stylesheet" href="./style.css">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=restore-narasi-20261212"></script>
+  <script type="module" src="./app.js?v=excel-observed-codes-20261212"></script>
 </head>
 <body>
 <div class="shell">
@@ -42,7 +42,7 @@
       <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
       <div class="stats">
         <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
-        <article><span>Jumlah laporan Polda</span><strong id="statPolda">—</strong><small>Berdasarkan ID laporan unik</small></article>
+        <article><span>Subkode Polda belum tercatat</span><strong id="statPolda">—</strong><small>Terhadap  subkode yang muncul pada Excel</small></article>
         <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
         <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Berdasarkan daftar satuan Excel</small></article>
       </div>
@@ -66,7 +66,7 @@
           
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
           <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
-          <p class="caption">Kata “belum tercatat” mengacu pada file yang diunggah, bukan kepastian bahwa kegiatan tidak dilaksanakan.</p>
+          <p class="caption">Subkode “belum tercatat” berarti kode tersebut ditemukan pada satuan lain dalam Excel dengan cakupan tanggal terpilih, tetapi tidak muncul pada satuan yang disebut. Ini bukan bukti bahwa kode tersebut wajib bagi semua satuan. Tidak ada acuan dari file atau tanggal sebelumnya.</p>
         </article>
       </div>
 
