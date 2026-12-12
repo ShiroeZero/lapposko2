@@ -33,17 +33,11 @@ test("both repository icon files are valid PNGs with correct image dimensions",(
  }
 });
 
-test("PWA install button is backed by Chrome prompt and meaningful fallback",()=>{
- assert.match(html,/id="installAppBtn"/);
- assert.match(html,/id="installHelpDialog"/);
- assert.match(html,/id="installHelpClose"/);
- assert.match(app,/addEventListener\("beforeinstallprompt"/);
- assert.match(app,/await event\.prompt\(\)/);
- assert.match(app,/await event\.userChoice/);
- assert.match(app,/addEventListener\("appinstalled"/);
- assert.match(app,/display-mode: standalone/);
- assert.match(app,/help\.showModal\(\)/);
- assert.match(html,/Tambahkan ke layar utama/);
+test("PWA stays installable from the browser menu without a page install button",()=>{
+ assert.doesNotMatch(html,/id="installAppBtn"|id="installHelpDialog"|id="installHelpClose"/);
+ assert.doesNotMatch(app,/beforeinstallprompt|installButton|help\.showModal/);
+ assert.match(html,/<link rel="manifest"/);
+ assert.match(app,/navigator\.serviceWorker\.register/);
 });
 
 test("service worker caches only app shell, prefers online and avoids Excel file caching",()=>{
@@ -57,22 +51,19 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=compact-icons-20261212/);
- assert.match(sw,/\.\/style\.css\?v=compact-icons-20261212/);
+ assert.match(sw,/\.\/app\.js\?v=no-install-button-20261212/);
+ assert.match(sw,/\.\/style\.css\?v=no-install-button-20261212/);
 });
 
-test("install controls work at narrow mobile width and retain night mode",()=>{
+test("mobile header retains theme toggle without install button",()=>{
  const css=file("style.css").toString("utf8");
  assert.match(css,/\.header-actions\{display:flex/);
- assert.match(css,/\.install-app-btn\{\s*display:inline-flex/);
- assert.match(css,/@media\(max-width:760px\)\{\s*\.header-actions\{gap:6px/);
- assert.match(css,/:root\[data-theme="dark"\] \.install-app-btn/);
- assert.match(css,/\.install-help::backdrop/);
  assert.match(html,/id="themeToggle"/);
+ assert.doesNotMatch(html,/id="installAppBtn"/);
 });
 
 test("header uses icon-only controls and an accessible desktop hover reveal",()=>{
- assert.match(html,/id="installAppBtn"[^>]*aria-label="Instal LAPHAR di perangkat"/);
+ assert.doesNotMatch(html,/id="installAppBtn"/);
  assert.match(html,/id="themeToggle"[^>]*aria-label="Aktifkan mode malam"/);
  assert.doesNotMatch(html,/<\/svg>Instal App<\/button>/);
  assert.match(app,/button\.title=dark\?"Aktifkan mode terang":"Aktifkan mode malam"/);
@@ -86,7 +77,7 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v2-icons-20261212/);
+ assert.match(sw,/laphar-shell-v3-no-install-20261212/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });
