@@ -256,8 +256,8 @@ export function generatePolda(result){
   // Excel Posko berisi kode yang dilaporkan, bukan aturan kode yang diwajibkan.
   // Tetap keluarkan narasi valid tanpa mengarang kekurangan subkode.
   const penjelasan=result.hasRoster&&result.polda.length
-    ?"1. "+nama+" — tidak terdapat satuan Polda tanpa laporan sendiri dalam file Excel. Kekurangan per subkode tidak dapat dihitung karena daftar kewajiban subkode tidak tercantum pada file."
-    :"1. Polda Jawa Timur — data pelaporan tingkat Polda tidak tersedia dalam file sumber.";
+    ?"1. "+nama+" — tidak ditemukan satuan tingkat Polda yang sama sekali belum melapor. Subkode yang belum dilaporkan tidak dapat ditentukan dari data laporan masuk dalam file ini."
+    :"Daftar satuan tingkat Polda tidak tersedia dalam file sumber, sehingga kekurangan pelaporan tidak dapat diverifikasi.";
   const awal=pembuka(result,"polda").replace(
     "berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:",
     "berikut hasil pemeriksaan kekurangan pelaporan tingkat Polda Jawa Timur berdasarkan data dalam file sumber:"
