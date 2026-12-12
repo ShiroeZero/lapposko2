@@ -15,7 +15,7 @@ const shell=[
 ];
 self.addEventListener("install",event=>{
   event.waitUntil(
-    caches.open(SHELL_CACHE).then(cache=>cache.addAll(shell.map(path=>new URL(path,SCOPE))))
+    caches.open(SHELL_CACHE).then(cache=>cache.addAll(shell.map(path=>new URL(path,SCOPE).href)))
       .then(()=>self.skipWaiting())
   );
 });
@@ -35,10 +35,10 @@ self.addEventListener("fetch",event=>{
     event.respondWith(fetch(req).then(response=>{
       if(response.ok){
         const copy=response.clone();
-        event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.put(new URL("./",SCOPE),copy)));
+        event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.put(new URL("./",SCOPE).href,copy)));
       }
       return response;
-    }).catch(()=>caches.match(new URL("./",SCOPE))));
+    }).catch(()=>caches.match(new URL("./",SCOPE).href)));
     return;
   }
   // Hanya aset shell; bukan hasil analisis, laporan, maupun file pengguna.
