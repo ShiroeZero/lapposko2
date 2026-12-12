@@ -230,7 +230,7 @@ function pembuka(result,type){
   const start="Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?"berikut rincian tingkat Polda Jawa Timur yang telah tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:"
+    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:"
     :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:");
 }
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
@@ -242,11 +242,14 @@ function confirmedMissingOwn(u,result){
 }
 
 export function generatePolda(result){
-  if(!result)return "";
-  const lines=result.polda.map((u,i)=>(i+1)+". "+u.name+
-    (u.rowCount>0?(u.reported.length?" ("+u.reported.join(" ")+")":""):
-      confirmedMissingOwn(u,result)?" — belum ada laporan sendiri":" — data laporan sendiri tidak tersedia"));
-  if(!lines.length)return "";
+  // Peringatan hanya untuk yang BELUM. Subkode tercatat tidak boleh tampil
+  // sebagai subkode kurang. Tanpa daftar kewajiban di Excel, tidak boleh
+  // membuat daftar 'subkode belum dilaporkan'.
+  if(!result||!result.hasRoster)return "";
+  const absent=result.polda.filter(u=>confirmedMissingOwn(u,result));
+  if(!absent.length)return "";
+  const lines=absent.map((u,i)=>(i+1)+". "+u.name+
+    (u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"));
   return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
 }
 export function generatePolres(result,selectedPolres=""){
