@@ -50,3 +50,21 @@ test("mobile selection returns users to the updated narrative and copy gives loc
   assert.match(app,/\$\("copyBtn"\)\.textContent="Salin Narasi"/);
   assert.match(css,/\.narrative-panel\{scroll-margin-top:76px\}/);
 });
+
+test("Polsek missing codes remain visible in responsive Polres details",()=>{
+  assert.match(app,/function renderUnitGroup\(unit,query\)/);
+  assert.match(app,/function incompletePolsek\(unit\)/);
+  assert.match(app,/children=incompletePolsek\(unit\)/);
+  assert.match(app,/child\.notObserved\.join\(" "\)/);
+  assert.match(app,/summary\.textContent=children\.length\+" Polsek belum lengkap/);
+  assert.match(app,/group\.appendChild\(details\)/);
+});
+test("complete units are filtered out by default, missing codes shown in table and CSV",()=>{
+  assert.match(html,/<option value="incomplete" selected>Belum lengkap saja<\/option>/);
+  assert.match(html,/<th>Kode belum tercatat<\/th>/);
+  assert.match(app,/function needsAttention\(unit\)/);
+  assert.match(app,/if\(!needsAttention\(u\) && !\(u\.level==="polres"&&incompletePolsek\(u\)\.length\)\)return false/);
+  assert.match(app,/state!=="incomplete"\|\|needsAttention\(u\)/);
+  assert.match(app,/u\.notObserved\.join\(" "\)\|\|"Lengkap"/);
+  assert.match(app,/u\.reported\.join\(" "\),u\.notObserved\.join\(" "\)/);
+});
