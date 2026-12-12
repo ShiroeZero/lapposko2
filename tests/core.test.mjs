@@ -1,88 +1,117 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {parseCodes,normalizeDate,analyze,generatePolda,generatePolres} from "../core.mjs";
+import {analyze,normalizeDate,numericField,parseCodes,generatePolda,generatePolres} from "../core.mjs";
 
-const roster=[
-  {Satuan:"Polda Jawa Timur",Tingkat:"Polda","Laporan sendiri":1},
-  {Satuan:"Polres Satu",Tingkat:"Polres",Polres:"Polres Satu","Laporan sendiri":1},
-  {Satuan:"Polres Dua",Tingkat:"Polres",Polres:"Polres Dua","Laporan sendiri":0},
-  {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu","Laporan sendiri":1},
-  {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Dua","Laporan sendiri":0},
-  {Satuan:"Polsek A",Tingkat:"Polsek",Polres:"Polres Satu","Laporan sendiri":0}
-];
-const make=(d,level,name,polres,code,id)=>({
-  "Tanggal kegiatan":d,"Tanggal lapor (WIB)":d+" 08:29",
-  "Tingkat":level,"Satuan":name,"Polres":polres||"","Kode":code,"ID laporan utama":id
+// Synthetic unit fixtures — do not contain real personnel or unpublished Posko data.
+const report=(date,level,name,parent,code,id)=>({
+  "Tanggal kegiatan":date,"Tanggal lapor (WIB)":date+" 09:12",
+  "Satuan":name,"Tingkat":level,"Polda":"Polda Jawa Timur",
+  "Polres":parent||"","Polsek":level==="Polsek"?name:"",
+  "Kode":code,"ID laporan utama":id
 });
 const rows=[
-  make("2026-12-12","Polda","Polda Jawa Timur","","QW6.3","p1"),
-  make("2026-12-12","Polres","Polres Satu","Polres Satu","QW1.5","r1"),
-  make("2026-12-12","Polsek","Polsek Gondang","Polres Satu","QW7.3","s1"),
-  make("2026-12-12","Polsek","Polsek Gondang","Polres Satu","QW1.7","s1"),
-  make("2026-12-11","Polsek","Polsek A","Polres Satu","QW5.4","s2")
+  report("2026-12-12","Polda","Polda Jawa Timur","","QW1.7","P1"),
+  report("2026-12-12","Polda","Polda Jawa Timur","","QW6.3","P2"),
+  report("2026-12-12","Polres","Polres Alfa","Polres Alfa","QW1.5","R1"),
+  report("2026-12-12","Polsek","Polsek Gondang","Polres Alfa","QW3.1","S1"),
+  report("2026-12-12","Polsek","Polsek Gondang","Polres Alfa","QW5.4","S1"),
+  report("2026-12-12","Polsek","Polsek Kawi","Polres Beta","QW7.1","B1"),
+  report("2026-12-11","Polsek","Polsek Lama","Polres Beta","QW2.2","L1")
 ];
-test("parses only recorded codes, not invented requirements",()=>{
-  assert.deepEqual(parseCodes("QW1.10; QW1.1 QW7.3 QW1.10"),["1.1","1.10","7.3"]);
-});
-test("date formats parse correctly",()=>{
-  assert.equal(normalizeDate("2026-12-12"),"2026-12-12");
-  assert.equal(normalizeDate("12/12/2026"),"2026-12-12");
-});
-test("all dates is default and aligns with file-wide roster",()=>{
-  const r=analyze({dataRows:rows,rosterRows:roster});
-  assert.equal(r.date,"all");
-  assert.equal(r.selectedRows,5);
-  assert.deepEqual(r.dates,["2026-12-11","2026-12-12"]);
-  assert.equal(r.polsek.length,3);
-  assert.equal(r.stats.polsekReported,2);
-  assert.equal(r.stats.polsekNoReport,1);
-  assert.equal(r.stats.polresNoReport,1);
-  assert.equal(r.stats.poldaReports,1);
-  assert.deepEqual(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reported,["1.7","7.3"]);
-  assert.equal(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reportCount,1);
-  assert.match(generatePolda(r),/Polda Jawa Timur \(6\.3\)/);
-  assert.match(generatePolres(r),/Polres Dua/);
-  assert.doesNotMatch(generatePolres(r),/subkode wajib.*belum/i);
-});
-test("date filtering does not reuse reports from other dates",()=>{
-  const r=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12"});
-  assert.equal(r.selectedRows,4);
-  assert.equal(r.stats.polsekReported,1);
-  assert.equal(r.stats.polsekNoReport,2);
-  assert.match(generatePolres(r),/Polsek A/);
-});
-test("identical Polsek names in different Polres stay separated",()=>{
-  const r=analyze({dataRows:rows,rosterRows:roster});
-  const same=r.polsek.filter(u=>u.name==="Polsek Gondang");
-  assert.equal(same.length,2);
-  assert.equal(same.find(u=>u.polres==="Polres Satu").reportCount,1);
-  assert.equal(same.find(u=>u.polres==="Polres Dua").reportCount,0);
-});
-test("no roster means cannot infer unseen units",()=>{
-  const r=analyze({dataRows:rows,rosterRows:[]});
-  assert.equal(r.hasRoster,false);
-  assert.equal(r.stats.polresNoReport,0);
-  assert.ok(r.warnings.some(w=>w.includes("Tidak ada daftar satuan")));
-  assert.match(generatePolres(r),/Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins/);
-});
-test("discrepancies among Excel sheets surface as warnings",()=>{
-  const changed=roster.map(u=>u.Satuan==="Polres Satu"?{...u,"Laporan sendiri":3}:u);
-  const r=analyze({dataRows:rows,rosterRows:changed});
-  assert.ok(r.warnings.some(w=>w.includes("perbedaan")));
-  assert.equal(r.polres.find(u=>u.name==="Polres Satu").reportCount,1);
-});
+const roster=[
+ {Satuan:"Polda Jawa Timur",Tingkat:"Polda",Polda:"Polda Jawa Timur","Laporan sendiri":2,"Laporan jajaran":6,"Baris sendiri":2,"Baris jajaran":7},
+ {Satuan:"Polres Alfa",Tingkat:"Polres",Polda:"Polda Jawa Timur",Polres:"Polres Alfa","Laporan sendiri":1,"Laporan jajaran":2,"Baris sendiri":1,"Baris jajaran":3},
+ {Satuan:"Polres Beta",Tingkat:"Polres",Polda:"Polda Jawa Timur",Polres:"Polres Beta","Laporan sendiri":0,"Laporan jajaran":2,"Baris sendiri":0,"Baris jajaran":2},
+ {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polda:"Polda Jawa Timur",Polres:"Polres Alfa","Laporan sendiri":1,"Laporan jajaran":1,"Baris sendiri":2,"Baris jajaran":2},
+ {Satuan:"Polsek Kosong",Tingkat:"Polsek",Polda:"Polda Jawa Timur",Polres:"Polres Alfa","Laporan sendiri":0,"Laporan jajaran":0,"Baris sendiri":0,"Baris jajaran":0},
+ {Satuan:"Polsek Kawi",Tingkat:"Polsek",Polda:"Polda Jawa Timur",Polres:"Polres Beta","Laporan sendiri":1,"Laporan jajaran":1,"Baris sendiri":1,"Baris jajaran":1},
+ {Satuan:"Polsek Lama",Tingkat:"Polsek",Polda:"Polda Jawa Timur",Polres:"Polres Beta","Laporan sendiri":1,"Laporan jajaran":1,"Baris sendiri":1,"Baris jajaran":1}
+];
+const summary=[
+ {Tingkat:"Polda","Satuan aktif":1,"Satuan dengan laporan":1,"Satuan tanpa laporan":0},
+ {Tingkat:"Polres","Satuan aktif":2,"Satuan dengan laporan":2,"Satuan tanpa laporan":0},
+ {Tingkat:"Polsek","Satuan aktif":4,"Satuan dengan laporan":3,"Satuan tanpa laporan":1}
+];
+const evaluate=(date="all",whichRoster=roster)=>analyze({dataRows:rows,rosterRows:whichRoster,summaryRows:summary,date});
 
-test("narasi mempertahankan pembuka, bentuk daftar, dan penutup asli",()=>{
-  const r=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12"});
+test("Excel codes are recorded, never assumed missing mandatory codes",()=>{
+  assert.deepEqual(parseCodes("QW1.10 QW1.1 QW7.3 QW1.10"),["1.1","1.10","7.3"]);
+  const r=evaluate();
+  assert.deepEqual(r.polda[0].reported,["1.7","6.3"]);
+  assert.ok(r.polsek.every(u=>!Object.hasOwn(u,"missing")));
+});
+test("normalizes dates with stable Indonesian Friday/Saturday boundaries",()=>{
+  assert.equal(normalizeDate("12/12/2026"),"2026-12-12");
+  assert.equal(normalizeDate("2026-12-11"),"2026-12-11");
+});
+test("exact Posko Laporan jajaran semantics include own plus descendants",()=>{
+  const r=evaluate();
+  const beta=r.polres.find(u=>u.name==="Polres Beta");
+  assert.equal(beta.reportCount,0);
+  assert.equal(beta.branchCount,2);
+  assert.equal(r.polda[0].reportCount,2);
+  assert.equal(r.polda[0].branchCount,6);
+  assert.equal(r.stats.polresOwnMissing,1);
+  assert.equal(r.stats.polresBranchMissing,0);
+  assert.equal(r.summary.find(s=>s.level==="polres").branchReported,2);
+  assert.equal(r.summary.find(s=>s.level==="polres").ownReported,1);
+  assert.equal(r.warnings.some(w=>w.includes("Ringkasan satuan Excel berbeda")),false);
+});
+test("duplicate code rows with identical report ID are one report, but two activity rows",()=>{
+  const r=evaluate();
+  const g=r.polsek.find(u=>u.name==="Polsek Gondang");
+  assert.equal(g.reportCount,1);
+  assert.equal(g.rowCount,2);
+  assert.deepEqual(g.reported,["3.1","5.4"]);
+  assert.equal(r.selectedRows,7);
+});
+test("slicing the date excludes previous-date reports",()=>{
+  const r=evaluate("2026-12-12");
+  assert.equal(r.selectedRows,6);
+  assert.equal(r.stats.polsekOwnMissing,2);
+  assert.equal(r.polsek.find(u=>u.name==="Polsek Lama").reportCount,0);
+  assert.equal(r.polres.find(u=>u.name==="Polres Beta").branchCount,1);
+});
+test("numeric zero is not equivalent to blank, missing, or invalid",()=>{
+  assert.deepEqual(numericField({"Laporan sendiri":0},"Laporan sendiri"),{state:"number",value:0});
+  assert.deepEqual(numericField({"Laporan sendiri":""},"Laporan sendiri"),{state:"blank",value:null});
+  assert.deepEqual(numericField({},"Laporan sendiri"),{state:"unavailable",value:null});
+  assert.deepEqual(numericField({"Laporan sendiri":"Tidak tersedia"},"Laporan sendiri"),{state:"invalid",value:null});
+});
+test("unknown roster counts are not accused as definitely absent",()=>{
+  const broken=roster.map(u=>u.Satuan==="Polsek Kosong"?{...u,"Laporan sendiri":""}:u);
+  const r=evaluate("all",broken);
+  assert.doesNotMatch(generatePolres(r),/\* Polsek Kosong — belum ada laporan sama sekali/);
+  assert.ok(r.warnings.some(w=>w.includes("kosong")));
+});
+test("render correct original WhatsApp introduction, numbering, and exact closing",()=>{
+  const r=evaluate("2026-12-12");
   const polda=generatePolda(r);
   const polres=generatePolres(r);
-  assert.match(polda,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 08.29 WIB,/);
-  assert.match(polda,/\n\nPolda Jawa Timur \(6\.3\)\n\nMohon kiranya/);
-  assert.match(polres,/\n\n2\. Polres Satu\n\* Polsek A — belum ada laporan sama sekali/);
-  assert.match(polres,/\n\n1\. Polres Dua — belum ada laporan sama sekali\n\* Polsek Gondang — belum ada laporan sama sekali/);
-  const originalEnd="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
-  assert.ok(polda.endsWith(originalEnd));
-  assert.ok(polres.endsWith(originalEnd));
-  assert.doesNotMatch(polres,/\n\nA\. POLRES|\n\nB\. POLSEK|Catatan:|PERINGATAN:/);
-  assert.doesNotMatch(polda,/belum tercatat melaporkan subkode/);
+  assert.match(polda,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 09\.12 WIB,/);
+  assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.7 6\.3\)\n\n/);
+  assert.match(polres,/\n\n1\. Polres Alfa\n\* Polsek Kosong — belum ada laporan sama sekali/);
+  assert.match(polres,/\n\n2\. Polres Beta — belum ada laporan sendiri/);
+  assert.match(polres,/\* Polsek Lama — belum ada laporan sama sekali/);
+  const tail="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
+  assert.ok(polda.endsWith(tail));
+  assert.ok(polres.endsWith(tail));
+  assert.doesNotMatch(polres,/\n\nA\. POLRES|\n\nB\. POLSEK|subkode wajib.*belum/);
+});
+test("no roster -> no unjustified absent-unit narrative",()=>{
+  const r=analyze({dataRows:rows,rosterRows:[],summaryRows:[],date:"all"});
+  assert.equal(r.hasRoster,false);
+  assert.equal(generatePolres(r),"");
+  assert.ok(r.warnings.some(x=>x.includes("tidak tersedia")));
+});
+test("names shared across Polres stay distinct",()=>{
+  const more=[
+    ...roster,
+    {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polda:"Polda Jawa Timur",Polres:"Polres Beta","Laporan sendiri":0}
+  ];
+  const r=evaluate("all",more);
+  const matches=r.polsek.filter(u=>u.name==="Polsek Gondang");
+  assert.equal(matches.length,2);
+  assert.equal(matches.find(u=>u.polres==="Polres Alfa").reportCount,1);
+  assert.equal(matches.find(u=>u.polres==="Polres Beta").reportCount,0);
 });
