@@ -142,7 +142,20 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
     u.branchCount=u.reportCount+totalBy(own,"branchCount")+totalBy(extras,"reportCount");
     u.branchRowCount=u.rowCount+totalBy(own,"branchRowCount")+totalBy(extras,"rowCount");
   }
+
+  // Satu-satunya himpunan kode pembanding berasal dari baris Data pada tanggal
+  // yang sedang dipilih; tidak berasal dari jukrah, template, atau hari lain.
+  // Ini adalah status KEHADIRAN KODE, bukan penilaian kewajiban tiap satuan.
+  const levelCodes = {};
+  for(const level of ["polda","polres","polsek"]){
+    const source = level==="polda" ? [...polda,...polres,...polsek] :
+      level==="polres" ? polres : polsek;
+    levelCodes[level]=[...new Set(source.flatMap(u=>u.reported))].sort(compareCode);
+  }
   const all=[...units.values()];
+  for(const unit of all){
+    unit.notObserved = levelCodes[unit.level].filter(code=>!unit.codes.has(code));
+  }
   const unknownUnits=all.filter(u=>!u.registered);
   if(!hasRoster)warnings.push("Sheet 'Satuan tanpa laporan' tidak tersedia atau tidak memiliki satuan. Satuan yang belum pernah melapor tidak dapat diidentifikasi lengkap.");
   else if(unknownUnits.length)warnings.push(unknownUnits.length+" satuan pada Data tidak ditemukan di daftar satuan Excel.");
@@ -197,7 +210,7 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
   return{
     date:selected,dates:sourceDates,latest,selectedRows:filtered.length,
     hasRoster,hasSummary:summary.some(x=>!!x.excelSummary),warnings,
-    polda,polres,polsek,children,summary,
+    polda,polres,polsek,children,summary,observedCodes:levelCodes,
     stats:{
       poldaReports:totalBy(polda,"reportCount"),
       polresOwnMissing:countBy(polres,u=>!ownPresent(u)),
@@ -230,9 +243,10 @@ function pembuka(result,type){
   const start="Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:"
-    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:");
+    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan di antara subkode yang ditemukan dalam file Excel:"
+    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan di antara subkode yang ditemukan dalam file Excel:");
 }
+
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
 
 function confirmedMissingOwn(u,result){
@@ -241,43 +255,42 @@ function confirmedMissingOwn(u,result){
   return u.excelOwn.state==="number"&&u.excelOwn.value===0;
 }
 
+function codeSuffix(u,result){
+  const absent = u.notObserved || [];
+  return (absent.length ? " ("+absent.join(" ")+")" : "")+
+    (confirmedMissingOwn(u,result)
+      ? (u.level==="polsek" || u.branchRowCount===0
+          ? " — belum ada laporan sama sekali"
+          : " — belum ada laporan sendiri")
+      : "");
+}
+
 export function generatePolda(result){
-  // Teks narasi tidak pernah kosong setelah Excel terbaca.
-  // Tidak boleh menyatakan kode yang SUDAH masuk sebagai kode BELUM masuk.
   if(!result)return "";
-  const absent=result.polda.filter(u=>confirmedMissingOwn(u,result));
-  if(absent.length){
-    const lines=absent.map((u,i)=>(i+1)+". "+u.name+
-      (u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"));
-    return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
-  }
-  const satuan=result.polda.map(u=>u.name);
-  const nama=satuan.length===1?satuan[0]:"Tingkat Polda Jawa Timur";
-  // Excel Posko berisi kode yang dilaporkan, bukan aturan kode yang diwajibkan.
-  // Tetap keluarkan narasi valid tanpa mengarang kekurangan subkode.
-  const penjelasan=result.hasRoster&&result.polda.length
-    ?"1. "+nama+" — tidak ditemukan satuan tingkat Polda yang sama sekali belum melapor. Subkode yang belum dilaporkan tidak dapat ditentukan dari data laporan masuk dalam file ini."
-    :"Daftar satuan tingkat Polda tidak tersedia dalam file sumber, sehingga kekurangan pelaporan tidak dapat diverifikasi.";
-  const awal=pembuka(result,"polda").replace(
-    "berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:",
-    "berikut hasil pemeriksaan kekurangan pelaporan tingkat Polda Jawa Timur berdasarkan data dalam file sumber:"
-  );
-  return awal+"\n\n"+penjelasan+"\n\n"+penutup;
+  if(!result.polda.length)
+    return pembuka(result,"polda")+"\n\nData tingkat Polda tidak tersedia dalam file sumber.\n\n"+penutup;
+  const relevant=result.polda.filter(u=>u.notObserved.length>0||confirmedMissingOwn(u,result));
+  const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result));
+  const body=lines.length?lines.join("\n"):
+    "Tidak terdapat subkode lain yang belum tercatat pada tingkat Polda dalam cakupan Excel.";
+  return pembuka(result,"polda")+"\n\n"+body+"\n\n"+penutup;
 }
 export function generatePolres(result,selectedPolres=""){
   if(!result)return "";
   if(!result.hasRoster)
-    return pembuka(result,"polres")+"\n\nRincian satuan yang belum melapor tidak dapat ditentukan karena daftar satuan tidak tersedia dalam file sumber.\n\n"+penutup;
+    return pembuka(result,"polres")+
+      "\n\nDaftar satuan Polres dan Polsek tidak tersedia dalam file sumber.\n\n"+penutup;
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
-  const sections=[];
+  const blocks=[];
   for(const u of units){
-    const absent=(result.children.get(norm(u.name))||[]).filter(s=>confirmedMissingOwn(s,result));
-    if(!confirmedMissingOwn(u,result)&&!absent.length)continue;
-    const lines=[(sections.length+1)+". "+u.name+(confirmedMissingOwn(u,result)
-      ?(u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"):"")];
-    for(const s of absent)lines.push("* "+s.name+" — belum ada laporan sama sekali");
-    sections.push(lines.join("\n"));
+    const children=(result.children.get(norm(u.name))||[])
+      .filter(s=>s.notObserved.length>0||confirmedMissingOwn(s,result));
+    if(u.notObserved.length===0&&!confirmedMissingOwn(u,result)&&!children.length)continue;
+    const lines=[(blocks.length+1)+". "+u.name+codeSuffix(u,result)];
+    for(const s of children)lines.push("* "+s.name+codeSuffix(s,result));
+    blocks.push(lines.join("\n"));
   }
-  if(!sections.length)return pembuka(result,"polres")+"\n\nTidak ditemukan Polres atau Polsek tanpa laporan sendiri dalam file.\n\n"+penutup;
-  return pembuka(result,"polres")+"\n\n"+sections.join("\n\n")+"\n\n"+penutup;
+  const body=blocks.length?blocks.join("\n\n"):
+    "Tidak terdapat subkode lain yang belum tercatat pada wilayah yang dipilih dalam cakupan Excel.";
+  return pembuka(result,"polres")+"\n\n"+body+"\n\n"+penutup;
 }
