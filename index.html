@@ -62,6 +62,19 @@
           <p class="caption">Kata “belum tercatat” mengacu pada file yang diunggah, bukan kepastian bahwa kegiatan tidak dilaksanakan.</p>
         </article>
       </div>
+
+      <section class="status-card" aria-labelledby="statusTitle">
+        <div class="report-head"><div><div class="eyebrow">DAFTAR LENGKAP SATUAN</div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div><p>Sudah = setidaknya satu laporan sendiri, bukan seluruh subkode lengkap.</p></div>
+        <div class="status-controls">
+          <label>Jenjang<select id="statusLevel"><option value="polsek">653 Polsek</option><option value="polres">Polres jajaran</option><option value="polda">Polda</option></select></label>
+          <label>Status<select id="statusFilter"><option value="all">Semua satuan</option><option value="reported">Sudah melapor</option><option value="absent">Belum melapor</option></select></label>
+          <label class="status-search">Cari satuan / Polres induk<input id="statusSearch" type="search" placeholder="Nama Polsek atau Polres…"></label>
+          <button id="exportStatus" type="button" class="secondary">Unduh daftar CSV</button>
+        </div>
+        <div id="statusCount" class="caption"></div>
+        <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status laporan sendiri</th><th>Jumlah laporan</th><th>Subkode belum tercatat*</th></tr></thead><tbody id="statusBody"></tbody></table></div>
+        <p class="caption">*Kolom subkode memakai pembanding sementara yang dapat disesuaikan di bawah. Nama Polsek yang sama di Polres berbeda diperlakukan sebagai dua satuan yang berbeda.</p>
+      </section>
     </section>
     <details class="config-card" id="ruleSection"><summary><span><b>⚙ Pengaturan pembanding subkode</b><small>Periksa acuan sebelum mengirim pengingat resmi</small></span><span class="summary-arrow">⌄</span></summary>
       <div class="config-body">
