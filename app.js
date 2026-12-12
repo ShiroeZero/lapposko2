@@ -72,7 +72,7 @@ function collectStatusUnits(){
   if(!result)return [];
   const level=$("statusLevel").value,state=$("statusFilter").value;
   const q=$("statusSearch").value.trim().toLocaleLowerCase("id");
-  return result[level].filter(u=>(state!=="reported"||u.rowCount>0)&&(state!=="absent"||u.rowCount===0)&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.branchRowCount===0)&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
+  return result[level].filter(u=>(state!=="reported"||u.rowCount>0)&&(state!=="absent"||hasProofOfAbsence(u))&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.registered&&u.branchRowCount===0&&(result.date!=="all"||u.excelBranch.state==="number"&&u.excelBranch.value===0))&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
     .sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
 }
 function excelDisplay(metric){
