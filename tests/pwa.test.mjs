@@ -18,7 +18,7 @@ test("Android PWA manifest is scoped exactly to the GitHub Pages project",()=>{
  assert.ok(manifest.icons.some(x=>x.sizes==="192x192"&&x.type==="image/png"));
  assert.ok(manifest.icons.some(x=>x.sizes==="512x512"&&x.type==="image/png"));
  assert.ok(manifest.icons.every(x=>x.purpose.includes("maskable")));
- assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
+ assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest\?v=brand-20261212">/);
 });
 
 test("both repository icon files are valid PNGs with correct image dimensions",()=>{
@@ -55,10 +55,10 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.match(sw,/url\.origin!==self\.location\.origin/);
  assert.match(sw,/req\.method!=="GET"/);
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
- assert.match(sw,/\.\/icons\/icon-192\.png/);
- assert.match(sw,/\.\/icons\/icon-512\.png/);
- assert.match(sw,/\.\/app\.js\?v=pwa-android-20261212/);
- assert.match(sw,/\.\/style\.css\?v=pwa-android-20261212/);
+ assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
+ assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
+ assert.match(sw,/\.\/app\.js\?v=compact-icons-20261212/);
+ assert.match(sw,/\.\/style\.css\?v=compact-icons-20261212/);
 });
 
 test("install controls work at narrow mobile width and retain night mode",()=>{
@@ -69,4 +69,24 @@ test("install controls work at narrow mobile width and retain night mode",()=>{
  assert.match(css,/:root\[data-theme="dark"\] \.install-app-btn/);
  assert.match(css,/\.install-help::backdrop/);
  assert.match(html,/id="themeToggle"/);
+});
+
+test("header uses icon-only controls and an accessible desktop hover reveal",()=>{
+ assert.match(html,/id="installAppBtn"[^>]*aria-label="Instal LAPHAR di perangkat"/);
+ assert.match(html,/id="themeToggle"[^>]*aria-label="Aktifkan mode malam"/);
+ assert.doesNotMatch(html,/<\/svg>Instal App<\/button>/);
+ assert.match(app,/button\.title=dark\?"Aktifkan mode terang":"Aktifkan mode malam"/);
+ assert.match(file("style.css").toString("utf8"),/\.header-actions \.install-app-btn\[hidden\]\{display:none!important\}/);
+ assert.match(file("style.css").toString("utf8"),/@media \(hover:hover\) and \(pointer:fine\)/);
+ assert.match(file("style.css").toString("utf8"),/\.theme-toggle:is\(:hover,:focus-visible\) \.theme-label/);
+ assert.match(file("style.css").toString("utf8"),/@media \(hover:none\),\(pointer:coarse\)/);
+});
+test("favicon and website branding use a consistent vector and PWA icons",()=>{
+ assert.match(html,/favicon\.svg\?v=brand-20261212/);
+ assert.match(html,/favicon-32\.png\?v=brand-20261212/);
+ assert.match(html,/favicon\.ico\?v=brand-20261212/);
+ assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
+ assert.match(sw,/laphar-shell-v2-icons-20261212/);
+ assert.match(sw,/favicon\.ico\?v=brand-20261212/);
+ assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });
