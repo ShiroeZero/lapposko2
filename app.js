@@ -89,7 +89,8 @@ function makeUnitItem(unit){
     : hasProofOfAbsence(unit)?"Belum ada laporan sendiri":"Lengkap";
   if(unit.level==="polres"){
     const pending=incompletePolsek(unit).length;
-    if(pending)details+=" · "+pending+" Polsek belum lengkap";
+    if(pending && !needsAttention(unit))details=pending+" Polsek belum lengkap";
+    else if(pending)details+=" · "+pending+" Polsek belum lengkap";
   }
   sub.textContent=details;
   if(unit.rowCount===0)sub.classList.add("alert-count");
