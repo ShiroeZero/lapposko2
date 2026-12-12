@@ -242,18 +242,32 @@ function confirmedMissingOwn(u,result){
 }
 
 export function generatePolda(result){
-  // Peringatan hanya untuk yang BELUM. Subkode tercatat tidak boleh tampil
-  // sebagai subkode kurang. Tanpa daftar kewajiban di Excel, tidak boleh
-  // membuat daftar 'subkode belum dilaporkan'.
-  if(!result||!result.hasRoster)return "";
+  // Teks narasi tidak pernah kosong setelah Excel terbaca.
+  // Tidak boleh menyatakan kode yang SUDAH masuk sebagai kode BELUM masuk.
+  if(!result)return "";
   const absent=result.polda.filter(u=>confirmedMissingOwn(u,result));
-  if(!absent.length)return "";
-  const lines=absent.map((u,i)=>(i+1)+". "+u.name+
-    (u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"));
-  return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
+  if(absent.length){
+    const lines=absent.map((u,i)=>(i+1)+". "+u.name+
+      (u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"));
+    return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
+  }
+  const satuan=result.polda.map(u=>u.name);
+  const nama=satuan.length===1?satuan[0]:"Tingkat Polda Jawa Timur";
+  // Excel Posko berisi kode yang dilaporkan, bukan aturan kode yang diwajibkan.
+  // Tetap keluarkan narasi valid tanpa mengarang kekurangan subkode.
+  const penjelasan=result.hasRoster&&result.polda.length
+    ?"1. "+nama+" — tidak ditemukan satuan tingkat Polda yang sama sekali belum melapor. Subkode yang belum dilaporkan tidak dapat ditentukan dari data laporan masuk dalam file ini."
+    :"Daftar satuan tingkat Polda tidak tersedia dalam file sumber, sehingga kekurangan pelaporan tidak dapat diverifikasi.";
+  const awal=pembuka(result,"polda").replace(
+    "berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri berdasarkan data dalam file sumber:",
+    "berikut hasil pemeriksaan kekurangan pelaporan tingkat Polda Jawa Timur berdasarkan data dalam file sumber:"
+  );
+  return awal+"\n\n"+penjelasan+"\n\n"+penutup;
 }
 export function generatePolres(result,selectedPolres=""){
-  if(!result||!result.hasRoster)return "";
+  if(!result)return "";
+  if(!result.hasRoster)
+    return pembuka(result,"polres")+"\n\nRincian satuan yang belum melapor tidak dapat ditentukan karena daftar satuan tidak tersedia dalam file sumber.\n\n"+penutup;
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
   const sections=[];
   for(const u of units){
