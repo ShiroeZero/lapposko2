@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d2142">
-  <meta name="description" content="Pemeriksa pelaporan Quick Wins Polda Jatim, berbasis Excel, gratis dan diproses di browser.">
+  <meta name="description" content="LAPHAR Quick Wins — monitoring pelaporan dan penyusunan narasi pengingat Polda Jawa Timur.">
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
   <link rel="stylesheet" href="./style.css?v=jadwal-qw-20261212">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
@@ -14,11 +14,10 @@
 <div class="shell">
   <header class="topbar">
     <div class="brand"><div class="brand-icon">QW</div><div><strong>LAPHAR <span>QW</span></strong><small>PEMERIKSA LAPORAN · POLDA JATIM</small></div></div>
-    <div class="topright"><span class="dot"></span> Tanpa VPS <span class="pill">Gratis · Lokal di browser</span></div>
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca seluruh sheet Data, Satuan tanpa laporan, dan Ringkasan satuan; memisahkan laporan sendiri serta laporan jajaran Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>narasi jadwal harian serta dua narasi pengingat satuan</b> yang siap disalin ke WhatsApp.</p></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah rekap pelaporan Quick Wins untuk memeriksa status Polda, Polres, dan Polsek serta menyiapkan tiga narasi pengingat yang siap disalin ke WhatsApp.</p></div>
       <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
@@ -28,7 +27,7 @@
         <label class="upload-btn" for="fileInput">Pilih File Excel</label>
         <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
       </div>
-      <div class="upload-foot"><span>🔒 Excel diproses di perangkat Anda; tidak diunggah ke server aplikasi.</span><span id="fileBadge">Belum ada file</span></div>
+      <div class="upload-foot"><span id="fileBadge">Belum ada file</span></div>
     </section>
 
     <div id="notice" class="notice" role="status" hidden></div>
@@ -67,7 +66,7 @@
             <button id="copyScheduleBtn" class="primary" type="button">Salin Narasi Jadwal</button>
             <button id="downloadScheduleBtn" class="secondary" type="button">Unduh .txt</button>
           </div>
-          <p class="caption">Jadwal mengikuti contoh kegiatan yang telah diberikan, bukan disimpulkan dari jumlah laporan Excel. Hari tanpa jadwal mingguan yang terkonfirmasi tidak dibuatkan narasi otomatis.</p>
+          <p class="caption">Periksa kembali jadwal dan batas waktu pelaporan sebelum narasi dikirim.</p>
         </article>
       </section>
 
@@ -103,9 +102,8 @@
         <p class="caption">Kode belum tercatat ditampilkan dari laporan tingkat satuan pada Excel yang diunggah. Satuan yang lengkap disembunyikan secara default. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya. Kolom Nilai Excel bersumber dari seluruh file, sedangkan hitungan Data mengikuti tanggal yang dipilih. Nol, Kosong, dan Tidak tersedia adalah keadaan berbeda.</p>
       </section>
     </section>
-    <section class="config-card"><div class="config-body" style="border:0;padding:19px 21px"><b>Hasil murni dari Excel yang diunggah.</b><p class="caption">Status dihitung dari data dan daftar satuan yang ada di file, tanpa menganggap kode tertentu sebagai kewajiban. Jika ada beberapa tanggal kegiatan dalam file, pilih Semua tanggal atau tanggal tertentu. Tanpa sheet daftar satuan, aplikasi tidak dapat mengetahui satuan yang tidak pernah muncul dalam Data.</p></div></section>
 </main>
-  <footer>© LAPHAR MONITORING QW · Pemeriksaan berbasis file · <a href="https://github.com/ShiroeZero/LAPHAR-MONITORING-QW-" target="_blank" rel="noopener noreferrer">Repository sumber</a></footer>
+  <footer>© LAPHAR MONITORING QW · POLDA JAWA TIMUR</footer>
 </div>
 </body>
 </html>
