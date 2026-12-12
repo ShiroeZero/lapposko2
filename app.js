@@ -68,20 +68,15 @@ function renderNarrative(){
   const narrative=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
   $("narrative").value=narrative;
   $("narrative").scrollTop=0;
-  // Jangan mengirim narasi kekurangan QW ketika file tidak mengandung daftar
-  // target/kewajiban subkode. Tidak ada kekurangan unit sendiri yang terverifikasi.
-  const noNarrative=!narrative;
-  $("narrative").hidden=noNarrative;
-  $("narrativeNotice").hidden=!noNarrative;
-  $("narrativeNotice").textContent=noNarrative
-    ? isPolres
-      ? "Daftar satuan yang belum melapor tidak dapat diverifikasi dari Excel ini. Pastikan sheet daftar satuan tersedia."
-      : result.hasRoster
-        ? "Tidak terdapat satuan tingkat Polda tanpa laporan sendiri pada data Excel. Subkode yang BELUM dilaporkan tidak dapat diketahui hanya dari daftar laporan masuk, sehingga narasi kekurangan Polda tidak dibuat."
-        : "Daftar seluruh satuan Polda tidak tersedia dalam Excel. Narasi kekurangan tidak dibuat."
-    : "";
-  $("copyBtn").disabled=noNarrative;
-  $("downloadBtn").disabled=noNarrative;
+  $("narrative").hidden=false;
+  // Catatan analitis berada DI LUAR narasi agar redaksi WhatsApp tidak ditambah.
+  const limited=!isPolres && result.polda.every(u=>u.rowCount>0);
+  $("narrativeNotice").hidden=!limited;
+  $("narrativeNotice").textContent=limited
+    ?"File Excel hanya memuat laporan yang masuk. Narasi Polda tetap tersedia, tetapi rincian subkode yang BELUM dilaporkan tidak dapat dihitung tanpa daftar kewajiban dalam file. Kode yang sudah masuk tidak akan ditampilkan sebagai kekurangan."
+    :"";
+  $("copyBtn").disabled=!narrative;
+  $("downloadBtn").disabled=!narrative;
 }
 function collectStatusUnits(){
   if(!result)return [];
