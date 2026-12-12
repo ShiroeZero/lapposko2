@@ -28,8 +28,8 @@ test("both repository icon files are valid PNGs with correct image dimensions",(
    assert.equal(icon.toString("ascii",12,16),"IHDR");
    assert.equal(icon.readUInt32BE(16),size);
    assert.equal(icon.readUInt32BE(20),size);
-   assert.equal(icon[24],2);
-   assert.equal(icon[25],3);
+   assert.equal(icon[24],4); // PNG indexed palette, 4 bits per pixel
+   assert.equal(icon[25],3); // Indexed color
  }
 });
 
