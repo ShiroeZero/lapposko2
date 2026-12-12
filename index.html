@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d2142">
+  <meta name="description" content="Pemeriksa pelaporan Quick Wins Polda Jatim, berbasis Excel, gratis dan diproses di browser.">
+  <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">QW</div><div><strong>LAPHAR <span>QW</span></strong><small>PEMERIKSA LAPORAN · POLDA JATIM</small></div></div>
+    <div class="topright"><span class="dot"></span> Tanpa VPS <span class="pill">Gratis · Lokal di browser</span></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
+      <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Bandingkan subkode</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
+    </div>
+    <section class="upload-card">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
+        <div class="upload-icon">↥</div>
+        <div><h2 id="fileTitle">Masukkan file Excel laporan</h2><p id="fileSubtitle">Klik untuk memilih, atau jatuhkan file .xlsx / .xls di area ini.</p></div>
+        <label class="upload-btn" for="fileInput">Pilih File Excel</label>
+        <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
+      </div>
+      <div class="upload-foot"><span>🔒 Excel diproses di perangkat Anda; tidak diunggah ke server aplikasi.</span><span id="fileBadge">Belum ada file</span></div>
+    </section>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section id="emptyState" class="empty-state">
+      <div class="empty-symbol">▤</div><h3>Siap memeriksa laporan</h3>
+      <p>Gunakan Excel dengan lembar <b>Data</b> dan, untuk mengetahui satuan tanpa laporan, <b>Satuan tanpa laporan</b>. Dua jenis narasi akan terbentuk setelah file diproses.</p>
+    </section>
+
+    <section id="results" hidden>
+      <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
+      <div class="stats">
+        <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
+        <article><span>Subkode Polda belum tercatat</span><strong id="statPolda">—</strong><small>Menurut pembanding sementara</small></article>
+        <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
+        <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Menurut daftar satuan file</small></article>
+      </div>
+      <div id="warnings"></div>
+      <div class="report-head"><div><div class="eyebrow">DUA LAPORAN TERPISAH</div><h2>Narasi pengingat</h2></div><p>Data laporan sendiri tidak digabung dengan laporan jajaran.</p></div>
+      <div class="tabs" role="tablist" aria-label="Jenis narasi">
+        <button id="tabPolda" type="button" class="tab active" role="tab" aria-selected="true">01 · Satker Polda</button>
+        <button id="tabPolres" type="button" class="tab" role="tab" aria-selected="false">02 · Polres &amp; Polsek jajaran</button>
+      </div>
+      <div class="report-layout">
+        <aside class="units-panel"><div class="panel-title"><h3>Daftar satuan</h3><span id="unitCount"></span></div><input id="searchUnits" type="search" placeholder="Cari Polres / Polsek..." aria-label="Cari satuan"><div id="unitList" class="unit-list"></div></aside>
+        <article class="narrative-panel">
+          <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
+          <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
+          <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
+          <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
+          <p class="caption">Kata “belum tercatat” mengacu pada file yang diunggah, bukan kepastian bahwa kegiatan tidak dilaksanakan.</p>
+        </article>
+      </div>
+    </section>
+    <details class="config-card" id="ruleSection"><summary><span><b>⚙ Pengaturan pembanding subkode</b><small>Periksa acuan sebelum mengirim pengingat resmi</small></span><span class="summary-arrow">⌄</span></summary>
+      <div class="config-body">
+        <div class="warning"><b>Acuan sementara — belum tervalidasi.</b> Daftar di bawah diinferensikan dari contoh pelaporan 11 Desember 2026, bukan jukrah resmi. Aturan bisa berbeda menurut tingkat, tanggal, mingguan/bulanan, dan jenis kegiatan. Subkode Polsek 1.14 tidak dipukul rata. Sesuaikan dengan ketentuan sebenarnya agar daftar “belum tercatat” akurat.</div>
+        <div class="rule-grid">
+          <label>Subkode tingkat Polda<textarea id="rulePolda" rows="4" spellcheck="false"></textarea></label>
+          <label>Subkode tingkat Polres<textarea id="rulePolres" rows="4" spellcheck="false"></textarea></label>
+          <label>Subkode tingkat Polsek<textarea id="rulePolsek" rows="4" spellcheck="false"></textarea></label>
+        </div>
+        <div class="actions"><button id="saveRules" class="primary" type="button">Terapkan pembanding</button><button id="resetRules" class="secondary" type="button">Kembalikan acuan awal</button></div>
+        <p class="caption">Pengaturan pembanding disimpan hanya di browser Anda. Tidak disimpan ke GitHub atau server.</p>
+      </div>
+    </details>
+  </main>
+  <footer>© LAPHAR MONITORING QW · Pemeriksaan berbasis file · <a href="https://github.com/ShiroeZero/LAPHAR-MONITORING-QW-" target="_blank" rel="noopener noreferrer">Repository sumber</a></footer>
+</div>
+</body>
+</html>
