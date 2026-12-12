@@ -240,11 +240,11 @@ function jam(result) {
   return time?time.replace(":","."):"tidak tersedia";
 }
 function pembuka(result,type){
-  const start="Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
+  const start="Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:"
-    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:");
+    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:"
+    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:");
 }
 
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
@@ -268,18 +268,18 @@ function codeSuffix(u,result){
 export function generatePolda(result){
   if(!result)return "";
   if(!result.polda.length)
-    return pembuka(result,"polda")+"\n\nData tingkat Polda tidak tersedia dalam file sumber.\n\n"+penutup;
+    return pembuka(result,"polda")+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
   const relevant=result.polda.filter(u=>u.notObserved.length>0||confirmedMissingOwn(u,result));
   const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result));
   const body=lines.length?lines.join("\n"):
-    "Tidak terdapat subkode lain yang belum tercatat pada tingkat Polda dalam cakupan Excel.";
+    "Tidak ada rincian lain yang belum tercatat.";
   return pembuka(result,"polda")+"\n\n"+body+"\n\n"+penutup;
 }
 export function generatePolres(result,selectedPolres=""){
   if(!result)return "";
   if(!result.hasRoster)
     return pembuka(result,"polres")+
-      "\n\nDaftar satuan Polres dan Polsek tidak tersedia dalam file sumber.\n\n"+penutup;
+      "\n\nRincian Polres dan Polsek belum tersedia.\n\n"+penutup;
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
   const blocks=[];
   for(const u of units){
@@ -291,6 +291,6 @@ export function generatePolres(result,selectedPolres=""){
     blocks.push(lines.join("\n"));
   }
   const body=blocks.length?blocks.join("\n\n"):
-    "Tidak terdapat subkode lain yang belum tercatat pada wilayah yang dipilih dalam cakupan Excel.";
+    "Tidak ada rincian lain yang belum tercatat.";
   return pembuka(result,"polres")+"\n\n"+body+"\n\n"+penutup;
 }
