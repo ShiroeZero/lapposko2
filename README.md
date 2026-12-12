@@ -1,65 +1,67 @@
-# LAPHAR Monitoring Quick Wins — Polda Jatim
+# LAPHAR Monitoring Quick Wins — Polda Jawa Timur
 
-Aplikasi **tanpa VPS, tanpa backend, dan tanpa biaya langganan** untuk mengubah satu Excel \`report-sent-YYYY-MM-DD-to-YYYY-MM-DD.xlsx\` menjadi **dua narasi pengingat**:
+Aplikasi statis **tanpa VPS, tanpa backend, tanpa pembayaran** untuk memeriksa Excel hasil ekspor pelaporan Quick Wins dan membuat dua narasi WhatsApp:
 
-1. **Satker Polda Jawa Timur**: subkode laporan tingkat Polda yang belum muncul pada file, dibandingkan dengan acuan sementara.
-2. **Polres jajaran**: rincian tingkat **Polres sendiri** dan **Polsek di bawah masing-masing Polres**, termasuk unit tanpa laporan sendiri.
+1. **Polda Jawa Timur**: jumlah laporan **sendiri** dan subkode yang **memang tercatat** pada tingkat Polda.
+2. **Polres jajaran**: Polres dan Polsek yang **sudah atau belum mempunyai laporan sendiri**, dengan daftar nama Polsek yang belum tercatat dikelompokkan menurut Polres induknya.
 
-Seluruh pembacaan Excel, perbandingan kode, dan pembuatan teks dilakukan **langsung di browser**. File laporan **tidak diunggah ke GitHub atau server**. Pengaturan acuan disimpan di \`localStorage\` browser.
+## Prinsip utama: hanya data Excel
 
-## Cara menjalankan gratis melalui GitHub Pages
+**Tidak memakai daftar pembanding subkode, kewajiban pelaporan buatan, tanggal sebelumnya, atau aturan eksternal.**
 
-Repository ini **publik** sehingga memenuhi persyaratan GitHub Pages pada GitHub Free. Pengelola repository hanya perlu mengaktifkannya **sekali**:
+Aplikasi hanya menyatakan apa yang terlihat pada file:
+- **Sudah melapor**: ada satu atau lebih **ID laporan sendiri** di sheet \`Data\`.
+- **Belum melapor**: terdaftar di sheet \`Satuan tanpa laporan\`, tetapi **tidak memiliki satu pun laporan sendiri** dalam cakupan tanggal yang dipilih.
+- **Subkode tercatat**: hanya kode yang benar-benar muncul di kolom \`Kode\`. Tanpa daftar kewajiban resmi, **tidak ada label "subkode wajib belum dilaporkan"**.
+- **Laporan Polsek tidak dihitung sebagai laporan sendiri Polres**.
+- Polsek diidentifikasi dengan gabungan **Polres induk + nama Polsek**, agar Polsek bernama sama tidak tergabung.
+- Jumlah laporan dihitung dari **ID laporan utama** unik pada sheet \`Data\`. Jika jumlah tidak sama dengan kolom **Laporan sendiri** pada sheet daftar satuan, muncul peringatan. Tidak ada koreksi diam-diam.
 
-1. Buka **Settings → Pages**.
-2. Di **Build and deployment**, pilih **Deploy from a branch**.
-3. Pilih **main**, folder **/(root)**, lalu **Save**.
-4. Setelah GitHub Pages aktif, alamat biasanya menjadi **https://shiroezero.github.io/LAPHAR-MONITORING-QW-/**.
+### Penting tentang tanggal
 
-Tidak memerlukan GitHub Actions, database, VPS, pembayaran, atau kartu kredit. Aplikasi membutuhkan internet untuk memuat skrip **SheetJS CE 0.20.3** dari CDN resminya.
+Aplikasi secara default memilih **Semua tanggal dalam Excel**. Ada pilihan untuk membatasi **tanggal kegiatan** tertentu.
 
-Untuk menjalankan lokal dari folder kode: \`python -m http.server 8000\`, lalu buka \`http://localhost:8000\`.
+Sebuah file bisa memuat beberapa tanggal meskipun nama berkas hanya menyebutkan satu tanggal. Contohnya, file contoh \`report-sent-2026-12-12-to-2026-12-12.xlsx\` berisi **19 baris kegiatan tanggal 11 Desember** dan **2.990 baris tanggal 12 Desember**. Cakupan seluruh file menghasilkan **83 Polsek tanpa laporan sendiri**, sedangkan khusus tanggal 12 Desember menghasilkan **85 Polsek tanpa laporan sendiri**. Ini bukan pembanding, melainkan penyaringan baris pada file yang sama.
 
-## Menggunakan aplikasi
+## Buka di GitHub Pages (gratis)
 
-1. Ekspor Excel laporan \`report-sent\` dari Posko.
-2. Unggah berkas melalui tombol **Pilih File Excel** (atau drag-and-drop).
-3. Tentukan **Tanggal kegiatan** jika file mencakup beberapa hari.
-4. Periksa **Pengaturan pembanding subkode**; ubah sesuai jukrah dan periode yang berlaku, kemudian klik **Terapkan pembanding**.
-5. Pilih tab **Satker Polda** atau **Polres & Polsek jajaran**.
-6. Klik **Salin Narasi** atau **Unduh .txt**. Untuk Polres, dapat memilih satu wilayah atau seluruh jajaran.
-7. Pada tabel **Status pelaporan setiap satuan**, pilih **Polsek / Polres / Polda** dan filter **Sudah melapor / Belum melapor**; gunakan pencarian nama satuan atau Polres induk. Klik **Unduh daftar CSV** untuk mendapatkan seluruh nama dan status satuan.
+1. Buka **Settings → Pages** di repository ini.
+2. **Build and deployment → Deploy from a branch**.
+3. Branch **main**, folder **/(root)**, lalu **Save**.
+4. Setelah Pages berhasil terbit, alamatnya biasanya: https://shiroezero.github.io/LAPHAR-MONITORING-QW-/
 
-**Penting**: pencarian pada daftar satuan hanya menyaring tampilan; narasi Polres tetap memuat semua wilayah kecuali wilayah dipilih melalui menu **Pilih wilayah**.
+File dibaca dan diolah **di browser pengguna**; tidak diunggah ke GitHub. Aplikasi membutuhkan koneksi internet untuk memuat pustaka SheetJS CE dari CDN resminya.
 
-## Format Excel yang didukung
+Untuk menjalankan lokal dari repo:
+\`\`\`bash
+python -m http.server 8000
+\`\`\`
+Lalu buka http://localhost:8000/.
 
-- Sheet **Data**: kolom wajib \`Tanggal kegiatan\`, \`Satuan\`, \`Tingkat\`, \`Kode\`. Kolom disarankan: \`Tanggal lapor (WIB)\`, \`Polres\`, \`Polsek\`, \`ID laporan utama\`.
-- Sheet **Satuan tanpa laporan**: daftar seluruh satuan (\`Satuan\`, \`Tingkat\`, \`Polres\`, \`Polsek\`) untuk mendeteksi Polres/Polsek **tanpa laporan sama sekali**.
-- Sheet **Ringkasan satuan** bersifat opsional; aplikasi menghitung ulang berdasarkan baris \`Data\` dan roster.
+## Cara pakai
 
-\`Tingkat\` harus bernilai **Polda**, **Polres**, atau **Polsek**. **Laporan Polsek tidak dihitung sebagai laporan Polres sendiri.** Satuan diidentifikasi berdasarkan jenjang, nama, dan untuk Polsek juga **Polres induk**, agar nama-nama yang sama di Polres berbeda tidak tergabung. \`ID laporan utama\` dipakai untuk menghitung jumlah laporan berbeda, sedangkan subkode dihitung menurut kemunculan \`Kode\`.
+1. Ekspor file Excel \`report-sent\` dari Posko.
+2. Buka website dan pilih file itu.
+3. Pilih **Semua tanggal dalam Excel** (default) atau tanggal khusus.
+4. Periksa ringkasan dan tabel **Status pelaporan setiap satuan**.
+5. Pilih salah satu dari dua tab **Satker Polda** atau **Polres & Polsek jajaran**.
+6. Salin narasi atau unduh TXT. Filter daftar satuan, status dan unduh CSV tersedia.
 
-Jika sheet roster tidak ada, aplikasi hanya dapat membandingkan satuan yang ada pada sheet Data. Satuan yang sama sekali tidak pernah muncul **tidak boleh disimpulkan telah melapor**.
+## Struktur Excel
 
-## Keterbatasan dan integritas analisis
+- **Sheet \`Data\`**: wajib memuat \`Tanggal kegiatan\`, \`Satuan\`, \`Tingkat\`, \`Kode\`. Dianjurkan pula \`Polres\`, \`Polsek\`, \`ID laporan utama\`, \`Tanggal lapor (WIB)\`.
+- **Sheet \`Satuan tanpa laporan\`**: inventaris satuan dan Polres induk, termasuk yang tidak ada laporan. Kunci untuk mendeteksi **satuan tanpa laporan sama sekali**.
+- **Sheet \`Ringkasan satuan\`**: boleh ada; tidak digunakan sebagai pengganti baris Data.
 
-**Pembanding bawaan adalah sementara.** Daftar awal diambil dari **contoh narasi kekurangan QW tanggal 11 Desember 2026**, bukan jukrah resmi dan bukan dasar memastikan kewajiban tiap unit. Subkode 1.14 Polsek yang hanya muncul pada sebagian contoh tidak otomatis dijadikan kewajiban semua Polsek. Aturan mingguan, bulanan, serta pengecualian spesifik satuan/periode belum dimodelkan.
+Jika \`Satuan tanpa laporan\` tidak ada, aplikasi tidak mengarang daftar satuan yang absen; hanya dapat memeriksa satuan yang memang muncul di Data.
 
-Hasil **"belum tercatat"** berarti tidak ada baris dengan subkode itu pada tanggal yang dipilih dan pada file yang diunggah, sesuai pembanding terpilih; bukan berarti kegiatan pasti tidak dilaksanakan. Verifikasi dengan satker/satwil diperlukan sebelum mengirim teguran resmi.
+**Keterbatasan:** Data Excel bukan data realtime. Status berlaku sesuai waktu dan cakupan file, tidak dapat menjamin data Posko telah lengkap atau terkini. Aplikasi tidak menilai apakah seluruh kewajiban kegiatan telah dipenuhi.
 
-Waktu yang ditampilkan adalah **timestamp laporan terakhir dalam Excel**, bukan waktu ekspor file atau waktu Posko diperiksa. Jika satuan terdaftar berbeda dari acuan 39 Polres, aplikasi menampilkan peringatan.
+## Privasi & Pengujian
 
-## Struktur kode
+Jangan commit Excel yang berisi data internal atau identitas pelapor ke repository publik. Berkas Excel hanya diproses pada browser, sementara seluruh kode situs terbuka.
 
-- \`index.html\` — halaman aplikasi.
-- \`style.css\` — tampilan navy, responsif.
-- \`app.js\` — baca Excel di browser, interaksi, penyalinan dan unduhan.
-- \`core.mjs\` — aturan pembanding, normalisasi, hierarki Polda/Polres/Polsek, generator narasi.
-- \`tests/core.test.mjs\` — pengujian logika tanpa kebutuhan paket tambahan.
-
-Jalankan \`node --test\` pada Node.js 20+.
-
-## Privasi
-
-Jangan mengunggah Excel yang berisi identitas pelapor, nomor laporan, atau tautan bukti dukung sebagai file publik di repository. Hanya kode aplikasi ini yang seharusnya ada di GitHub.
+\`\`\`bash
+node --test
+\`\`\`
+Node.js 20+; tidak membutuhkan dependency npm untuk unit test. Tes sintetis meliputi pemisahan Polda/Polres/Polsek, kode yang benar-benar tercatat, Polsek bernama sama, tanggal tertentu vs seluruh file, dan ketidaksesuaian antar-sheet.
