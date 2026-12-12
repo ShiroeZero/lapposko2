@@ -1,4 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narasi-murni-20261212";
+import {generateDailySchedule} from "./schedule.mjs?v=jadwal-qw-20261212";
 
 const $=id=>document.getElementById(id);
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
@@ -125,6 +126,24 @@ function renderList(){
     list.appendChild(empty);
   }
 }
+function renderSchedule(){
+  if(!result)return;
+  // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
+  // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
+  const day=result.date==="all"?result.dates.at(-1):result.date;
+  const schedule=generateDailySchedule(day,result.latest);
+  const isAll=result.date==="all"&&result.dates.length>1;
+  $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
+  $("scheduleNarrative").value=schedule.text;
+  $("scheduleNarrative").scrollTop=0;
+  $("scheduleWarning").hidden=!schedule.warning;
+  $("scheduleWarning").textContent=schedule.warning;
+  $("scheduleNarrative").hidden=!schedule.supported;
+  $("copyScheduleBtn").disabled=!schedule.supported;
+  $("downloadScheduleBtn").disabled=!schedule.supported;
+  $("copyScheduleBtn").textContent="Salin Narasi Jadwal";
+}
+
 function renderNarrative(){
   const isPolres=activeTab==="polres";
   $("tabPolda").classList.toggle("active",!isPolres);
@@ -248,7 +267,7 @@ function refresh(date="all"){
     $("fileMeta").textContent=fileName+" · waktu laporan terakhir tercatat "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
     statusVisibleLimit=40;
     resetMobileUnits();
-    renderDateOptions();renderPolresOptions();showWarnings();renderSummary();renderList();renderNarrative();renderStatuses();
+    renderDateOptions();renderPolresOptions();showWarnings();renderSummary();renderSchedule();renderList();renderNarrative();renderStatuses();
   }catch(e){result=null;$("results").hidden=true;$("emptyState").hidden=false;notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
 }
 async function parseFile(file){
@@ -297,6 +316,28 @@ for(const id of ["statusLevel","statusFilter","statusSearch"])$(id).addEventList
 $("mobileUnitsToggle").addEventListener("click",toggleMobileUnits);
 $("statusShowMore").addEventListener("click",()=>{statusVisibleLimit+=40;renderStatuses();});
 $("exportStatus").addEventListener("click",exportStatuses);
+$("copyScheduleBtn").addEventListener("click",async()=>{
+  const value=$("scheduleNarrative").value;
+  if(!value)return;
+  try{
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);
+    else{
+      $("scheduleNarrative").select();
+      if(!document.execCommand("copy"))throw Error("Clipboard tidak tersedia");
+    }
+    $("copyScheduleBtn").textContent="Tersalin ✓";
+    notice("Narasi kegiatan disalin.","success");
+  }catch{
+    $("scheduleNarrative").focus();
+    $("scheduleNarrative").select();
+    notice("Tekan Ctrl+C untuk menyalin narasi jadwal.","error");
+  }
+});
+$("downloadScheduleBtn").addEventListener("click",()=>{
+  if(!result||!$("scheduleNarrative").value)return;
+  const day=result.date==="all"?result.dates.at(-1):result.date;
+  download(new Blob(["﻿",$("scheduleNarrative").value],{type:"text/plain;charset=utf-8"}),"Jadwal-QW-"+day+".txt");
+});
 $("copyBtn").addEventListener("click",async()=>{
   const text=$("narrative").value;if(!text)return;
   try{
