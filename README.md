@@ -51,3 +51,10 @@ Aplikasi tanpa VPS, database atau backend. File Excel dibaca lokal di browser da
 - \`tests/core.test.mjs\`: pengujian menggunakan **data sintetis**, tanpa laporan internal.
 
 Untuk pengujian lokal gunakan Node.js 20+ dan \`node --test\`. Workflow GitHub Actions memeriksa generator dan logika pada setiap perubahan.
+
+
+## Tampilan HP
+
+Pada layar 320–760 px, unggah Excel dan ringkasan tetap tersedia. Narasi Polda/Polres tampil **sebelum** daftar satuan dan dua tombol salin/unduh ada di bagian atas pratinjau agar lebih mudah diakses. Daftar satuan dapat dibuka dengan tombol **Daftar satuan**; filter wilayah tetap tersedia. Ringkasan dan daftar unit ditampilkan sebagai kartu yang dapat dibaca tanpa menggulir ke samping; daftar unit ditampilkan bertahap (40 satuan) melalui **Tampilkan satuan berikutnya**, sedangkan **Unduh daftar CSV** tetap berisi *semua* satuan hasil filter. Tampilan desktop tidak berubah secara substansial.
+
+Pembaruan hanya menyentuh HTML, CSS, dan interaksi; perhitungan Excel, kode kegiatan, dan redaksi narasi WhatsApp tidak diubah.
