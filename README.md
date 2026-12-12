@@ -1,7 +1,7 @@
 # LAPHAR Monitoring Quick Wins — Polda Jawa Timur
 
-Website gratis untuk membaca satu Excel ekspor Posko dan membuat **tiga narasi WhatsApp**, terdiri atas **narasi jadwal kegiatan harian** di atas dua narasi pengingat satuan:
-- **Jadwal kegiatan hari ini**: PROGRAM MINGGUAN dan 29 kegiatan PROGRAM HARIAN sesuai teks jadwal yang diberikan pengguna; hanya hari Sabtu (QW 1.7) dan Kamis (QW 1.3) yang memiliki jadwal mingguan terkonfirmasi dalam contoh. Hari lain tidak dibuatkan otomatis agar tidak ada kegiatan mingguan yang dikarang.
+Website monitoring Quick Wins membaca satu file Excel Posko dan membuat **tiga narasi WhatsApp**: rincian kegiatan sesuai tanggal, Satker Polda, serta Polres–Polsek jajaran.
+- **Kegiatan dari Excel**: kode dan nama kegiatan yang tercatat pada tanggal pilihan; kelompok harian/mingguan/bulanan hanya jika disebutkan secara eksplisit dalam Excel.
 - **Satker Polda**: subkode yang tidak tercatat pada laporan Polda dalam file yang diunggah.
 - **Polres/Polsek jajaran**: subkode yang tidak tercatat menurut satuan masing-masing, disusun per Polres beserta Polsek di bawahnya. Satuan tanpa laporan sendiri juga diberi keterangan.
 
@@ -28,7 +28,7 @@ Kode dalam kurung pada narasi WhatsApp adalah **kode yang tidak ditemukan pada s
 2. Unggah Excel \`report-sent*.xlsx\` atau \`Terbaru.xlsx\`.
 3. Website membaca sheet **Data**, **Satuan tanpa laporan**, dan **Ringkasan satuan** tanpa mengubah file.
 4. Pilih **Semua tanggal dalam Excel** atau satu tanggal kegiatan. Himpunan kode otomatis dihitung ulang dari **tanggal yang dipilih saja**; tidak mencampurkan hari lain secara tersembunyi.
-5. Narasi **Jadwal kegiatan harian** muncul di atas dua tab Satker Polda dan Polres/Polsek, mengikuti tanggal kegiatan yang dipilih. Klik **Salin Narasi Jadwal** atau **Unduh .txt**. Jika pilihan tanggal adalah Semua tanggal, jadwal memakai tanggal kegiatan terbaru dalam file dan menampilkannya di keterangan.
+5. Narasi **Kegiatan Quick Wins** muncul di atas dua tab Satker Polda dan Polres/Polsek, mengikuti tanggal kegiatan yang dipilih. Klik **Salin Narasi Jadwal** atau **Unduh .txt**. Jika pilihan tanggal adalah Semua tanggal, narasi memakai tanggal kegiatan terbaru dalam file dan menampilkannya di keterangan.
 6. Pilih narasi **Satker Polda** atau **Polres & Polsek jajaran**; klik **Salin Narasi** atau **Unduh .txt**.
 7. Periksa daftar satuan, jumlah laporan sendiri dan laporan jajaran, serta peringatan ketidaksesuaian antar-sheet.
 
@@ -62,10 +62,14 @@ Pada layar 320–760 px, unggah Excel dan ringkasan tetap tersedia. Narasi Polda
 Pembaruan hanya menyentuh HTML, CSS, dan interaksi; perhitungan Excel, kode kegiatan, dan redaksi narasi WhatsApp tidak diubah.
 
 
-## Asal dan batasan narasi jadwal
+## Narasi kegiatan berdasarkan Excel
 
-Jadwal harian **berasal dari daftar 29 kegiatan yang disampaikan pengguna pada 12 Desember 2026**, bukan hasil menyimpulkan kewajiban dari file Excel. Jadwal mingguan **Sabtu QW 1.7 (Suling)** dan **Kamis QW 1.3 (Poliran)** adalah yang saat ini tersedia sesuai contoh. Nama, urutan, dan deskripsi dipertahankan. Tidak ada asumsi tentang kegiatan mingguan pada hari lain; aplikasi menampilkan penjelasan di luar narasi WhatsApp apabila jadwalnya belum tersedia.
+Daftar hardcode 29 kegiatan harian dan jadwal mingguan contoh telah diganti dengan pembacaan langsung dari sheet Data. Kode dan nama kegiatan dari tanggal terpilih dideduplicasi per kode, kemudian diurutkan numerik. Waktu pembuka diambil dari waktu laporan terakhir untuk tanggal kegiatan yang sama; tidak otomatis memakai batas waktu pukul 20.00 WIB dari contoh narasi.
 
-Batas waktu umum 20.00 WIB mengikuti contoh teks pengguna. Waktu pada pembuka berasal dari **waktu laporan terakhir yang tercatat pada Excel yang dipilih**, bukan asumsi waktu pengambilan data; jika waktunya tidak tersedia, pembuka tanpa klaim jam pemeriksaan. Jadwal tanggal yang dipilih **bukan hasil pembandingan kode belum tercatat**. Narasi Satker Polda dan Polres/Polsek yang sudah ada **tidak diubah** oleh penambahan fitur ini.
+Kategori PROGRAM MINGGUAN/HARIAN/BULANAN hanya muncul bila informasi tersebut memang ditulis pada nama kegiatan atau kolom frekuensi/jadwal yang tersedia. Kode tanpa penanda dipindahkan ke KEGIATAN LAINNYA; tidak boleh diklaim harian begitu saja. Contoh Terbaru.xlsx tanggal 12 Desember 2026 memuat 29 kode kegiatan: QW1.7 bertanda Sabtu dan 28 kode lainnya tidak memiliki penanda frekuensi dalam file ekspor tersebut.
 
-Berkas `schedule.mjs` memuat data jadwal tekstual dari pengguna; `tests/schedule.test.mjs` memverifikasi Sabtu 12 Desember 2026, 29 kegiatan, dan pencegahan jadwal mingguan yang tidak memiliki sumber.
+**Batasan:** Excel report-sent adalah daftar kegiatan yang sudah dilaporkan, bukan jukrah/target seluruh kegiatan yang wajib dilaporkan oleh semua satuan. Daftar narasi kegiatan merekam kemunculan kode pada hari itu, tidak secara otomatis membuktikan kewajiban atau tenggat pelaporan. Narasi Satker Polda dan Polres–Polsek memakai logika sendiri dan tidak diubah oleh fitur jadwal.
+
+## Mode malam
+
+Tombol Mode malam / Mode terang ada di header. Tema pertama mengikuti preferensi sistem jika belum ada pilihan tersimpan. Setelah dipilih, tema disimpan pada browser perangkat dan dipakai kembali saat website dibuka. Mode malam berlaku untuk narasi, tabel, kartu, unggahan, dan tampilan HP.
