@@ -96,6 +96,47 @@ function renderNarrative() {
   $("narrative").value=polres ? generatePolres(result,selectedPolres) : generatePolda(result);
   $("narrative").scrollTop=0;
 }
+
+function collectStatusUnits() {
+  if(!result)return [];
+  const level=$("statusLevel").value;
+  const state=$("statusFilter").value;
+  const search=$("statusSearch").value.trim().toLocaleLowerCase("id");
+  return [...result[level]].filter(u=>{
+    if(state==="reported" && u.reportCount===0)return false;
+    if(state==="absent" && u.reportCount>0)return false;
+    return !search || (u.name+" "+u.polres).toLocaleLowerCase("id").includes(search);
+  }).sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
+}
+function renderStatuses() {
+  const body=$("statusBody");body.replaceChildren();
+  if(!result)return;
+  const units=collectStatusUnits();
+  const total=result[$("statusLevel").value].length;
+  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan • "+units.filter(u=>u.reportCount>0).length+" sudah melapor • "+units.filter(u=>u.reportCount===0).length+" belum melapor";
+  const frag=document.createDocumentFragment();
+  for(const u of units) {
+    const row=document.createElement("tr");
+    const vals=[u.name,u.polres||"—",u.reportCount>0?"Sudah":"Belum",String(u.reportCount),u.missing.join(" ")||"Lengkap menurut pembanding"];
+    vals.forEach((value,i)=>{
+      const cell=document.createElement("td");cell.textContent=value;
+      if(i===2)cell.className=u.reportCount>0?"status-ok":"status-no";
+      row.appendChild(cell);
+    });
+    frag.appendChild(row);
+  }
+  body.appendChild(frag);
+}
+function exportStatuses() {
+  if(!result)return;
+  const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
+  const lines=[["Tanggal","Tingkat","Nama satuan","Polres induk","Status laporan sendiri","Jumlah laporan","Subkode dilaporkan","Subkode belum tercatat (acuan sementara)"].map(esc).join(";")];
+  collectStatusUnits().forEach(u=>lines.push([result.date,u.level,u.name,u.polres||"",u.reportCount>0?"SUDAH":"BELUM",u.reportCount,u.reported.join(" "),u.missing.join(" ")].map(esc).join(";")));
+  const url=URL.createObjectURL(new Blob(["\ufeff",lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 function refresh(date) {
   if(!dataRows.length) return;
   try {
@@ -107,7 +148,7 @@ function refresh(date) {
     $("statPolsek").textContent=result.stats.polsekNoReport.toLocaleString("id-ID");
     const latest=(result.latest.match(/\d{2}:\d{2}/)||[])[0] || "tidak tersedia";
     $("fileMeta").textContent=fileName+" · laporan terakhir tercatat pukul "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
-    renderDateOptions();renderPolresOptions();showWarnings();renderList();renderNarrative();
+    renderDateOptions();renderPolresOptions();showWarnings();renderList();renderNarrative();renderStatuses();
   } catch (error) {
     $("results").hidden=true;
     $("emptyState").hidden=false;
@@ -189,3 +230,6 @@ $("downloadBtn").addEventListener("click",()=>{
   const url=URL.createObjectURL(new Blob(["\ufeff",txt],{type:"text/plain;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+
+for(const id of ["statusLevel","statusFilter","statusSearch"]) $(id).addEventListener(id==="statusSearch"?"input":"change",renderStatuses);
+$("exportStatus").addEventListener("click",exportStatuses);
