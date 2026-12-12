@@ -73,3 +73,10 @@ Kategori PROGRAM MINGGUAN/HARIAN/BULANAN hanya muncul bila informasi tersebut me
 ## Mode malam
 
 Tombol Mode malam / Mode terang ada di header. Tema pertama mengikuti preferensi sistem jika belum ada pilihan tersimpan. Setelah dipilih, tema disimpan pada browser perangkat dan dipakai kembali saat website dibuka. Mode malam berlaku untuk narasi, tabel, kartu, unggahan, dan tampilan HP.
+
+
+## Pemasangan Android (PWA)
+
+Aplikasi bisa dipasang dari **Google Chrome Android** tanpa APK terpisah. Buka `https://shiroezero.github.io/lapposko2/`, ketuk **Instal App** bila tombol tampil, lalu konfirmasi **Instal**. Jika browser belum menampilkan dialog pemasangan, buka menu Chrome **⋮ → Tambahkan ke layar utama → Instal** (nama menu mengikuti versi Chrome). Setelah pemasangan, LAPHAR QW muncul di layar utama dan terbuka sebagai aplikasi tersendiri tanpa address bar.
+
+PWA menggunakan `manifest.webmanifest`, ikon PNG 192 dan 512 piksel, serta `sw.js` untuk menyimpan aset antarmuka publik. Service worker **tidak menyimpan Excel pengguna, hasil analisis, atau file yang diunggah**. Karena pembaca Excel saat ini dimuat dari CDN, koneksi internet tetap diperlukan pada pemakaian pertama dan dapat diperlukan kembali saat pustaka Excel belum tersedia. Mode malam tetap berlaku setelah pemasangan.
