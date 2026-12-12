@@ -7,7 +7,7 @@
   <meta name="description" content="Pemeriksa pelaporan Quick Wins Polda Jatim, berbasis Excel, gratis dan diproses di browser.">
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
   <link rel="stylesheet" href="./style.css">
-  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca seluruh sheet Data, Satuan tanpa laporan, dan Ringkasan satuan; memisahkan laporan sendiri serta laporan jajaran Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
       <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
@@ -42,11 +42,17 @@
       <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
       <div class="stats">
         <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
-        <article><span>Jumlah laporan Polda</span><strong id="statPolda">—</strong><small>Menurut baris Data di Excel</small></article>
+        <article><span>Jumlah laporan Polda</span><strong id="statPolda">—</strong><small>Berdasarkan ID laporan unik</small></article>
         <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
-        <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Menurut daftar satuan file</small></article>
+        <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Berdasarkan daftar satuan Excel</small></article>
       </div>
       <div id="warnings"></div>
+      <section class="posko-summary">
+        <div class="report-head"><div><div class="eyebrow">VERIFIKASI DARI EXCEL POSKO</div><h2>Ringkasan satuan</h2></div><p>Status jajaran mencakup laporan sendiri dan laporan satuan di bawahnya.</p></div>
+        <div class="table-scroll"><table class="status-table"><thead><tr><th>Jenjang</th><th>Satuan aktif</th><th>Dengan laporan (jajaran)</th><th>Tanpa laporan (jajaran)</th><th>Dengan laporan sendiri</th><th>Tanpa laporan sendiri</th></tr></thead><tbody id="poskoSummaryBody"></tbody></table></div>
+        <p class="caption" id="sourceScope"></p>
+      </section>
+
       <div class="report-head"><div><div class="eyebrow">DUA LAPORAN TERPISAH</div><h2>Narasi pengingat</h2></div><p>Data laporan sendiri tidak digabung dengan laporan jajaran.</p></div>
       <div class="tabs" role="tablist" aria-label="Jenis narasi">
         <button id="tabPolda" type="button" class="tab active" role="tab" aria-selected="true">01 · Satker Polda</button>
@@ -67,13 +73,13 @@
         <div class="report-head"><div><div class="eyebrow">DAFTAR LENGKAP SATUAN</div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div><p>Sudah = setidaknya satu laporan sendiri, bukan seluruh subkode lengkap.</p></div>
         <div class="status-controls">
           <label>Jenjang<select id="statusLevel"><option value="polsek">Polsek</option><option value="polres">Polres jajaran</option><option value="polda">Polda</option></select></label>
-          <label>Status<select id="statusFilter"><option value="all">Semua satuan</option><option value="reported">Sudah melapor</option><option value="absent">Belum melapor</option></select></label>
+          <label>Status<select id="statusFilter"><option value="all">Semua satuan</option><option value="reported">Ada laporan sendiri</option><option value="absent">Belum laporan sendiri</option><option value="branchReported">Ada laporan jajaran</option><option value="branchAbsent">Tanpa laporan jajaran</option></select></label>
           <label class="status-search">Cari satuan / Polres induk<input id="statusSearch" type="search" placeholder="Nama Polsek atau Polres…"></label>
           <button id="exportStatus" type="button" class="secondary">Unduh daftar CSV</button>
         </div>
         <div id="statusCount" class="caption"></div>
-        <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status laporan sendiri</th><th>Jumlah laporan</th><th>Subkode tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
-        <p class="caption">Subkode tercatat adalah kode kegiatan yang benar-benar muncul dalam Excel. Status satuan dihitung dari laporan sendiri, bukan laporan Polres/Polsek induk atau bawahannya.</p>
+        <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status sendiri</th><th>Laporan sendiri</th><th>Status jajaran</th><th>Laporan jajaran</th><th>Subkode tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
+        <p class="caption">Subkode tercatat adalah kode kegiatan yang benar-benar muncul dalam Excel. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya.</p>
       </section>
     </section>
     <section class="config-card"><div class="config-body" style="border:0;padding:19px 21px"><b>Hasil murni dari Excel yang diunggah.</b><p class="caption">Status dihitung dari data dan daftar satuan yang ada di file, tanpa menganggap kode tertentu sebagai kewajiban. Jika ada beberapa tanggal kegiatan dalam file, pilih Semua tanggal atau tanggal tertentu. Tanpa sheet daftar satuan, aplikasi tidak dapat mengetahui satuan yang tidak pernah muncul dalam Data.</p></div></section>
