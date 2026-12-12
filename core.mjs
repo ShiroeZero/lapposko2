@@ -243,8 +243,8 @@ function pembuka(result,type){
   const start="Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan di antara subkode yang ditemukan dalam file Excel:"
-    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan di antara subkode yang ditemukan dalam file Excel:");
+    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:"
+    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan berdasarkan data dalam file sumber:");
 }
 
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
