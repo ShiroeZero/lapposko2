@@ -18,7 +18,7 @@
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek tanpa pembanding subkode atau data hari sebelumnya, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah Excel <b>report-sent</b> dari Posko. Aplikasi membaca laporan Polda, Polres, dan Polsek berdasarkan isi file, lalu menyusun <b>dua narasi</b> yang siap disalin ke WhatsApp.</p></div>
       <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
@@ -66,7 +66,7 @@
       <section class="status-card" aria-labelledby="statusTitle">
         <div class="report-head"><div><div class="eyebrow">DAFTAR LENGKAP SATUAN</div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div><p>Sudah = setidaknya satu laporan sendiri, bukan seluruh subkode lengkap.</p></div>
         <div class="status-controls">
-          <label>Jenjang<select id="statusLevel"><option value="polsek">653 Polsek</option><option value="polres">Polres jajaran</option><option value="polda">Polda</option></select></label>
+          <label>Jenjang<select id="statusLevel"><option value="polsek">Polsek</option><option value="polres">Polres jajaran</option><option value="polda">Polda</option></select></label>
           <label>Status<select id="statusFilter"><option value="all">Semua satuan</option><option value="reported">Sudah melapor</option><option value="absent">Belum melapor</option></select></label>
           <label class="status-search">Cari satuan / Polres induk<input id="statusSearch" type="search" placeholder="Nama Polsek atau Polres…"></label>
           <button id="exportStatus" type="button" class="secondary">Unduh daftar CSV</button>
@@ -76,7 +76,7 @@
         <p class="caption">Subkode tercatat adalah kode kegiatan yang benar-benar muncul dalam Excel. Status satuan dihitung dari laporan sendiri, bukan laporan Polres/Polsek induk atau bawahannya.</p>
       </section>
     </section>
-    <section class="config-card"><div class="config-body" style="border:0;padding:19px 21px"><b>Hasil murni dari Excel yang diunggah.</b><p class="caption">Tidak ada pembanding subkode wajib, aturan dari tanggal lain, atau asumsi tentang kewajiban laporan. Jika ada beberapa tanggal kegiatan dalam file, pilih Semua tanggal atau tanggal tertentu. Tanpa sheet daftar satuan, aplikasi tidak dapat mengetahui satuan yang tidak pernah muncul dalam Data.</p></div></section>
+    <section class="config-card"><div class="config-body" style="border:0;padding:19px 21px"><b>Hasil murni dari Excel yang diunggah.</b><p class="caption">Status dihitung dari data dan daftar satuan yang ada di file, tanpa menganggap kode tertentu sebagai kewajiban. Jika ada beberapa tanggal kegiatan dalam file, pilih Semua tanggal atau tanggal tertentu. Tanpa sheet daftar satuan, aplikasi tidak dapat mengetahui satuan yang tidak pernah muncul dalam Data.</p></div></section>
 </main>
   <footer>© LAPHAR MONITORING QW · Pemeriksaan berbasis file · <a href="https://github.com/ShiroeZero/LAPHAR-MONITORING-QW-" target="_blank" rel="noopener noreferrer">Repository sumber</a></footer>
 </div>
