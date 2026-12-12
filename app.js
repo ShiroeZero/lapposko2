@@ -147,7 +147,7 @@ async function parseFile(file) {
   }
 }
 $("fileInput").addEventListener("change", e=>parseFile(e.target.files?.[0]));
-$("dropzone").addEventListener("click",e=>{if(!e.target.closest("label"))$("fileInput").click();});
+$("dropzone").addEventListener("click",e=>{if(e.target===$("fileInput") || e.target.closest("label")) return; $("fileInput").click();});
 $("dropzone").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
 for(const event of ["dragenter","dragover"]) $("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.add("drag");});
 for(const event of ["dragleave","drop"]) $("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
