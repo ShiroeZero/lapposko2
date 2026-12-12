@@ -1,235 +1,179 @@
-import {DEFAULT_RULES, analyze, generatePolda, generatePolres, normalizeDate, parseCodes} from "./core.mjs";
+import {analyze,generatePolda,generatePolres} from "./core.mjs";
 
-const $ = id => document.getElementById(id);
-let dataRows = [], rosterRows = [], fileName = "", activeTab = "polda", selectedPolres = "", result = null;
-const storeKey = "laphar-qw-benchmark-v1";
-function rulesFromForm() {
-  return {polda:$("rulePolda").value,polres:$("rulePolres").value,polsek:$("rulePolsek").value};
+const $=id=>document.getElementById(id);
+let dataRows=[],rosterRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
+function notice(message,type="success"){
+  const el=$("notice");el.hidden=!message;el.className="notice "+type;el.textContent=message||"";
 }
-function saveRuleValues(rules) {
-  $("rulePolda").value = rules.polda;
-  $("rulePolres").value = rules.polres;
-  $("rulePolsek").value = rules.polsek;
-}
-try {
-  const saved = JSON.parse(localStorage.getItem(storeKey) || "null");
-  saveRuleValues(saved && ["polda","polres","polsek"].every(k=>typeof saved[k]==="string") ? saved : DEFAULT_RULES);
-} catch { saveRuleValues(DEFAULT_RULES); }
-
-function notice(message,type="success") {
-  const el = $("notice");
-  el.hidden = !message;
-  el.className = "notice " + type;
-  el.textContent = message || "";
-}
-function showWarnings() {
-  const target = $("warnings"); target.replaceChildren();
-  const common = ["Pembanding subkode merupakan acuan sementara dari contoh laporan 11/12/2026, belum dikonfirmasi sebagai daftar kewajiban resmi."];
-  for (const message of [...common,...result.warnings]) {
-    const el = document.createElement("div");
-    el.className="warning";
-    el.textContent=message;
-    target.appendChild(el);
+function showWarnings(){
+  const el=$("warnings");el.replaceChildren();
+  for(const message of result.warnings){
+    const warn=document.createElement("div");warn.className="warning";warn.textContent=message;el.appendChild(warn);
   }
 }
-function createOption(value,label) {
-  const o=document.createElement("option");o.value=value;o.textContent=label;return o;
-}
-function renderDateOptions() {
-  $("dateSelect").replaceChildren(...result.dates.map(d=>createOption(d,d)));
+function option(value,label){const el=document.createElement("option");el.value=value;el.textContent=label;return el;}
+function renderDateOptions(){
+  $("dateSelect").replaceChildren(option("all","Semua tanggal dalam Excel"),...result.dates.map(day=>option(day,day)));
   $("dateSelect").value=result.date;
 }
-function renderPolresOptions() {
+function renderPolresOptions(){
   const select=$("polresFilter");
-  select.replaceChildren(createOption("","Semua Polres jajaran"), ...result.polres.map(u=>createOption(u.name,u.name)));
-  if(selectedPolres && !result.polres.some(u=>u.name===selectedPolres)) selectedPolres="";
+  select.replaceChildren(option("","Seluruh Polres jajaran"),...result.polres.map(u=>option(u.name,u.name)));
+  if(selectedPolres&&!result.polres.some(u=>u.name===selectedPolres))selectedPolres="";
   select.value=selectedPolres;
 }
-function makeUnitItem(unit) {
+function makeUnitItem(unit){
   const btn=document.createElement("button");
-  btn.className="unit-item" + (selectedPolres===unit.name && activeTab==="polres" ? " selected":"");
+  btn.className="unit-item"+(selectedPolres===unit.name&&activeTab==="polres"?" selected":"");
   btn.type="button";
   const strong=document.createElement("strong");strong.textContent=unit.name;
-  const details=document.createElement("small");
-  const child=result.children.get(unit.name.toLowerCase()) || [];
-  let description=unit.reportCount+" laporan sendiri · "+unit.missing.length+" subkode belum tercatat";
-  if (unit.level==="polres") {
-    const absent=child.filter(u=>u.reportCount===0).length;
-    description+=" · "+child.length+" Polsek";
-    if(absent) description+=" · "+absent+" Polsek tanpa laporan";
+  const sub=document.createElement("small");
+  const children=result.children.get(unit.name.toLocaleLowerCase("id"))||[];
+  const count=unit.reported.length;
+  let details=unit.reportCount+" laporan sendiri · "+count+" subkode tercatat";
+  if(unit.level==="polres"){
+    const absent=children.filter(u=>u.reportCount===0).length;
+    details+=" · "+children.length+" Polsek"+(absent?" · "+absent+" belum melapor":"");
   }
-  details.textContent=description;
-  if(unit.missing.length || unit.reportCount===0) details.classList.add("alert-count");
-  btn.append(strong,details);
-  if (unit.level==="polres") btn.addEventListener("click",()=>{
-    selectedPolres = selectedPolres===unit.name ? "" : unit.name;
+  sub.textContent=details;
+  if(unit.reportCount===0)sub.classList.add("alert-count");
+  btn.append(strong,sub);
+  if(unit.level==="polres")btn.addEventListener("click",()=>{
+    selectedPolres=selectedPolres===unit.name?"":unit.name;
     $("polresFilter").value=selectedPolres;
-    renderList();
-    renderNarrative();
+    renderList();renderNarrative();
   });
   return btn;
 }
-function renderList() {
+function renderList(){
   const list=$("unitList");list.replaceChildren();
-  const units=activeTab==="polda" ? result.polda : result.polres;
-  const query=$("searchUnits").value.toLowerCase().trim();
-  const shown=units.filter(u=>{
-    if(!query) return true;
-    return u.name.toLowerCase().includes(query) ||
-      (result.children.get(u.name.toLowerCase()) || []).some(child=>child.name.toLowerCase().includes(query));
-  });
+  const units=activeTab==="polda"?result.polda:result.polres;
+  const q=$("searchUnits").value.trim().toLocaleLowerCase("id");
+  const shown=units.filter(u=>!q||u.name.toLocaleLowerCase("id").includes(q)||(result.children.get(u.name.toLocaleLowerCase("id"))||[]).some(p=>p.name.toLocaleLowerCase("id").includes(q)));
   $("unitCount").textContent=shown.length+" satuan";
   shown.forEach(u=>list.appendChild(makeUnitItem(u)));
-  if (!shown.length) {
-    const none=document.createElement("p");none.className="caption";none.textContent="Tidak ada satuan yang cocok.";
-    list.appendChild(none);
+  if(!shown.length){
+    const empty=document.createElement("p");empty.className="caption";empty.textContent="Satuan tidak ditemukan.";
+    list.appendChild(empty);
   }
 }
-function renderNarrative() {
-  const polres=activeTab==="polres";
-  $("tabPolda").classList.toggle("active",!polres);
-  $("tabPolres").classList.toggle("active",polres);
-  $("tabPolda").setAttribute("aria-selected",String(!polres));
-  $("tabPolres").setAttribute("aria-selected",String(polres));
-  $("reportTitle").textContent=polres?"Pengingat Polres & Polsek jajaran":"Pengingat Satker Polda";
-  $("polresFilterRow").hidden=!polres;
-  $("narrative").value=polres ? generatePolres(result,selectedPolres) : generatePolda(result);
+function renderNarrative(){
+  const isPolres=activeTab==="polres";
+  $("tabPolda").classList.toggle("active",!isPolres);
+  $("tabPolres").classList.toggle("active",isPolres);
+  $("tabPolda").setAttribute("aria-selected",String(!isPolres));
+  $("tabPolres").setAttribute("aria-selected",String(isPolres));
+  $("reportTitle").textContent=isPolres?"Pengingat Polres dan Polsek jajaran":"Pengingat tingkat Polda";
+  $("polresFilterRow").hidden=!isPolres;
+  $("narrative").value=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
   $("narrative").scrollTop=0;
 }
-
-function collectStatusUnits() {
+function collectStatusUnits(){
   if(!result)return [];
-  const level=$("statusLevel").value;
-  const state=$("statusFilter").value;
-  const search=$("statusSearch").value.trim().toLocaleLowerCase("id");
-  return [...result[level]].filter(u=>{
-    if(state==="reported" && u.reportCount===0)return false;
-    if(state==="absent" && u.reportCount>0)return false;
-    return !search || (u.name+" "+u.polres).toLocaleLowerCase("id").includes(search);
-  }).sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
+  const level=$("statusLevel").value,state=$("statusFilter").value;
+  const q=$("statusSearch").value.trim().toLocaleLowerCase("id");
+  return result[level].filter(u=>(state!=="reported"||u.reportCount>0)&&(state!=="absent"||u.reportCount===0)&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
+    .sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
 }
-function renderStatuses() {
+function renderStatuses(){
   const body=$("statusBody");body.replaceChildren();
   if(!result)return;
-  const units=collectStatusUnits();
-  const total=result[$("statusLevel").value].length;
-  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan • "+units.filter(u=>u.reportCount>0).length+" sudah melapor • "+units.filter(u=>u.reportCount===0).length+" belum melapor";
+  const units=collectStatusUnits(),total=result[$("statusLevel").value].length;
+  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan · "+units.filter(u=>u.reportCount>0).length+" sudah melapor · "+units.filter(u=>u.reportCount===0).length+" belum melapor";
   const frag=document.createDocumentFragment();
-  for(const u of units) {
-    const row=document.createElement("tr");
-    const vals=[u.name,u.polres||"—",u.reportCount>0?"Sudah":"Belum",String(u.reportCount),u.missing.join(" ")||"Lengkap menurut pembanding"];
+  for(const u of units){
+    const tr=document.createElement("tr");
+    const vals=[u.name,u.polres||"—",u.reportCount?"Sudah":"Belum",String(u.reportCount),u.reported.join(" ")||"—"];
     vals.forEach((value,i)=>{
       const cell=document.createElement("td");cell.textContent=value;
       if(i===2)cell.className=u.reportCount>0?"status-ok":"status-no";
-      row.appendChild(cell);
+      tr.appendChild(cell);
     });
-    frag.appendChild(row);
+    frag.appendChild(tr);
   }
   body.appendChild(frag);
 }
-function exportStatuses() {
+function exportStatuses(){
   if(!result)return;
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
-  const lines=[["Tanggal","Tingkat","Nama satuan","Polres induk","Status laporan sendiri","Jumlah laporan","Subkode dilaporkan","Subkode belum tercatat (acuan sementara)"].map(esc).join(";")];
-  collectStatusUnits().forEach(u=>lines.push([result.date,u.level,u.name,u.polres||"",u.reportCount>0?"SUDAH":"BELUM",u.reportCount,u.reported.join(" "),u.missing.join(" ")].map(esc).join(";")));
-  const url=URL.createObjectURL(new Blob(["\ufeff",lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download="Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status laporan sendiri","Jumlah laporan sendiri","Subkode tercatat"].map(esc).join(";")];
+  const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
+  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.reportCount>0?"SUDAH":"BELUM",u.reportCount,u.reported.join(" ")].map(esc).join(";")));
+  const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
-
-function refresh(date) {
-  if(!dataRows.length) return;
-  try {
-    result=analyze({dataRows,rosterRows,date,rules:rulesFromForm()});
+function download(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function refresh(date="all"){
+  if(!dataRows.length)return;
+  try{
+    result=analyze({dataRows,rosterRows,date});
     $("results").hidden=false;$("emptyState").hidden=true;
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
-    $("statPolda").textContent=result.stats.poldaMissing.toLocaleString("id-ID");
+    $("statPolda").textContent=result.stats.poldaReports.toLocaleString("id-ID");
     $("statPolres").textContent=result.stats.polresNoReport.toLocaleString("id-ID");
     $("statPolsek").textContent=result.stats.polsekNoReport.toLocaleString("id-ID");
-    const latest=(result.latest.match(/\d{2}:\d{2}/)||[])[0] || "tidak tersedia";
-    $("fileMeta").textContent=fileName+" · laporan terakhir tercatat pukul "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
+    const latest=result.latest.match(/\d{2}:\d{2}/)?.[0]||"tidak tersedia";
+    $("fileMeta").textContent=fileName+" · waktu laporan terakhir tercatat "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
     renderDateOptions();renderPolresOptions();showWarnings();renderList();renderNarrative();renderStatuses();
-  } catch (error) {
-    $("results").hidden=true;
-    $("emptyState").hidden=false;
-    notice("Tidak dapat memeriksa laporan: "+error.message,"error");
-  }
+  }catch(e){result=null;$("results").hidden=true;$("emptyState").hidden=false;notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
 }
-async function parseFile(file) {
-  if(!file) return;
-  if(!/\.xlsx?$/i.test(file.name)) {notice("File harus berformat .xlsx atau .xls.","error");return;}
-  if(typeof window.XLSX==="undefined") {notice("Pustaka pembaca Excel gagal dimuat. Periksa koneksi internet atau coba muat ulang halaman.","error");return;}
-  notice("Membaca file Excel secara lokal...","success");
-  await new Promise(resolve=>setTimeout(resolve,20));
-  try {
-    const buffer=await file.arrayBuffer();
-    const workbook=window.XLSX.read(buffer,{type:"array",dense:true});
-    const findSheet=name=>workbook.SheetNames.find(s=>s.toLowerCase().trim()===name.toLowerCase());
+async function parseFile(file){
+  if(!file)return;
+  if(!/\.xlsx?$/i.test(file.name)){notice("Gunakan file .xlsx atau .xls.","error");return;}
+  if(typeof window.XLSX==="undefined"){notice("Pustaka pembaca Excel gagal dimuat. Periksa internet dan muat ulang halaman.","error");return;}
+  notice("Sedang membaca Excel secara lokal...","success");
+  await new Promise(resolve=>setTimeout(resolve,15));
+  try{
+    const workbook=window.XLSX.read(await file.arrayBuffer(),{type:"array",dense:true});
+    const findSheet=name=>workbook.SheetNames.find(x=>x.toLocaleLowerCase("id").trim()===name.toLocaleLowerCase("id"));
     const dataSheet=findSheet("Data");
-    if(!dataSheet) throw new Error("Lembar 'Data' tidak ditemukan di Excel.");
-    const data=window.XLSX.utils.sheet_to_json(workbook.Sheets[dataSheet],{defval:"",raw:false,blankrows:false});
-    if(!data.length) throw new Error("Lembar 'Data' kosong.");
-    if(!["Tingkat","Satuan","Kode","Tanggal kegiatan"].every(c=>Object.prototype.hasOwnProperty.call(data[0],c))) {
-      throw new Error("Kolom wajib tidak lengkap: Tingkat, Satuan, Kode, Tanggal kegiatan.");
-    }
+    if(!dataSheet)throw new Error("Sheet 'Data' tidak tersedia.");
+    const rows=window.XLSX.utils.sheet_to_json(workbook.Sheets[dataSheet],{defval:"",raw:false,blankrows:false});
+    if(!rows.length)throw new Error("Sheet 'Data' kosong.");
+    const required=["Tanggal kegiatan","Satuan","Tingkat","Kode"];
+    if(required.some(x=>!Object.prototype.hasOwnProperty.call(rows[0],x)))throw new Error("Kolom wajib tidak lengkap: "+required.join(", "));
     const rosterSheet=findSheet("Satuan tanpa laporan");
-    dataRows=data;
-    rosterRows=rosterSheet ? window.XLSX.utils.sheet_to_json(workbook.Sheets[rosterSheet],{defval:"",raw:false,blankrows:false}):[];
-    fileName=file.name;selectedPolres="";$("searchUnits").value="";
+    const inventory=rosterSheet?window.XLSX.utils.sheet_to_json(workbook.Sheets[rosterSheet],{defval:"",raw:false,blankrows:false}):[];
+    dataRows=rows;rosterRows=inventory;fileName=file.name;selectedPolres="";
+    $("searchUnits").value="";
     $("fileTitle").textContent=file.name;
-    $("fileSubtitle").textContent="Berhasil dibaca. Untuk mengganti laporan, pilih Excel lainnya.";
+    $("fileSubtitle").textContent="File berhasil dibaca. Pilih file lain jika ingin memperbarui hasil.";
     $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB · diproses lokal";
-    refresh();
-    if(result) notice("Excel berhasil dianalisis. Pilih salah satu dari dua narasi di bawah.","success");
-  } catch(error) {
+    refresh("all");
+    if(result)notice("Data berhasil dibaca tanpa pembanding eksternal. Jika ada beberapa tanggal kegiatan, gunakan filter tanggal.","success");
+  }catch(e){
     dataRows=[];rosterRows=[];result=null;
     $("results").hidden=true;$("emptyState").hidden=false;
-    notice("Gagal membaca file: "+error.message,"error");
+    notice("Tidak dapat membaca Excel: "+e.message,"error");
   }
 }
-$("fileInput").addEventListener("change", e=>parseFile(e.target.files?.[0]));
-$("dropzone").addEventListener("click",e=>{if(e.target===$("fileInput") || e.target.closest("label")) return; $("fileInput").click();});
+$("fileInput").addEventListener("change",e=>parseFile(e.target.files?.[0]));
+$("dropzone").addEventListener("click",e=>{if(e.target===$("fileInput")||e.target.closest("label"))return;$("fileInput").click();});
 $("dropzone").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
-for(const event of ["dragenter","dragover"]) $("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.add("drag");});
-for(const event of ["dragleave","drop"]) $("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
+for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.add("drag");});
+for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
 $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
 $("tabPolda").addEventListener("click",()=>{activeTab="polda";$("searchUnits").value="";renderList();renderNarrative();});
 $("tabPolres").addEventListener("click",()=>{activeTab="polres";$("searchUnits").value="";renderList();renderNarrative();});
 $("polresFilter").addEventListener("change",e=>{selectedPolres=e.target.value;renderList();renderNarrative();});
 $("searchUnits").addEventListener("input",renderList);
-$("saveRules").addEventListener("click",()=>{
-  const rules=rulesFromForm();
-  if(["polda","polres","polsek"].some(k=>!parseCodes(rules[k]).length)) {
-    notice("Setiap tingkatan harus mempunyai sekurangnya satu subkode valid, misalnya 1.5.","error");
-    return;
-  }
-  localStorage.setItem(storeKey,JSON.stringify(rules));
-  if(result) refresh(result.date);
-  notice("Pembanding diterapkan dan disimpan pada browser. Tetap verifikasi dengan jukrah resmi.","success");
-});
-$("resetRules").addEventListener("click",()=>{
-  saveRuleValues(DEFAULT_RULES);
-  localStorage.removeItem(storeKey);
-  if(result) refresh(result.date);
-  notice("Pembanding kembali ke acuan sementara bawaan.","success");
-});
+for(const id of ["statusLevel","statusFilter","statusSearch"])$(id).addEventListener(id==="statusSearch"?"input":"change",renderStatuses);
+$("exportStatus").addEventListener("click",exportStatuses);
 $("copyBtn").addEventListener("click",async()=>{
-  const value=$("narrative").value;
-  if(!value) return;
-  try {
-    if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
-    else { $("narrative").select(); if(!document.execCommand("copy")) throw new Error("Peramban menolak penyalinan"); }
-    notice("Narasi sudah disalin. Tempel ke WhatsApp setelah memverifikasi pembanding.","success");
-  } catch(e) { $("narrative").focus();$("narrative").select();notice("Penyalinan otomatis tidak didukung. Narasi telah dipilih; tekan Ctrl+C.","error");}
+  const text=$("narrative").value;if(!text)return;
+  try{
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+    else{$("narrative").select();if(!document.execCommand("copy"))throw new Error("Clipboard tidak didukung");}
+    notice("Narasi disalin ke clipboard.","success");
+  }catch{$("narrative").focus();$("narrative").select();notice("Tekan Ctrl+C untuk menyalin teks yang sudah dipilih.","error");}
 });
 $("downloadBtn").addEventListener("click",()=>{
-  if(!result) return;
-  const txt=$("narrative").value;
-  const name="Narasi-QW-"+activeTab+"-"+result.date+(selectedPolres?"-"+selectedPolres.replace(/[^a-z0-9]+/gi,"-"):"")+".txt";
-  const url=URL.createObjectURL(new Blob(["\ufeff",txt],{type:"text/plain;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(!result)return;
+  const selected=selectedPolres?("-"+selectedPolres.replace(/[^a-z0-9]+/gi,"-")):"";
+  download(new Blob(["\ufeff",$("narrative").value],{type:"text/plain;charset=utf-8"}),"Narasi-QW-"+activeTab+"-"+result.date+selected+".txt");
 });
-
-for(const id of ["statusLevel","statusFilter","statusSearch"]) $(id).addEventListener(id==="statusSearch"?"input":"change",renderStatuses);
-$("exportStatus").addEventListener("click",exportStatuses);
