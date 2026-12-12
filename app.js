@@ -64,7 +64,11 @@ function setupTheme(){
     const dark=document.documentElement.dataset.theme==="dark";
     button.setAttribute("aria-pressed",String(dark));
     button.setAttribute("aria-label",dark?"Aktifkan mode terang":"Aktifkan mode malam");
-    button.querySelector(".theme-symbol").textContent=dark?"☀":"☾";
+    button.title=dark?"Aktifkan mode terang":"Aktifkan mode malam";
+    button.querySelector(".theme-symbol").innerHTML=dark
+      ? '<svg class="theme-glyph" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+      : '<svg class="theme-glyph" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z"/></svg>';
+
     button.querySelector(".theme-label").textContent=dark?"Mode terang":"Mode malam";
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta)meta.setAttribute("content",dark?"#0b1424":"#0d2142");
