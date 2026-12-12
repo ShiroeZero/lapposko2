@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=excel-theme-20261212/);
-  assert.match(html,/app\.js\?v=excel-theme-20261212/);
+  assert.match(html,/style\.css\?v=dark-polish-20261212/);
+  assert.match(html,/app\.js\?v=dark-polish-20261212/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
@@ -84,5 +84,39 @@ test("night mode toggle is accessible, remembers the preference and supports swi
  assert.match(app,/document\.documentElement\.dataset\.theme=next/);
  assert.match(app,/button\.setAttribute\("aria-pressed",String\(dark\)\)/);
  assert.match(css,/:root\[data-theme="dark"\]/);
- assert.match(css,/\.narrative-panel textarea\{background:#102035;color:#f0f5fd/);
+ assert.match(css,/\.narrative-panel textarea\{\s*background:#101e32;color:#f0f5fd/);
+});
+
+function luminance(hex){
+ const str=hex.replace("#","");
+ const nums=[0,2,4].map(i=>parseInt(str.slice(i,i+2),16)/255);
+ const linear=nums.map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+ return linear[0]*0.2126+linear[1]*0.7152+linear[2]*0.0722;
+}
+function contrast(a,b){
+ const x=luminance(a),y=luminance(b);
+ return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+}
+test("dark upload button remains legible against its actual dark CTA background",()=>{
+ assert.match(css,/:root\[data-theme="dark"\] \.dropzone \.upload-btn\{\s*background:#2869d9;color:#fff/);
+ assert.match(css,/--cta:#2869d9;[\s\S]*?--cta-text:#ffffff/);
+ assert.ok(contrast("#2869d9","#ffffff")>=4.5);
+ assert.match(css,/\.dropzone \.upload-btn\{[\s\S]*?background:var\(--cta\);color:var\(--cta-text\)/);
+});
+test("dark control, table, textarea and empty state use contrasting surfaces",()=>{
+ assert.match(css,/:root\[data-theme="dark"\]\{\s*color-scheme:dark/);
+ assert.match(css,/:root\[data-theme="dark"\] select,/);
+ assert.match(css,/:root\[data-theme="dark"\] \.status-table th/);
+ assert.match(css,/:root\[data-theme="dark"\] \.notice\.success/);
+ assert.match(css,/:root\[data-theme="dark"\] \.theme-toggle/);
+ assert.match(css,/:root\[data-theme="dark"\] \.empty-symbol/);
+ assert.ok(contrast("#101e32","#f0f5fd")>10);
+});
+test("mobile polish reduces wasted hero space and retains touch targets",()=>{
+ assert.match(html,/Pantau pelaporan\.<br><em>Siapkan pengingat\.<\/em>/);
+ assert.match(css,/@media\(max-width:760px\)\{\s*\.shell\{padding-left:max\(16px/);
+ assert.match(css,/\.intro h1\{font-size:clamp\(26px,7\.7vw,33px\)/);
+ assert.match(css,/\.dropzone \.upload-btn\{grid-column:1\/-1;width:100%;min-height:48px/);
+ assert.match(css,/\.empty-state\{padding:35px 14px 44px\}/);
+ assert.match(html,/class="upload-icon" aria-hidden="true"><svg/);
 });
