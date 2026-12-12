@@ -42,3 +42,11 @@ test("mobile assets are versioned so browsers receive the new layout",()=>{
   assert.match(html,/style\.css\?v=mobile-first-20261212/);
   assert.match(html,/app\.js\?v=mobile-first-20261212/);
 });
+
+test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
+  assert.match(app,/window\.matchMedia\("\(max-width:760px\)"\)/);
+  assert.match(app,/resetMobileUnits\(\);\s*\$\("reportTitle"\)\.scrollIntoView/);
+  assert.match(app,/\$\("copyBtn"\)\.textContent="Tersalin ✓"/);
+  assert.match(app,/\$\("copyBtn"\)\.textContent="Salin Narasi"/);
+  assert.match(css,/\.narrative-panel\{scroll-margin-top:76px\}/);
+});
