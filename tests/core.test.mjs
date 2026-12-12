@@ -99,7 +99,7 @@ test("observed-only codes come from exactly the selected Excel dates",()=>{
 test("Polda narration lists only absent codes, never reported codes",()=>{
   const r=evaluate("2026-12-12");
   const nar=generatePolda(r);
-  assert.match(nar,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 09\.12 WIB,/);
+  assert.match(nar,/^Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 09\.12 WIB,/);
   assert.match(nar,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
   assert.doesNotMatch(nar,/Polda Jawa Timur \(1\.7|Polda Jawa Timur \(6\.3/);
   assert.doesNotMatch(nar,/subkode wajib|pembanding sementara/i);
@@ -149,4 +149,17 @@ test("unit reported codes and missing codes do not intersect",()=>{
     const seen=new Set(unit.reported);
     assert.ok(unit.notObserved.every(c=>!seen.has(c)));
   }
+});
+
+test("narasi WhatsApp murni, tanpa istilah teknis atau kalimat buatan",()=>{
+  const r=evaluate("2026-12-12");
+  const polda=generatePolda(r),polres=generatePolres(r);
+  for(const narrative of [polda,polres]){
+    assert.match(narrative,/^Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins/);
+    assert.doesNotMatch(narrative,/\bsubkode\b|berdasarkan data|file sumber|pembanding|Excel|AI|kecerdasan buatan/i);
+    assert.match(narrative,/hingga pukul 09\.12 WIB,/);
+    assert.ok(narrative.endsWith("Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan."));
+  }
+  assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
+  assert.match(polres,/\n\* Polsek Gondang \(7\.1\)/);
 });
