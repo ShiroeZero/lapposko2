@@ -1,0 +1,53 @@
+// LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
+// file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
+const SHELL_CACHE="laphar-shell-v1-20261212";
+const SCOPE=self.registration.scope;
+const shell=[
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./style.css?v=pwa-android-20261212",
+  "./app.js?v=pwa-android-20261212",
+  "./core.mjs?v=polsek-strip-20261212",
+  "./schedule.mjs?v=excel-theme-20261212",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
+];
+self.addEventListener("install",event=>{
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then(cache=>cache.addAll(shell.map(path=>new URL(path,SCOPE))))
+      .then(()=>self.skipWaiting())
+  );
+});
+self.addEventListener("activate",event=>{
+  event.waitUntil(
+    caches.keys().then(names=>Promise.all(names.filter(name=>name.startsWith("laphar-shell-")&&name!==SHELL_CACHE)
+      .map(name=>caches.delete(name)))).then(()=>self.clients.claim())
+  );
+});
+self.addEventListener("fetch",event=>{
+  const req=event.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin || !url.pathname.startsWith(new URL(SCOPE).pathname))return;
+  // Pembaruan halaman online diprioritaskan, offline memakai antarmuka terakhir.
+  if(req.mode==="navigate"){
+    event.respondWith(fetch(req).then(response=>{
+      if(response.ok){
+        const copy=response.clone();
+        event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.put(new URL("./",SCOPE),copy)));
+      }
+      return response;
+    }).catch(()=>caches.match(new URL("./",SCOPE))));
+    return;
+  }
+  // Hanya aset shell; bukan hasil analisis, laporan, maupun file pengguna.
+  if(!/\.(?:html|js|mjs|css|webmanifest|png)$/.test(url.pathname))return;
+  event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{
+    if(response.ok){
+      const copy=response.clone();
+      event.waitUntil(caches.open(SHELL_CACHE).then(cache=>cache.put(req,copy)));
+    }
+    return response;
+  })));
+});
