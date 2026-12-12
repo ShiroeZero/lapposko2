@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d2142">
   <meta name="description" content="LAPHAR Quick Wins — monitoring pelaporan dan penyusunan narasi pengingat Polda Jawa Timur.">
+  <meta name="application-name" content="LAPHAR QW">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LAPHAR QW">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
   <script>
     (function(){
@@ -14,15 +22,16 @@
       document.documentElement.dataset.theme=dark?"dark":"light";
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=dark-polish-20261212">
+  <link rel="stylesheet" href="./style.css?v=pwa-android-20261212">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=polsek-strip-20261212"></script>
+  <script type="module" src="./app.js?v=pwa-android-20261212"></script>
 </head>
 <body>
 <div class="shell">
   <header class="topbar">
     <div class="brand"><div class="brand-icon">QW</div><div><strong>LAPHAR <span>QW</span></strong><small>PEMERIKSA LAPORAN · POLDA JATIM</small></div></div>
-    <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Aktifkan mode malam"><span class="theme-symbol" aria-hidden="true">☾</span><span class="theme-label">Mode malam</span></button>
+    <div class="header-actions"><button type="button" id="installAppBtn" class="install-app-btn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3"/></svg>Instal App</button>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Aktifkan mode malam"><span class="theme-symbol" aria-hidden="true">☾</span><span class="theme-label">Mode malam</span></button></div>
   </header>
   <main>
     <div class="intro">
@@ -114,5 +123,6 @@
 </main>
   <footer>© LAPHAR MONITORING QW · POLDA JAWA TIMUR</footer>
 </div>
+<dialog id="installHelpDialog" class="install-help" aria-labelledby="installHelpTitle"><h2 id="installHelpTitle">Pasang LAPHAR di Android</h2><p>Buka website ini melalui Chrome, ketuk menu <b>⋮</b>, lalu pilih <b>Tambahkan ke layar utama</b> atau <b>Instal aplikasi</b>. Konfirmasikan pemasangan agar LAPHAR muncul di layar utama.</p><div class="install-help-actions"><button type="button" id="installHelpClose" class="primary">Mengerti</button></div></dialog>
 </body>
 </html>
