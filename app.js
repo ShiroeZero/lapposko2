@@ -1,7 +1,29 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narasi-murni-20261212";
-import {generateDailySchedule} from "./schedule.mjs?v=jadwal-qw-20261212";
+import {getScheduleFromExcel} from "./schedule.mjs?v=excel-theme-20261212";
 
 const $=id=>document.getElementById(id);
+function setupTheme(){
+  const button=$("themeToggle");
+  if(!button)return;
+  function sync(){
+    const dark=document.documentElement.dataset.theme==="dark";
+    button.setAttribute("aria-pressed",String(dark));
+    button.setAttribute("aria-label",dark?"Aktifkan mode terang":"Aktifkan mode malam");
+    button.querySelector(".theme-symbol").textContent=dark?"☀":"☾";
+    button.querySelector(".theme-label").textContent=dark?"Mode terang":"Mode malam";
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.setAttribute("content",dark?"#0b1424":"#0d2142");
+  }
+  button.addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("laphar-theme",next);}catch(e){}
+    sync();
+  });
+  sync();
+}
+setupTheme();
+
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
 let statusVisibleLimit=40;
 function resetMobileUnits(){
@@ -131,9 +153,14 @@ function renderSchedule(){
   // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
-  const schedule=generateDailySchedule(day,result.latest);
+  const schedule=getScheduleFromExcel(day,dataRows);
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
+  $("scheduleScope").textContent=schedule.supported
+    ? schedule.total+" kode kegiatan tercatat · "+schedule.weeklyCount+" mingguan · "+
+      schedule.dailyCount+" harian · "+schedule.monthlyCount+" bulanan · "+
+      schedule.unmarkedCount+" tanpa penanda frekuensi. Hanya penanda yang tercantum dalam Excel yang dipakai."
+    : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;
   $("scheduleWarning").hidden=!schedule.warning;
@@ -274,7 +301,7 @@ async function parseFile(file){
   if(!file)return;
   if(!/\.xlsx?$/i.test(file.name)){notice("Gunakan file .xlsx atau .xls.","error");return;}
   try{await ensureExcelReader();}catch(e){notice("Pembaca Excel tidak dapat dimuat: "+e.message,"error");return;}
-  notice("Sedang membaca Excel secara lokal...","success");
+  notice("Sedang memeriksa laporan Excel...","success");
   await new Promise(resolve=>setTimeout(resolve,15));
   try{
     const workbook=window.XLSX.read(await file.arrayBuffer(),{type:"array",dense:true});
@@ -292,7 +319,7 @@ async function parseFile(file){
     $("searchUnits").value="";
     $("fileTitle").textContent=file.name;
     $("fileSubtitle").textContent="File berhasil dibaca. Pilih file lain jika ingin memperbarui hasil.";
-    $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB · diproses lokal";
+    $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB";
     refresh("all");
     if(result)notice("Excel Posko berhasil dibaca: "+rows.length+" baris Data, "+inventory.length+" satuan, "+summaryRows.length+" baris ringkasan. Data asli tidak diubah.","success");
   }catch(e){
