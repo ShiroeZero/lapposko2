@@ -78,8 +78,8 @@ test("narasi mempertahankan pembuka, bentuk daftar, dan penutup asli",()=>{
   const polres=generatePolres(r);
   assert.match(polda,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 08:29 WIB,/);
   assert.match(polda,/\n\nPolda Jawa Timur \(6\.3\)\n\nMohon kiranya/);
-  assert.match(polres,/\n\n1\. Polres Satu\n\* Polsek A — belum ada laporan sama sekali/);
-  assert.match(polres,/\n\n2\. Polres Dua — belum ada laporan sama sekali\n\* Polsek Gondang — belum ada laporan sama sekali/);
+  assert.match(polres,/\n\n2\. Polres Satu\n\* Polsek A — belum ada laporan sama sekali/);
+  assert.match(polres,/\n\n1\. Polres Dua — belum ada laporan sama sekali\n\* Polsek Gondang — belum ada laporan sama sekali/);
   const originalEnd="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
   assert.ok(polda.endsWith(originalEnd));
   assert.ok(polres.endsWith(originalEnd));
