@@ -14,9 +14,9 @@
       document.documentElement.dataset.theme=dark?"dark":"light";
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=excel-theme-20261212">
+  <link rel="stylesheet" href="./style.css?v=dark-polish-20261212">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=excel-theme-20261212"></script>
+  <script type="module" src="./app.js?v=dark-polish-20261212"></script>
 </head>
 <body>
 <div class="shell">
@@ -26,12 +26,12 @@
   </header>
   <main>
     <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Periksa pelaporan.<br><em>Hasilkan narasi pengingat.</em></h1><p>Unggah rekap pelaporan Quick Wins untuk memeriksa status Polda, Polres, dan Polsek serta menyiapkan tiga narasi pengingat yang siap disalin ke WhatsApp.</p></div>
+      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Pantau pelaporan.<br><em>Siapkan pengingat.</em></h1><p>Unggah rekap Quick Wins untuk memantau laporan Polda, Polres, dan Polsek serta menyiapkan tiga narasi WhatsApp.</p></div>
       <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
     </div>
     <section class="upload-card">
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
-        <div class="upload-icon">↥</div>
+        <div class="upload-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
         <div><h2 id="fileTitle">Masukkan file Excel laporan</h2><p id="fileSubtitle">Klik untuk memilih, atau jatuhkan file .xlsx / .xls di area ini.</p></div>
         <label class="upload-btn" for="fileInput">Pilih File Excel</label>
         <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
@@ -42,7 +42,7 @@
     <div id="notice" class="notice" role="status" hidden></div>
 
     <section id="emptyState" class="empty-state">
-      <div class="empty-symbol">▤</div><h3>Siap memeriksa laporan</h3>
+      <div class="empty-symbol" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div><h3>Siap memeriksa laporan</h3>
       <p>Gunakan Excel dengan lembar <b>Data</b> dan, untuk mengetahui satuan tanpa laporan, <b>Satuan tanpa laporan</b>. Narasi jadwal kegiatan dan dua narasi satuan tersedia setelah file diproses.</p>
     </section>
 
