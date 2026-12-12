@@ -63,3 +63,8 @@ Tes: jalankan \`node --test\` dengan Node.js 20+.
 ## Privasi dan kehati-hatian
 
 Repository publik ini tidak boleh memuat file Excel laporan asli, informasi pelapor, kontak personel, bukti dukung, atau sesi login Posko. Hasil dashboard bergantung pada tanggal dan kelengkapan file Excel, **bukan keadaan Posko real-time**.
+
+
+## Aturan wajib: narasi hanya yang BELUM
+
+Narasi **tidak menampilkan subkode yang telah masuk sebagai subkode belum dilaporkan**. Jika Polda memiliki laporan sendiri dan file tidak berisi target/kewajiban subkode, narasi kekurangan Polda dibiarkan **kosong dan tombol salin/unduh dinonaktifkan** dengan penjelasan. Untuk Polres/Polsek, hanya daftar satuan yang dipastikan belum memiliki laporan sendiri yang dicantumkan; Polres yang sudah melapor hanya dapat tampil sebagai induk Polsek yang belum melapor. Dashboard data tetap menunjukkan subkode tercatat sebagai informasi analitik, **bukan narasi pengingat kekurangan**.
