@@ -40,7 +40,7 @@ test("all dates is default and aligns with file-wide roster",()=>{
   assert.equal(r.stats.poldaReports,1);
   assert.deepEqual(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reported,["1.7","7.3"]);
   assert.equal(r.polsek.find(u=>u.polres==="Polres Satu"&&u.name==="Polsek Gondang").reportCount,1);
-  assert.match(generatePolda(r),/subkode tercatat: 6\.3/);
+  assert.match(generatePolda(r),/Polda Jawa Timur \(6\.3\)/);
   assert.match(generatePolres(r),/Polres Dua/);
   assert.doesNotMatch(generatePolres(r),/subkode wajib.*belum/i);
 });
@@ -63,11 +63,26 @@ test("no roster means cannot infer unseen units",()=>{
   assert.equal(r.hasRoster,false);
   assert.equal(r.stats.polresNoReport,0);
   assert.ok(r.warnings.some(w=>w.includes("Tidak ada daftar satuan")));
-  assert.match(generatePolres(r),/PERINGATAN/);
+  assert.match(generatePolres(r),/Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins/);
 });
 test("discrepancies among Excel sheets surface as warnings",()=>{
   const changed=roster.map(u=>u.Satuan==="Polres Satu"?{...u,"Laporan sendiri":3}:u);
   const r=analyze({dataRows:rows,rosterRows:changed});
   assert.ok(r.warnings.some(w=>w.includes("perbedaan")));
   assert.equal(r.polres.find(u=>u.name==="Polres Satu").reportCount,1);
+});
+
+test("narasi mempertahankan pembuka, bentuk daftar, dan penutup asli",()=>{
+  const r=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12"});
+  const polda=generatePolda(r);
+  const polres=generatePolres(r);
+  assert.match(polda,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 08:29 WIB,/);
+  assert.match(polda,/\n\nPolda Jawa Timur \(6\.3\)\n\nMohon kiranya/);
+  assert.match(polres,/\n\n1\. Polres Satu\n\* Polsek A — belum ada laporan sama sekali/);
+  assert.match(polres,/\n\n2\. Polres Dua — belum ada laporan sama sekali\n\* Polsek Gondang — belum ada laporan sama sekali/);
+  const originalEnd="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
+  assert.ok(polda.endsWith(originalEnd));
+  assert.ok(polres.endsWith(originalEnd));
+  assert.doesNotMatch(polres,/\n\nA\. POLRES|\n\nB\. POLSEK|Catatan:|PERINGATAN:/);
+  assert.doesNotMatch(polda,/belum tercatat melaporkan subkode/);
 });
