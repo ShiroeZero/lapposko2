@@ -75,6 +75,17 @@ function collectStatusUnits(){
   return result[level].filter(u=>(state!=="reported"||u.rowCount>0)&&(state!=="absent"||u.rowCount===0)&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.branchRowCount===0)&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
     .sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
 }
+function excelDisplay(metric){
+  if(!metric||metric.state==="unavailable")return "Tidak tersedia";
+  if(metric.state==="blank")return "Kosong";
+  if(metric.state==="invalid")return "Tidak valid";
+  return String(metric.value); // Zero is an actual reported numeric value, not missing data.
+}
+function hasProofOfAbsence(unit){
+  return unit.registered&&unit.rowCount===0&&
+    (result.date!=="all"||unit.excelOwn.state==="number"&&unit.excelOwn.value===0);
+}
+
 function renderStatuses(){
   const body=$("statusBody");body.replaceChildren();
   if(!result)return;
@@ -83,10 +94,11 @@ function renderStatuses(){
   const frag=document.createDocumentFragment();
   for(const u of units){
     const tr=document.createElement("tr");
-    const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":"Belum",u.reportCount,u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,u.reported.join(" ")||"—"];
+    const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":hasProofOfAbsence(u)?"Belum":"Tidak tersedia",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,excelDisplay(u.excelBranch),u.reported.join(" ")||"—"];
     vals.forEach((value,i)=>{
       const cell=document.createElement("td");cell.textContent=value;
-      if(i===2)cell.className=u.rowCount>0?"status-ok":"status-no";
+      if(i===2&&u.rowCount>0)cell.className="status-ok";
+      else if(i===2&&hasProofOfAbsence(u))cell.className="status-no";
       tr.appendChild(cell);
     });
     frag.appendChild(tr);
@@ -96,9 +108,9 @@ function renderStatuses(){
 function exportStatuses(){
   if(!result)return;
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
-  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status laporan sendiri","Laporan sendiri","Status laporan jajaran","Laporan jajaran (termasuk sendiri)","Baris sendiri","Baris jajaran","Subkode tercatat"].map(esc).join(";")];
+  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Subkode tercatat"].map(esc).join(";")];
   const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
-  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":"BELUM",u.reportCount,u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,u.rowCount,u.branchRowCount,u.reported.join(" ")].map(esc).join(";")));
+  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" ")].map(esc).join(";")));
   const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
