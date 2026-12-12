@@ -145,7 +145,7 @@ function jamLaporan(result) {
 }
 function pembuka(result, jenis) {
   const lead = "Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari " +
-    cakupanTanggal(result) + ", hingga pukul " + jamLaporan(result) + " WIB, ";
+    cakupanTanggal(result) + ", hingga pukul " + jamLaporan(result).replace(":",".") + " WIB, ";
   return lead + (jenis === "polda"
     ? "berikut rincian pelaporan tingkat Polda Jawa Timur berdasarkan data Excel:"
     : "berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat melapor berdasarkan data Excel:");
