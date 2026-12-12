@@ -1,4 +1,4 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=restore-narasi-20261212";
 
 const $=id=>document.getElementById(id);
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
@@ -66,18 +66,13 @@ function renderNarrative(){
   $("reportTitle").textContent=isPolres?"Pengingat Polres dan Polsek jajaran":"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
   const narrative=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
+  $("narrative").hidden=false;
   $("narrative").value=narrative;
   $("narrative").scrollTop=0;
-  $("narrative").hidden=false;
-  // Catatan analitis berada DI LUAR narasi agar redaksi WhatsApp tidak ditambah.
-  const limited=!isPolres && result.polda.every(u=>u.rowCount>0);
-  $("narrativeNotice").hidden=!limited;
-  $("narrativeNotice").textContent=limited
-    ?"File Excel hanya memuat laporan yang masuk. Narasi Polda tetap tersedia, tetapi rincian subkode yang BELUM dilaporkan tidak dapat dihitung tanpa daftar kewajiban dalam file. Kode yang sudah masuk tidak akan ditampilkan sebagai kekurangan."
-    :"";
   $("copyBtn").disabled=!narrative;
   $("downloadBtn").disabled=!narrative;
 }
+
 function collectStatusUnits(){
   if(!result)return [];
   const level=$("statusLevel").value,state=$("statusFilter").value;
