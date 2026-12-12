@@ -33,6 +33,49 @@ function renderPolresOptions(){
   if(selectedPolres&&!result.polres.some(u=>u.name===selectedPolres))selectedPolres="";
   select.value=selectedPolres;
 }
+function needsAttention(unit){
+  // Lengkap = seluruh kode pembanding yang muncul pada tingkat satuan
+  // tersebut di file Excel terpilih sudah muncul pada laporan sendiri.
+  // Jangan mengubah data asli maupun menganggap nol sebagai kegagalan.
+  return (unit.notObserved||[]).length>0 || hasProofOfAbsence(unit);
+}
+function incompletePolsek(unit){
+  return (result.children.get(unit.name.toLocaleLowerCase("id"))||[]).filter(needsAttention);
+}
+function renderUnitGroup(unit,query){
+  const group=document.createElement("div");
+  group.className="unit-group";
+  group.appendChild(makeUnitItem(unit));
+  if(unit.level!=="polres")return group;
+  const children=incompletePolsek(unit);
+  if(!children.length)return group;
+  const details=document.createElement("details");
+  details.className="polsek-details";
+  const summary=document.createElement("summary");
+  summary.textContent=children.length+" Polsek belum lengkap · lihat rincian";
+  details.appendChild(summary);
+  const list=document.createElement("div");
+  list.className="polsek-rows";
+  const parentMatched=unit.name.toLocaleLowerCase("id").includes(query);
+  for(const child of children){
+    if(query&&!parentMatched&&!child.name.toLocaleLowerCase("id").includes(query))continue;
+    const row=document.createElement("div");
+    row.className="polsek-row";
+    const name=document.createElement("strong");
+    name.textContent=child.name;
+    const codes=document.createElement("small");
+    codes.textContent=(child.notObserved||[]).length
+      ? "Belum tercatat: "+child.notObserved.join(" ")
+      : "Belum ada laporan sendiri";
+    row.append(name,codes);
+    list.appendChild(row);
+  }
+  if(!list.childElementCount)return group;
+  details.appendChild(list);
+  if(query)details.open=true;
+  group.appendChild(details);
+  return group;
+}
 function makeUnitItem(unit){
   const btn=document.createElement("button");
   btn.className="unit-item"+(selectedPolres===unit.name&&activeTab==="polres"?" selected":"");
@@ -40,11 +83,13 @@ function makeUnitItem(unit){
   const strong=document.createElement("strong");strong.textContent=unit.name;
   const sub=document.createElement("small");
   const children=result.children.get(unit.name.toLocaleLowerCase("id"))||[];
-  const count=unit.notObserved.length;
-  let details=unit.reportCount+" laporan sendiri · "+unit.branchCount+" laporan jajaran · "+count+" subkode tidak tercatat dalam Excel";
+  const count=(unit.notObserved||[]).length;
+  let details=count
+    ? count+" kode belum tercatat: "+unit.notObserved.join(" ")
+    : hasProofOfAbsence(unit)?"Belum ada laporan sendiri":"Lengkap";
   if(unit.level==="polres"){
-    const absent=children.filter(u=>u.rowCount===0).length;
-    details+=" · "+children.length+" Polsek"+(absent?" · "+absent+" belum melapor":"");
+    const pending=incompletePolsek(unit).length;
+    if(pending)details+=" · "+pending+" Polsek belum lengkap";
   }
   sub.textContent=details;
   if(unit.rowCount===0)sub.classList.add("alert-count");
@@ -67,10 +112,13 @@ function renderList(){
   const list=$("unitList");list.replaceChildren();
   const units=activeTab==="polda"?result.polda:result.polres;
   const q=$("searchUnits").value.trim().toLocaleLowerCase("id");
-  const shown=units.filter(u=>!q||u.name.toLocaleLowerCase("id").includes(q)||(result.children.get(u.name.toLocaleLowerCase("id"))||[]).some(p=>p.name.toLocaleLowerCase("id").includes(q)));
+  const shown=units.filter(u=>{
+    if(!needsAttention(u) && !(u.level==="polres"&&incompletePolsek(u).length))return false;
+    return !q||u.name.toLocaleLowerCase("id").includes(q)||incompletePolsek(u).some(p=>p.name.toLocaleLowerCase("id").includes(q));
+  });
   $("unitCount").textContent=shown.length+" satuan";
   $("mobileUnitsToggle").querySelector("span").textContent=activeTab==="polda"?"Daftar Satker Polda ("+shown.length+")":"Daftar Polres ("+shown.length+")";
-  shown.forEach(u=>list.appendChild(makeUnitItem(u)));
+  shown.forEach(u=>list.appendChild(renderUnitGroup(u,q)));
   if(!shown.length){
     const empty=document.createElement("p");empty.className="caption";empty.textContent="Satuan tidak ditemukan.";
     list.appendChild(empty);
@@ -97,7 +145,7 @@ function collectStatusUnits(){
   if(!result)return [];
   const level=$("statusLevel").value,state=$("statusFilter").value;
   const q=$("statusSearch").value.trim().toLocaleLowerCase("id");
-  return result[level].filter(u=>(state!=="reported"||u.rowCount>0)&&(state!=="absent"||hasProofOfAbsence(u))&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.registered&&u.branchRowCount===0&&(result.date!=="all"||u.excelBranch.state==="number"&&u.excelBranch.value===0))&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
+  return result[level].filter(u=>(state!=="incomplete"||needsAttention(u))&&(state!=="reported"||u.rowCount>0)&&(state!=="absent"||hasProofOfAbsence(u))&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.registered&&u.branchRowCount===0&&(result.date!=="all"||u.excelBranch.state==="number"&&u.excelBranch.value===0))&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
     .sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
 }
 function excelDisplay(metric){
@@ -117,11 +165,11 @@ function renderStatuses(){
   const units=collectStatusUnits(),total=result[$("statusLevel").value].length;
   const visible=units.slice(0,statusVisibleLimit);
   $("statusCount").textContent=units.length+" dari "+total+" satuan cocok · "+visible.length+" ditampilkan · "+units.filter(u=>u.rowCount>0).length+" laporan sendiri ada · "+units.filter(u=>u.branchRowCount>0).length+" laporan jajaran ada";
-  const columns=["Satuan","Polres induk","Status sendiri","Laporan sendiri (Data)","Nilai Excel sendiri","Status jajaran","Laporan jajaran (Data)","Nilai Excel jajaran","Subkode tercatat"];
+  const columns=["Satuan","Polres induk","Status sendiri","Laporan sendiri (Data)","Nilai Excel sendiri","Status jajaran","Laporan jajaran (Data)","Nilai Excel jajaran","Kode belum tercatat"];
   const frag=document.createDocumentFragment();
   for(const u of visible){
     const tr=document.createElement("tr");
-    const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":hasProofOfAbsence(u)?"Belum":"Tidak tersedia",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,excelDisplay(u.excelBranch),u.reported.join(" ")||"—"];
+    const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":hasProofOfAbsence(u)?"Belum":"Tidak tersedia",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,excelDisplay(u.excelBranch),u.notObserved.join(" ")||"Lengkap"];
     vals.forEach((value,i)=>{
       const cell=document.createElement("td");cell.textContent=value;cell.dataset.label=columns[i];
       if(i===2&&u.rowCount>0)cell.className="status-ok";
@@ -138,9 +186,9 @@ function renderStatuses(){
 function exportStatuses(){
   if(!result)return;
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
-  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Subkode tercatat"].map(esc).join(";")];
+  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Kode sudah tercatat","Kode belum tercatat"].map(esc).join(";")];
   const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
-  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" ")].map(esc).join(";")));
+  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" "),u.notObserved.join(" ")].map(esc).join(";")));
   const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
