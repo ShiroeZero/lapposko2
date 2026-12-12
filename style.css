@@ -153,3 +153,21 @@
  .polsek-row small{font-size:12px;line-height:1.7}
  .unit-list{max-height:min(66dvh,580px)}
 }
+
+/* Narasi jadwal kegiatan, ditempatkan di atas narasi satuan */
+.schedule-section{margin-top:27px}
+.schedule-section>.report-head{margin:0 0 14px}
+.schedule-panel{min-height:0}
+.schedule-panel textarea{min-height:420px;max-height:700px;line-height:1.7}
+.schedule-panel>.panel-title{margin-bottom:13px}
+.schedule-panel .warning{margin:2px 0 13px}
+.schedule-panel .actions{margin-top:13px}
+.schedule-panel .actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+ .schedule-section{margin-top:26px}
+ .schedule-panel{padding:15px}
+ .schedule-panel textarea{min-height:300px;height:min(52dvh,520px);max-height:650px}
+ .schedule-panel .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+ .schedule-panel .actions button{font-size:12px;min-height:48px;white-space:normal}
+ .schedule-panel>.caption{font-size:11px;line-height:1.5}
+}
