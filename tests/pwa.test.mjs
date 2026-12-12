@@ -1,0 +1,72 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const file=name=>readFileSync(new URL("../"+name,import.meta.url));
+const html=file("index.html").toString("utf8");
+const app=file("app.js").toString("utf8");
+const sw=file("sw.js").toString("utf8");
+const manifest=JSON.parse(file("manifest.webmanifest").toString("utf8"));
+
+test("Android PWA manifest is scoped exactly to the GitHub Pages project",()=>{
+ assert.equal(manifest.id,"/lapposko2/");
+ assert.equal(manifest.start_url,"/lapposko2/");
+ assert.equal(manifest.scope,"/lapposko2/");
+ assert.equal(manifest.display,"standalone");
+ assert.equal(manifest.short_name,"LAPHAR QW");
+ assert.equal(manifest.lang,"id");
+ assert.ok(manifest.icons.some(x=>x.sizes==="192x192"&&x.type==="image/png"));
+ assert.ok(manifest.icons.some(x=>x.sizes==="512x512"&&x.type==="image/png"));
+ assert.ok(manifest.icons.every(x=>x.purpose.includes("maskable")));
+ assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest">/);
+});
+
+test("both repository icon files are valid PNGs with correct image dimensions",()=>{
+ for(const size of [192,512]){
+   const icon=file("icons/icon-"+size+".png");
+   assert.equal(icon.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+   assert.equal(icon.toString("ascii",12,16),"IHDR");
+   assert.equal(icon.readUInt32BE(16),size);
+   assert.equal(icon.readUInt32BE(20),size);
+   assert.equal(icon[24],2);
+   assert.equal(icon[25],3);
+ }
+});
+
+test("PWA install button is backed by Chrome prompt and meaningful fallback",()=>{
+ assert.match(html,/id="installAppBtn"/);
+ assert.match(html,/id="installHelpDialog"/);
+ assert.match(html,/id="installHelpClose"/);
+ assert.match(app,/addEventListener\("beforeinstallprompt"/);
+ assert.match(app,/await event\.prompt\(\)/);
+ assert.match(app,/await event\.userChoice/);
+ assert.match(app,/addEventListener\("appinstalled"/);
+ assert.match(app,/display-mode: standalone/);
+ assert.match(app,/help\.showModal\(\)/);
+ assert.match(html,/Tambahkan ke layar utama/);
+});
+
+test("service worker caches only app shell, prefers online and avoids Excel file caching",()=>{
+ assert.match(app,/navigator\.serviceWorker\.register\("\.\/sw\.js",\{scope:"\.\/"\}\)/);
+ assert.match(sw,/self\.addEventListener\("install"/);
+ assert.match(sw,/self\.addEventListener\("fetch"/);
+ assert.match(sw,/self\.addEventListener\("activate"/);
+ assert.match(sw,/req\.mode==="navigate"/);
+ assert.match(sw,/url\.origin!==self\.location\.origin/);
+ assert.match(sw,/req\.method!=="GET"/);
+ assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
+ assert.match(sw,/\.\/icons\/icon-192\.png/);
+ assert.match(sw,/\.\/icons\/icon-512\.png/);
+ assert.match(sw,/\.\/app\.js\?v=pwa-android-20261212/);
+ assert.match(sw,/\.\/style\.css\?v=pwa-android-20261212/);
+});
+
+test("install controls work at narrow mobile width and retain night mode",()=>{
+ const css=file("style.css").toString("utf8");
+ assert.match(css,/\.header-actions\{display:flex/);
+ assert.match(css,/\.install-app-btn\{\s*display:inline-flex/);
+ assert.match(css,/@media\(max-width:760px\)\{\s*\.header-actions\{gap:6px/);
+ assert.match(css,/:root\[data-theme="dark"\] \.install-app-btn/);
+ assert.match(css,/\.install-help::backdrop/);
+ assert.match(html,/id="themeToggle"/);
+});
