@@ -134,3 +134,22 @@
   .mobile-units-toggle:focus-visible{outline:3px solid #80aefc;outline-offset:2px}
   .status-show-more:focus-visible{outline:3px solid #80aefc;outline-offset:2px}
 }
+
+/* Rincian Polsek yang belum lengkap di bawah Polres induk */
+.unit-group{margin-bottom:9px;min-width:0}
+.unit-group>.unit-item{margin-bottom:0}
+.polsek-details{margin-top:4px;border:1px solid var(--line);border-radius:10px;background:#f9fbff;overflow:hidden}
+.polsek-details>summary{cursor:pointer;padding:10px 12px;color:var(--blue);font-size:12px;font-weight:750;list-style-position:inside;min-height:40px}
+.polsek-details>summary:focus-visible{outline:3px solid #80aefc;outline-offset:-3px}
+.polsek-rows{padding:0 10px 7px}
+.polsek-row{display:flex;flex-direction:column;gap:4px;padding:10px 5px;border-top:1px solid var(--line)}
+.polsek-row strong{font-size:12px;color:var(--navy)}
+.polsek-row small{font-size:12px;color:#8e3c1f;overflow-wrap:anywhere;line-height:1.65;font-variant-numeric:tabular-nums}
+.unit-item small{display:block;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .polsek-details>summary{min-height:46px;padding:12px}
+ .polsek-row{padding:11px 5px;gap:6px}
+ .polsek-row strong{font-size:13px}
+ .polsek-row small{font-size:12px;line-height:1.7}
+ .unit-list{max-height:min(66dvh,580px)}
+}
