@@ -29,7 +29,12 @@ export function normalizeDate(value) {
   return local ? local[3] + "-" + local[2].padStart(2,"0") + "-" + local[1].padStart(2,"0") : "";
 }
 function norm(value) { return String(value || "").trim().replace(/\s+/g," "); }
-function key(level, name) { return level + "|" + norm(name).toLowerCase(); }
+function key(id) {
+  // Nama Polsek bisa sama di beberapa Polres. Identitas harus mencakup Polres induk.
+  // Contoh: Polsek Gondang ada di lebih dari satu Polres.
+  const parent = id.level === "polsek" ? norm(id.polres).toLowerCase() + "|" : "";
+  return id.level + "|" + parent + norm(id.name).toLowerCase();
+}
 function levelOf(value) {
   const s = norm(value).toLowerCase();
   if (s === "polda") return "polda";
@@ -66,7 +71,7 @@ export function analyze({dataRows, rosterRows = [], date, rules = DEFAULT_RULES}
   let hasRoster = false;
   function upsert(id) {
     if (!id.level || !id.name) return null;
-    const k = key(id.level,id.name);
+    const k = key(id);
     if (!units.has(k)) units.set(k,{...id, codes:new Set(), ids:new Set(), rows:0, missing:[]});
     return units.get(k);
   }
