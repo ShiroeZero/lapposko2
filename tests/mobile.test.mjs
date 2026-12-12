@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=jadwal-qw-20261212/);
-  assert.match(html,/app\.js\?v=jadwal-qw-20261212/);
+  assert.match(html,/style\.css\?v=excel-theme-20261212/);
+  assert.match(html,/app\.js\?v=excel-theme-20261212/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
@@ -75,4 +75,14 @@ test("public interface stays focused on monitoring without technical marketing l
   assert.match(html,/id="fileBadge"/);
   assert.match(html,/id="scheduleNarrative"/);
   assert.match(html,/id="narrative"/);
+});
+
+test("night mode toggle is accessible, remembers the preference and supports switching back",()=>{
+ assert.match(html,/id="themeToggle"[^>]*aria-pressed="false"/);
+ assert.match(html,/localStorage\.getItem\("laphar-theme"\)/);
+ assert.match(app,/localStorage\.setItem\("laphar-theme",next\)/);
+ assert.match(app,/document\.documentElement\.dataset\.theme=next/);
+ assert.match(app,/button\.setAttribute\("aria-pressed",String\(dark\)\)/);
+ assert.match(css,/:root\[data-theme="dark"\]/);
+ assert.match(css,/\.narrative-panel textarea\{background:#102035;color:#f0f5fd/);
 });
