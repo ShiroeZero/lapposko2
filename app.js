@@ -1,4 +1,4 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=restore-narasi-20261212";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=excel-observed-codes-20261212";
 
 const $=id=>document.getElementById(id);
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
@@ -29,8 +29,8 @@ function makeUnitItem(unit){
   const strong=document.createElement("strong");strong.textContent=unit.name;
   const sub=document.createElement("small");
   const children=result.children.get(unit.name.toLocaleLowerCase("id"))||[];
-  const count=unit.reported.length;
-  let details=unit.reportCount+" laporan sendiri · "+unit.branchCount+" laporan jajaran · "+count+" subkode tercatat";
+  const count=unit.notObserved.length;
+  let details=unit.reportCount+" laporan sendiri · "+unit.branchCount+" laporan jajaran · "+count+" subkode tidak tercatat dalam Excel";
   if(unit.level==="polres"){
     const absent=children.filter(u=>u.rowCount===0).length;
     details+=" · "+children.length+" Polsek"+(absent?" · "+absent+" belum melapor":"");
@@ -166,7 +166,7 @@ function refresh(date="all"){
     result=analyze({dataRows,rosterRows,summaryRows,date});
     $("results").hidden=false;$("emptyState").hidden=true;
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
-    $("statPolda").textContent=result.stats.poldaReports.toLocaleString("id-ID");
+    $("statPolda").textContent=result.polda.reduce((n,u)=>n+u.notObserved.length,0).toLocaleString("id-ID");
     $("statPolres").textContent=result.stats.polresOwnMissing.toLocaleString("id-ID");
     $("statPolsek").textContent=result.stats.polsekOwnMissing.toLocaleString("id-ID");
     const latest=result.latest.match(/\d{2}:\d{2}/)?.[0]||"tidak tersedia";
