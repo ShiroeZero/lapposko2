@@ -53,6 +53,13 @@ function makeUnitItem(unit){
     selectedPolres=selectedPolres===unit.name?"":unit.name;
     $("polresFilter").value=selectedPolres;
     renderList();renderNarrative();
+    if(window.matchMedia("(max-width:760px)").matches){
+      resetMobileUnits();
+      $("reportTitle").scrollIntoView({
+        block:"start",
+        behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"
+      });
+    }
   });
   return btn;
 }
@@ -81,6 +88,7 @@ function renderNarrative(){
   $("narrative").hidden=false;
   $("narrative").value=narrative;
   $("narrative").scrollTop=0;
+  $("copyBtn").textContent="Salin Narasi";
   $("copyBtn").disabled=!narrative;
   $("downloadBtn").disabled=!narrative;
 }
@@ -245,6 +253,7 @@ $("copyBtn").addEventListener("click",async()=>{
   try{
     if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
     else{$("narrative").select();if(!document.execCommand("copy"))throw new Error("Clipboard tidak didukung");}
+    $("copyBtn").textContent="Tersalin ✓";
     notice("Narasi disalin ke clipboard.","success");
   }catch{$("narrative").focus();$("narrative").select();notice("Tekan Ctrl+C untuk menyalin teks yang sudah dipilih.","error");}
 });
