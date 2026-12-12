@@ -18,7 +18,7 @@ Kemudian, untuk setiap satuan, aplikasi menampilkan kode dari kumpulan tersebut 
 
 **Ini adalah pemeriksaan keberadaan kode dalam data Excel, BUKAN putusan bahwa semua kode wajib bagi semua satuan.** Tidak ada cara menentukan kewajiban per satuan, jadwal, frekuensi atau tenggat hanya dari sheet laporan masuk. Jangan gunakan daftar ini sebagai bukti pelanggaran tanpa verifikasi jukrah.
 
-Kode dalam kurung pada narasi WhatsApp adalah **kode yang tidak ditemukan pada satuan yang disebut**, bukan kode yang sudah dilaporkan. Penomoran Polres \`1.\`, \`2.\`, dan Polsek \`* \` mengikuti bentuk narasi asli. Penutup tetap:
+Kode dalam kurung pada narasi WhatsApp adalah **kode yang tidak ditemukan pada satuan yang disebut**, bukan kode yang sudah dilaporkan. Penomoran Polres \`1.\`, \`2.\`, dan Polsek \`- \` menggunakan tanda strip. Penutup tetap:
 
 > Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.
 
