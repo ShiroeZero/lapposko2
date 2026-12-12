@@ -1,4 +1,4 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narasi-murni-20261212";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=polsek-strip-20261212";
 import {getScheduleFromExcel} from "./schedule.mjs?v=excel-theme-20261212";
 
 const $=id=>document.getElementById(id);
