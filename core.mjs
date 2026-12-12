@@ -235,11 +235,17 @@ function pembuka(result,type){
 }
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
 
+function confirmedMissingOwn(u,result){
+  if(!u.registered||u.rowCount>0)return false;
+  if(result.date!=="all")return true;
+  return u.excelOwn.state==="number"&&u.excelOwn.value===0;
+}
+
 export function generatePolda(result){
   if(!result)return "";
   const lines=result.polda.map((u,i)=>(i+1)+". "+u.name+
     (u.rowCount>0?(u.reported.length?" ("+u.reported.join(" ")+")":""):
-      " — belum ada laporan sendiri"));
+      confirmedMissingOwn(u,result)?" — belum ada laporan sendiri":" — data laporan sendiri tidak tersedia"));
   if(!lines.length)return "";
   return pembuka(result,"polda")+"\n\n"+lines.join("\n")+"\n\n"+penutup;
 }
@@ -248,9 +254,9 @@ export function generatePolres(result,selectedPolres=""){
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
   const sections=[];
   for(const u of units){
-    const absent=(result.children.get(norm(u.name))||[]).filter(s=>!ownPresent(s));
-    if(ownPresent(u)&&!absent.length)continue;
-    const lines=[(sections.length+1)+". "+u.name+(!ownPresent(u)
+    const absent=(result.children.get(norm(u.name))||[]).filter(s=>confirmedMissingOwn(s,result));
+    if(!confirmedMissingOwn(u,result)&&!absent.length)continue;
+    const lines=[(sections.length+1)+". "+u.name+(confirmedMissingOwn(u,result)
       ?(u.branchRowCount>0?" — belum ada laporan sendiri":" — belum ada laporan sama sekali"):"")];
     for(const s of absent)lines.push("* "+s.name+" — belum ada laporan sama sekali");
     sections.push(lines.join("\n"));
