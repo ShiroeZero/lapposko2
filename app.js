@@ -1,7 +1,7 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs";
 
 const $=id=>document.getElementById(id);
-let dataRows=[],rosterRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
+let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
 function notice(message,type="success"){
   const el=$("notice");el.hidden=!message;el.className="notice "+type;el.textContent=message||"";
 }
@@ -30,13 +30,13 @@ function makeUnitItem(unit){
   const sub=document.createElement("small");
   const children=result.children.get(unit.name.toLocaleLowerCase("id"))||[];
   const count=unit.reported.length;
-  let details=unit.reportCount+" laporan sendiri · "+count+" subkode tercatat";
+  let details=unit.reportCount+" laporan sendiri · "+unit.branchCount+" laporan jajaran · "+count+" subkode tercatat";
   if(unit.level==="polres"){
-    const absent=children.filter(u=>u.reportCount===0).length;
+    const absent=children.filter(u=>u.rowCount===0).length;
     details+=" · "+children.length+" Polsek"+(absent?" · "+absent+" belum melapor":"");
   }
   sub.textContent=details;
-  if(unit.reportCount===0)sub.classList.add("alert-count");
+  if(unit.rowCount===0)sub.classList.add("alert-count");
   btn.append(strong,sub);
   if(unit.level==="polres")btn.addEventListener("click",()=>{
     selectedPolres=selectedPolres===unit.name?"":unit.name;
@@ -72,21 +72,21 @@ function collectStatusUnits(){
   if(!result)return [];
   const level=$("statusLevel").value,state=$("statusFilter").value;
   const q=$("statusSearch").value.trim().toLocaleLowerCase("id");
-  return result[level].filter(u=>(state!=="reported"||u.reportCount>0)&&(state!=="absent"||u.reportCount===0)&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
+  return result[level].filter(u=>(state!=="reported"||u.rowCount>0)&&(state!=="absent"||u.rowCount===0)&&(state!=="branchReported"||u.branchRowCount>0)&&(state!=="branchAbsent"||u.branchRowCount===0)&&(!q||(u.name+" "+u.polres).toLocaleLowerCase("id").includes(q)))
     .sort((a,b)=>(a.polres||"").localeCompare(b.polres||"","id")||a.name.localeCompare(b.name,"id"));
 }
 function renderStatuses(){
   const body=$("statusBody");body.replaceChildren();
   if(!result)return;
   const units=collectStatusUnits(),total=result[$("statusLevel").value].length;
-  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan · "+units.filter(u=>u.reportCount>0).length+" sudah melapor · "+units.filter(u=>u.reportCount===0).length+" belum melapor";
+  $("statusCount").textContent=units.length+" dari "+total+" satuan ditampilkan · "+units.filter(u=>u.rowCount>0).length+" memiliki laporan sendiri · "+units.filter(u=>u.branchRowCount>0).length+" memiliki laporan jajaran";
   const frag=document.createDocumentFragment();
   for(const u of units){
     const tr=document.createElement("tr");
-    const vals=[u.name,u.polres||"—",u.reportCount?"Sudah":"Belum",String(u.reportCount),u.reported.join(" ")||"—"];
+    const vals=[u.name,u.polres||"—",u.rowCount>0?"Sudah":"Belum",u.reportCount,u.branchRowCount>0?"Ada":"Tidak ada",u.branchCount,u.reported.join(" ")||"—"];
     vals.forEach((value,i)=>{
       const cell=document.createElement("td");cell.textContent=value;
-      if(i===2)cell.className=u.reportCount>0?"status-ok":"status-no";
+      if(i===2)cell.className=u.rowCount>0?"status-ok":"status-no";
       tr.appendChild(cell);
     });
     frag.appendChild(tr);
@@ -96,9 +96,9 @@ function renderStatuses(){
 function exportStatuses(){
   if(!result)return;
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
-  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status laporan sendiri","Jumlah laporan sendiri","Subkode tercatat"].map(esc).join(";")];
+  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status laporan sendiri","Laporan sendiri","Status laporan jajaran","Laporan jajaran (termasuk sendiri)","Baris sendiri","Baris jajaran","Subkode tercatat"].map(esc).join(";")];
   const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
-  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.reportCount>0?"SUDAH":"BELUM",u.reportCount,u.reported.join(" ")].map(esc).join(";")));
+  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":"BELUM",u.reportCount,u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,u.rowCount,u.branchRowCount,u.reported.join(" ")].map(esc).join(";")));
   const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
@@ -107,24 +107,60 @@ function download(blob,name){
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+async function ensureExcelReader(){
+  if(window.XLSX)return;
+  const mirrors=[
+    "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+  ];
+  for(const url of mirrors){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");script.src=url;script.async=true;
+        script.onload=resolve;script.onerror=()=>reject(Error("sumber Excel tidak dapat diakses"));
+        document.head.appendChild(script);
+      });
+      if(window.XLSX)return;
+    }catch{}
+  }
+  throw Error("kedua sumber pustaka gagal dimuat. Periksa internet atau pemblokir skrip browser.");
+}
+function renderSummary(){
+  const tbody=$("poskoSummaryBody");tbody.replaceChildren();
+  const labels={polda:"Polda",polres:"Polres",polsek:"Polsek"};
+  for(const s of result.summary){
+    const tr=document.createElement("tr");
+    const values=[labels[s.level],s.total,s.branchReported,s.branchMissing,s.ownReported,s.ownMissing];
+    values.forEach((v,i)=>{
+      const td=document.createElement("td");td.textContent=String(v);
+      if(i===0)td.style.fontWeight="750";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  $("sourceScope").textContent=result.hasSummary
+    ?"Ringkasan Excel dibandingkan dengan Data; perbedaan akan ditandai sebagai peringatan. 'Dengan laporan' memasukkan laporan satuan dan jajaran."
+    :"Sheet 'Ringkasan satuan' tidak tersedia; ringkasan dihitung langsung dari Data dan daftar satuan.";
+}
+
 function refresh(date="all"){
   if(!dataRows.length)return;
   try{
-    result=analyze({dataRows,rosterRows,date});
+    result=analyze({dataRows,rosterRows,summaryRows,date});
     $("results").hidden=false;$("emptyState").hidden=true;
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
     $("statPolda").textContent=result.stats.poldaReports.toLocaleString("id-ID");
-    $("statPolres").textContent=result.stats.polresNoReport.toLocaleString("id-ID");
-    $("statPolsek").textContent=result.stats.polsekNoReport.toLocaleString("id-ID");
+    $("statPolres").textContent=result.stats.polresOwnMissing.toLocaleString("id-ID");
+    $("statPolsek").textContent=result.stats.polsekOwnMissing.toLocaleString("id-ID");
     const latest=result.latest.match(/\d{2}:\d{2}/)?.[0]||"tidak tersedia";
     $("fileMeta").textContent=fileName+" · waktu laporan terakhir tercatat "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
-    renderDateOptions();renderPolresOptions();showWarnings();renderList();renderNarrative();renderStatuses();
+    renderDateOptions();renderPolresOptions();showWarnings();renderSummary();renderList();renderNarrative();renderStatuses();
   }catch(e){result=null;$("results").hidden=true;$("emptyState").hidden=false;notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
 }
 async function parseFile(file){
   if(!file)return;
   if(!/\.xlsx?$/i.test(file.name)){notice("Gunakan file .xlsx atau .xls.","error");return;}
-  if(typeof window.XLSX==="undefined"){notice("Pustaka pembaca Excel gagal dimuat. Periksa internet dan muat ulang halaman.","error");return;}
+  try{await ensureExcelReader();}catch(e){notice("Pembaca Excel tidak dapat dimuat: "+e.message,"error");return;}
   notice("Sedang membaca Excel secara lokal...","success");
   await new Promise(resolve=>setTimeout(resolve,15));
   try{
@@ -137,16 +173,17 @@ async function parseFile(file){
     const required=["Tanggal kegiatan","Satuan","Tingkat","Kode"];
     if(required.some(x=>!Object.prototype.hasOwnProperty.call(rows[0],x)))throw new Error("Kolom wajib tidak lengkap: "+required.join(", "));
     const rosterSheet=findSheet("Satuan tanpa laporan");
+    const summarySheet=findSheet("Ringkasan satuan");
     const inventory=rosterSheet?window.XLSX.utils.sheet_to_json(workbook.Sheets[rosterSheet],{defval:"",raw:false,blankrows:false}):[];
-    dataRows=rows;rosterRows=inventory;fileName=file.name;selectedPolres="";
+    dataRows=rows;rosterRows=inventory;summaryRows=summarySheet?window.XLSX.utils.sheet_to_json(workbook.Sheets[summarySheet],{defval:"",raw:false,blankrows:false}):[];fileName=file.name;selectedPolres="";
     $("searchUnits").value="";
     $("fileTitle").textContent=file.name;
     $("fileSubtitle").textContent="File berhasil dibaca. Pilih file lain jika ingin memperbarui hasil.";
     $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB · diproses lokal";
     refresh("all");
-    if(result)notice("Data Excel berhasil diperiksa. Jika ada beberapa tanggal kegiatan, gunakan filter tanggal.","success");
+    if(result)notice("Excel Posko berhasil dibaca: "+rows.length+" baris Data, "+inventory.length+" satuan, "+summaryRows.length+" baris ringkasan. Data asli tidak diubah.","success");
   }catch(e){
-    dataRows=[];rosterRows=[];result=null;
+    dataRows=[];rosterRows=[];summaryRows=[];result=null;
     $("results").hidden=true;$("emptyState").hidden=false;
     notice("Tidak dapat membaca Excel: "+e.message,"error");
   }
