@@ -163,3 +163,32 @@ test("narasi WhatsApp murni, tanpa istilah teknis atau kalimat buatan",()=>{
   assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
   assert.match(polres,/\n\* Polsek Gondang \(7\.1\)/);
 });
+
+test("narasi tidak menampilkan Polsek lengkap dan tetap menyertakan kode Polsek belum lengkap",()=>{
+  const dt="2026-12-12";
+  const input=[
+    report(dt,"Polda","Polda Jawa Timur","","QW1.7","p"),
+    report(dt,"Polres","Polres Alfa","Polres Alfa","QW1.7","r1"),
+    report(dt,"Polres","Polres Beta","Polres Beta","QW1.7","r2"),
+    report(dt,"Polsek","Polsek Lengkap","Polres Alfa","QW1.7","s1"),
+    report(dt,"Polsek","Polsek Lengkap","Polres Alfa","QW3.1","s1"),
+    report(dt,"Polsek","Polsek Kurang","Polres Alfa","QW1.7","s2"),
+    report(dt,"Polsek","Polsek Lengkap Dua","Polres Beta","QW1.7","s3"),
+    report(dt,"Polsek","Polsek Lengkap Dua","Polres Beta","QW3.1","s3")
+  ];
+  const inventory=[
+    {Tingkat:"Polda",Satuan:"Polda Jawa Timur",Polda:"Polda Jawa Timur","Laporan sendiri":1},
+    {Tingkat:"Polres",Satuan:"Polres Alfa",Polres:"Polres Alfa","Laporan sendiri":1},
+    {Tingkat:"Polres",Satuan:"Polres Beta",Polres:"Polres Beta","Laporan sendiri":1},
+    {Tingkat:"Polsek",Satuan:"Polsek Lengkap",Polres:"Polres Alfa","Laporan sendiri":1},
+    {Tingkat:"Polsek",Satuan:"Polsek Kurang",Polres:"Polres Alfa","Laporan sendiri":1},
+    {Tingkat:"Polsek",Satuan:"Polsek Lengkap Dua",Polres:"Polres Beta","Laporan sendiri":1}
+  ];
+  const result=analyze({dataRows:input,rosterRows:inventory,date:dt});
+  assert.deepEqual(result.polsek.find(x=>x.name==="Polsek Kurang").notObserved,["3.1"]);
+  assert.deepEqual(result.polsek.find(x=>x.name==="Polsek Lengkap").notObserved,[]);
+  const narrative=generatePolres(result);
+  assert.match(narrative,/\n\n1\. Polres Alfa\n\* Polsek Kurang \(3\.1\)\n\n/);
+  assert.doesNotMatch(narrative,/Polsek Lengkap/);
+  assert.doesNotMatch(narrative,/Polres Beta/);
+});
