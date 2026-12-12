@@ -88,13 +88,13 @@ test("render correct original WhatsApp introduction, numbering, and exact closin
   const r=evaluate("2026-12-12");
   const polda=generatePolda(r);
   const polres=generatePolres(r);
-  assert.match(polda,/^Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 09\.12 WIB,/);
-  assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.7 6\.3\)\n\n/);
+  assert.equal(polda,""); // Polda sudah melapor; file tidak memuat daftar subkode yang wajib dilaporkan.
+  assert.doesNotMatch(polres,/Polda Jawa Timur \(1\.7 6\.3\)/);
   assert.match(polres,/\n\n1\. Polres Alfa\n\* Polsek Kosong — belum ada laporan sama sekali/);
   assert.match(polres,/\n\n2\. Polres Beta — belum ada laporan sendiri/);
   assert.match(polres,/\* Polsek Lama — belum ada laporan sama sekali/);
   const tail="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
-  assert.ok(polda.endsWith(tail));
+  assert.equal(generatePolda(r),"");
   assert.ok(polres.endsWith(tail));
   assert.doesNotMatch(polres,/\n\nA\. POLRES|\n\nB\. POLSEK|subkode wajib.*belum/);
 });
@@ -114,4 +114,19 @@ test("names shared across Polres stay distinct",()=>{
   assert.equal(matches.length,2);
   assert.equal(matches.find(u=>u.polres==="Polres Alfa").reportCount,1);
   assert.equal(matches.find(u=>u.polres==="Polres Beta").reportCount,0);
+});
+
+test("narasi Polda hanya memuat unit yang benar-benar belum melapor",()=>{
+  const raw=roster.map(u=>u.Satuan==="Polda Jawa Timur"?{...u,"Laporan sendiri":0,"Laporan jajaran":4}:u);
+  const withoutPoldaRows=rows.filter(u=>u.Tingkat!=="Polda");
+  const r=analyze({dataRows:withoutPoldaRows,rosterRows:raw,summaryRows:[],date:"2026-12-12"});
+  const text=generatePolda(r);
+  assert.match(text,/berikut rincian tingkat Polda Jawa Timur yang belum tercatat mengirim laporan sendiri/);
+  assert.match(text,/\n\n1\. Polda Jawa Timur — belum ada laporan sendiri\n\n/);
+  assert.doesNotMatch(text,/1\.7 6\.3|subkode tercatat/);
+});
+test("tidak boleh mengarang kekurangan subkode Polda dari subkode yang sudah dilaporkan",()=>{
+  const r=evaluate("all");
+  assert.deepEqual(r.polda[0].reported,["1.7","6.3"]);
+  assert.equal(generatePolda(r),"");
 });
