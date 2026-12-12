@@ -52,7 +52,7 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/app\.js\?v=no-install-button-20261212/);
- assert.match(sw,/\.\/style\.css\?v=no-install-button-20261212/);
+ assert.match(sw,/\.\/style\.css\?v=compact-icons-20261212/);
 });
 
 test("mobile header retains theme toggle without install button",()=>{
