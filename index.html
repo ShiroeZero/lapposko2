@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0d2142">
   <meta name="description" content="Pemeriksa pelaporan Quick Wins Polda Jatim, berbasis Excel, gratis dan diproses di browser.">
   <title>LAPHAR QW | Pemeriksa Pelaporan Quick Wins</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=mobile-first-20261212">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=narasi-murni-20261212"></script>
+  <script type="module" src="./app.js?v=mobile-first-20261212"></script>
 </head>
 <body>
 <div class="shell">
@@ -59,7 +59,7 @@
         <button id="tabPolres" type="button" class="tab" role="tab" aria-selected="false">02 · Polres &amp; Polsek jajaran</button>
       </div>
       <div class="report-layout">
-        <aside class="units-panel"><div class="panel-title"><h3>Daftar satuan</h3><span id="unitCount"></span></div><input id="searchUnits" type="search" placeholder="Cari Polres / Polsek..." aria-label="Cari satuan"><div id="unitList" class="unit-list"></div></aside>
+        <aside class="units-panel is-collapsed" id="unitsPanel"><div class="panel-title"><h3>Daftar satuan</h3><span id="unitCount"></span></div><input id="searchUnits" type="search" placeholder="Cari Polres / Polsek..." aria-label="Cari satuan"><div id="unitList" class="unit-list"></div></aside>
         <article class="narrative-panel">
           <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
           <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
@@ -68,6 +68,7 @@
           <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
           <p class="caption">Kode dalam kurung belum tercatat pada satuan terkait. Pastikan kembali kewajiban pelaporannya sebelum dikirim.</p>
         </article>
+        <button id="mobileUnitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel" class="mobile-units-toggle"><span>Daftar satuan</span><span class="mobile-units-arrow" aria-hidden="true">⌄</span></button>
       </div>
 
       <section class="status-card" aria-labelledby="statusTitle">
@@ -78,8 +79,9 @@
           <label class="status-search">Cari satuan / Polres induk<input id="statusSearch" type="search" placeholder="Nama Polsek atau Polres…"></label>
           <button id="exportStatus" type="button" class="secondary">Unduh daftar CSV</button>
         </div>
-        <div id="statusCount" class="caption"></div>
+        <div id="statusCount" class="caption" aria-live="polite"></div>
         <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status sendiri</th><th>Laporan sendiri (Data)</th><th>Nilai Excel sendiri</th><th>Status jajaran</th><th>Laporan jajaran (Data)</th><th>Nilai Excel jajaran</th><th>Subkode tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
+        <button type="button" id="statusShowMore" class="secondary status-show-more" hidden>Tampilkan satuan berikutnya</button>
         <p class="caption">Subkode tercatat adalah kode kegiatan yang benar-benar muncul dalam Excel. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya. Kolom Nilai Excel bersumber dari seluruh file, sedangkan hitungan Data mengikuti tanggal yang dipilih. Nol, Kosong, dan Tidak tersedia adalah keadaan berbeda.</p>
       </section>
     </section>
