@@ -144,7 +144,7 @@ async function parseFile(file){
     $("fileSubtitle").textContent="File berhasil dibaca. Pilih file lain jika ingin memperbarui hasil.";
     $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB · diproses lokal";
     refresh("all");
-    if(result)notice("Data berhasil dibaca tanpa pembanding eksternal. Jika ada beberapa tanggal kegiatan, gunakan filter tanggal.","success");
+    if(result)notice("Data Excel berhasil diperiksa. Jika ada beberapa tanggal kegiatan, gunakan filter tanggal.","success");
   }catch(e){
     dataRows=[];rosterRows=[];result=null;
     $("results").hidden=true;$("emptyState").hidden=false;
