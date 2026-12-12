@@ -55,3 +55,16 @@ test("output Polres dapat disaring sesuai satu Polres",()=>{
   assert.match(generatePolres(result,"Polres Contoh"),/Polsek A/);
   assert.doesNotMatch(generatePolres(result,"Polres Tak Ada"),/Polsek A/);
 });
+test("Polsek dengan nama sama di dua Polres tidak digabung",()=>{
+  const rosters=[
+    {Satuan:"Polres Satu",Tingkat:"Polres",Polres:"Polres Satu"},
+    {Satuan:"Polres Dua",Tingkat:"Polres",Polres:"Polres Dua"},
+    {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu"},
+    {Satuan:"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Dua"}
+  ];
+  const entry={"Tanggal kegiatan":date,"Tanggal lapor (WIB)":"2026-12-12 08:29","Satuan":"Polsek Gondang",Tingkat:"Polsek",Polres:"Polres Satu",Kode:"QW1.6","ID laporan utama":"g1"};
+  const r=analyze({dataRows:[entry],rosterRows:rosters,date,rules});
+  assert.equal(r.polsek.length,2);
+  assert.equal(r.polsek.find(x=>x.polres==="Polres Satu").reportCount,1);
+  assert.equal(r.polsek.find(x=>x.polres==="Polres Dua").reportCount,0);
+});
