@@ -1,0 +1,163 @@
+# HANDOVER — LAPHAR Monitoring QW
+
+> **Pembaruan:** 13 Desember 2026 (WIB)  
+> **Repository aktif:** https://github.com/ShiroeZero/lapposko2  
+> **Website:** https://shiroezero.github.io/lapposko2/  
+> **Branch:** `main`  
+> **Status saat handover:** tiga narasi sudah tersedia; PWA Android, mode malam, favicon/ikon, dan tata letak mobile sudah diterapkan. **Pekerjaan pembandingan Minggu, 13/12/2026 masih tertunda.**  
+> **Aturan paling penting:** **JANGAN mengubah redaksi dua narasi Satker Polda dan Polres–Polsek yang sudah disetujui tanpa permintaan eksplisit pengguna. Jangan mengarang kekurangan atau kewajiban pelaporan.**
+
+## 1. Tujuan proyek
+
+LAPHAR memproses satu file Excel ekspor Posko Quick Wins untuk memantau laporan tingkat Polda, Polres, dan Polsek di Jawa Timur. Tiga keluaran:
+
+1. **Narasi kegiatan Quick Wins** berdasarkan tanggal kegiatan pilihan (`schedule.mjs`).
+2. **Narasi pengingat Satker Polda** (`core.mjs`).
+3. **Narasi pengingat Polres dan Polsek jajaran** (`core.mjs`).
+
+Tampilan ditujukan terutama untuk **HP Android**, tetap nyaman di desktop. Narasi dapat disalin langsung ke WhatsApp atau diunduh sebagai TXT. Status satuan dapat difilter dan diekspor menjadi CSV.
+
+Tidak ada backend, login, VPS, atau database pada proyek ini. Excel dibaca di browser menggunakan SheetJS dari CDN. **Jangan unggah data laporan internal atau isi Excel operasional ke repository publik.**
+
+## 2. Keputusan pengguna yang wajib dipertahankan
+
+- **Dua narasi satuan sudah dianggap benar.** Format natural, singkat, formal, dan siap dikirim; jangan sisipkan bahasa AI/penjelasan mesin seperti “subkode”, “file sumber”, “pembanding”, atau catatan teknis **di dalam** narasi satuan.
+- Narasi Polres memakai nomor `1.`, `2.`, dst.; setiap Polsek memakai **strip biasa `- `**, bukan `* `. Kode yang tidak tercatat ditulis dalam kurung dengan spasi: `- Polsek Contoh (1.14 3.1)`.
+- Kelompok yang **tidak memiliki kekurangan teramati** tidak perlu ditampilkan pada narasi pengingat. Polres tetap boleh hadir sebagai induk bila masih ada Polsek di bawahnya yang perlu ditampilkan.
+- Label `— belum ada laporan sama sekali` diberikan hanya jika ketidakadaan laporan sendiri terverifikasi; bedakan “tidak ada laporan” dari “tidak ada kode tertentu”.
+- Penutup narasi satuan **jangan diganti**:
+  
+  `Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.`
+
+- Jangan mengubah file Excel asli; jangan menggabungkan **laporan sendiri** dengan **laporan jajaran**; jangan mencampurkan laporan dari tanggal berbeda saat pengguna memilih satu tanggal.
+- Pengguna ingin dashboard **mudah dibaca** dan tidak berisi promosi teknis seperti “Gratis”, “Tanpa VPS”, “Lokal di browser”. Istilah teknis boleh ada pada dokumentasi/pemeriksaan internal, bukan narasi WhatsApp.
+- Tema gelap/terang: **tombol ikon saja saat idle**; pada desktop, hover/fokus bisa memunculkan teks, sedangkan pada HP tetap ikon kecil.
+- **JANGAN tampilkan tombol “Instal App” di website.** PWA tetap dapat dipasang melalui menu Chrome Android.
+- Ikon aplikasi/favicon kini berupa dokumen laporan dengan tanda centang; jangan kembali ke placeholder “QW” tanpa permintaan.
+- Jika perlu redesign dashboard, **jangan ubah mesin hitung atau tiga narasi** secara tidak sengaja.
+
+## 3. Struktur repository dan tanggung jawab
+
+| File | Tanggung jawab |
+| --- | --- |
+| `index.html` | Kerangka halaman, tiga blok narasi, tab, unggah Excel, tabel/status, link manifest/favicon. |
+| `style.css` | Desain responsif, tabel-kartu mobile, mode malam, tombol tema ikon-only. |
+| `app.js` | Pembacaan Excel; state aplikasi; pemilihan tanggal; UI; salin/unduh; status/CSV; service-worker registration. |
+| `core.mjs` | Analisis baris laporan, satuan dan jajaran, kode teramati, pembanding, dua narasi satuan. |
+| `schedule.mjs` | Narasi kegiatan dari kode/nama kegiatan yang ditemukan di Excel pada tanggal pilihan, klasifikasi frekuensi yang teramati. |
+| `manifest.webmanifest` | Metadata PWA, display standalone, start URL `/lapposko2/`, ikon aplikasi. |
+| `sw.js` | Cache shell aplikasi; tidak menyimpan file Excel atau hasil analisis pengguna. |
+| `icons/` | `favicon.svg`, `favicon-32.png`, `favicon.ico`, `icon-192.png`, `icon-512.png`. |
+| `tests/` | Tes sintetik untuk mesin, UI mobile, jadwal, dan PWA. |
+| `.github/workflows/verify.yml` | GitHub Actions: Node.js 22, `node --test`. |
+| `README.md` | Dokumentasi umum (sebagian bagian masih perlu diperbarui; lihat catatan di bawah). |
+
+**Catatan maintenance:** saat menambah/mengubah modul, sinkronkan query `?v=...` pada `index.html`, impor `app.js`, daftar shell pada `sw.js`, dan tes yang mengikat versi aset. Perbarui versi `SHELL_CACHE` bila perlu agar PWA Android tidak menampilkan berkas lama. Perubahan yang lalu sempat menyebabkan CI gagal karena harapan versi aset di tes berbeda dari kode aktual.
+
+## 4. Cara membaca Excel — perilaku yang saat ini terimplementasi
+
+`app.js::parseFile(file)`:
+
+1. Menerima `.xlsx` atau `.xls`, memuat SheetJS ketika dibutuhkan.
+2. Sheet wajib: `Data`; kolom wajib: **`Tanggal kegiatan`**, **`Satuan`**, **`Tingkat`**, **`Kode`**.
+3. Sheet pendukung bila ada: **`Satuan tanpa laporan`** (roster seluruh unit beserta angka rekap) dan **`Ringkasan satuan`** (pembanding hitungan).
+4. `sheet_to_json` memakai `defval:""`, `raw:false`, `blankrows:false`; data sumber tidak ditimpa.
+5. `core.mjs::analyze` menentukan tanggal yang tersedia, mengelompokkan satuan menurut jenjang dan Polres induk, serta menghitung:
+   - **Laporan sendiri**: banyaknya `ID laporan utama` unik untuk satuan tersebut.
+   - **Baris sendiri**: banyaknya baris kegiatan untuk satuan tersebut; satu ID bisa muncul dalam lebih dari satu baris.
+   - **Laporan jajaran**: laporan sendiri ditambah laporan bawahan; untuk Polsek biasanya sama dengan sendiri.
+   - **Kode tercatat**: kode yang muncul pada laporan sendiri satuan di tanggal pilihan.
+   - **Kode belum tercatat** (`notObserved`): kode pada kumpulan pembanding yang tidak ditemukan pada satuan itu.
+6. `0` adalah angka valid; nilai **kosong**, **tidak tersedia**, dan **tidak valid** berbeda. Jangan samakan semuanya dengan nol.
+7. Dua narasi satuan dihasilkan oleh `generatePolda` dan `generatePolres`. Hasil yang dipasang di dalam kurung adalah **kode tidak tercatat**, **bukan kode yang sudah masuk**.
+
+**Pembanding `notObserved` yang aktif:**
+- Polda: kode dari seluruh tingkat di sheet `Data` pada tanggal/cakupan yang dipilih.
+- Polres: kode dari baris laporan tingkat Polres pada tanggal/cakupan tersebut.
+- Polsek: kode dari baris laporan tingkat Polsek pada tanggal/cakupan tersebut.
+
+**Peringatan semantik:** “belum tercatat” di atas hanya berarti **tidak ditemukan di laporan sendiri padahal kode tersebut terlihat pada bagian pembanding di Excel yang sama**. Ini **bukan pembuktian bahwa kode itu wajib dilaporkan oleh seluruh satuan**. “Sudah melapor” hanya berarti ada laporan masuk, **bukan seluruh QW sudah lengkap sesuai jukrah**.
+
+## 5. Narasi kegiatan: IMPLEMENTASI AKTUAL dan batasannya
+
+`schedule.mjs::getScheduleFromExcel(dateISO,dataRows)` kini:
+- Memilih **baris `Data` untuk satu tanggal saja**; bila UI memilih “Semua tanggal”, `app.js` memakai tanggal kegiatan terbaru untuk narasi kegiatan.
+- Mengambil **Kode** dan **Kegiatan**/`Nama kegiatan`, menggabungkan beberapa laporan dengan kode sama menjadi satu entri.
+- Menampilkan seksi `PROGRAM MINGGUAN`, `PROGRAM HARIAN`, `PROGRAM BULANAN` hanya jika nama kegiatan atau kolom frekuensi/jadwal menunjukkan penanda eksplisit.
+- Jika tidak ada penanda, mengelompokkan di **`KEGIATAN LAINNYA`**.
+- Jam pembuka menggunakan **waktu pelaporan paling akhir yang ditemukan untuk tanggal itu**, jika tersedia.
+- **Tidak lagi** menggunakan daftar tetap 29 program harian, jadwal mingguan hardcode, atau otomatis memasang tenggat umum 20.00 WIB dari contoh WhatsApp.
+- Tidak otomatis menganggap kode yang pernah dilaporkan sebagai **kegiatan yang wajib dilaporkan hari ini**.
+
+**Risiko terbuka penting:** sheet `Data` adalah **laporan kegiatan yang SUDAH masuk**, sedangkan contoh jadwal operasional Kelompok 3 adalah **kegiatan yang PERLU dilaporkan**, termasuk yang mungkin belum muncul dalam Excel. Keduanya belum tentu sama. Selisih narasi **tidak boleh langsung disebut bug, apalagi ditutup dengan mengarang kode/tenggat**. Pengguna menginginkan Excel sebagai acuan, tetapi perlu dicek apakah workbook baru menyediakan metadata jadwal di sheet lain, judul kegiatan, atau informasi lain yang bisa dipercaya. Jangan menjadikan ketiadaan kode di baris laporan sebagai bukti bahwa kode itu bukan kewajiban hari tersebut.
+
+## 6. Pekerjaan tertunda paling baru — Minggu, 13/12/2026
+
+**Status: BELUM DIKERJAKAN / BELUM DIKONKLUSIKAN.**
+
+Pengguna akan membandingkan tiga sumber:
+1. **Narasi jadwal Kelompok 3**, sudah dikirim dalam percakapan pada Minggu, 13/12/2026. Pembuka menyebut **hingga 07.00 WIB** dan tenggat umum **20.00 WIB**. Program mingguan adalah **QW 1.8 Minggu Kasih** (Agama Kristen, Katolik, Hindu, Budha, Konghucu), **hari Minggu**. Contoh juga mencantumkan **29 butir PROGRAM HARIAN** (QW 1.9 sampai QW 8.4 menurut daftar yang diberikan, bukan rentang numerik kontigu).
+2. **Excel**: pengguna mengunggah `report-2026-12-13.xlsx` dan menyebut snapshot sekitar **11.41 WIB, 13 Desember 2026**. **File ini tidak disalin atau dipublikasikan ke repository.** Buka unggahan asli di percakapan atau minta pengguna mengunggah ulang pada sesi lanjutan bila tidak tersedia.
+3. **Narasi yang dibuat aplikasi LAPHAR** pada file/tanggal sama: pengguna menyampaikan bahwa narasinya akan dikirim **sesudah** dua sumber pertama. **Belum diterima pada titik handover.**
+
+**Saat narasi aplikasi diterima, urutan kerja:**
+1. Baca file Excel **yang persis diunggah**, seluruh nama sheet, kolom, tanggal, kode, nama kegiatan, dan waktu terbaru. **Jangan menduga isi berdasarkan laporan 12 Desember atau ringkasan sebelumnya.**
+2. Pisahkan analisis **jadwal Kelompok 3** dari **laporan yang masuk** dan **narasi aplikasi**; perhatikan waktu snapshot Kelompok 3 (`07.00`) versus Excel (`11.41`) agar perbedaan waktu tidak disalahartikan.
+3. Cocokkan **QW 1.8 (Minggu Kasih)**: apakah ada di sumber Excel, bagaimana judulnya, dan bagaimana jadwal mingguan diwakili dalam file.
+4. Cocokkan satu per satu 29 item harian, bagian judul, klasifikasi harian/mingguan/bulanan, jam, tenggat, serta penutup. Kelompokkan selisih menjadi **beda sumber, beda timestamp, metadata tidak tersedia, atau bug parser/generator**.
+5. Jangan menyatakan Kelompok 3 membuat narasi **manual atau dengan AI** hanya dari gaya bahasanya; itu tidak bisa dibuktikan dari teks.
+6. **Jangan mengubah narasi dua unit yang sudah disetujui.** Jika perbaikan diperlukan, prioritaskan hanya generator narasi kegiatan dan tes regresinya; minta keputusan hanya bila aturan pelaporan tidak dapat dipastikan dari Excel.
+7. Tidak menulis laporan hasil perbandingan seolah-olah sudah dilakukan: saat handover ini, **narasi aplikasi yang akan dibandingkan belum diberikan**.
+
+## 7. UI yang sudah ada dan arahan desain
+
+- Mobile-first 320–760 px; ringkasan dan daftar status berupa kartu, tidak perlu scroll horizontal.
+- Narasi kegiatan berada **di atas** dua tab narasi satuan.
+- Panel daftar satuan dapat dibuka/tutup; Polsek yang perlu dicek terkelompok di bawah Polres induknya.
+- Tabel status default `Belum lengkap saja`, halaman bertahap **40 satuan**; ekspor CSV tetap mengambil semua hasil filter.
+- Pengguna meminta penjelasan dashboard **lebih manusiawi**: `Status sendiri` berarti ada/tidaknya laporan milik unit; `Laporan sendiri (Data)` adalah hitungan dari baris Data; `Nilai Excel sendiri` adalah angka dari sheet roster; `Status jajaran` dan `Laporan jajaran` mencakup bawahan. Pengguna menyatakan narasi sudah benar, tetapi penjelasan tabel membingungkan. **Penyederhanaan kartu/status masih berupa usulan, belum dilaksanakan.**
+- Mode malam sudah memiliki palet kontras untuk kartu, textarea, tabel, dan tombol unggah. Pilihan disimpan dalam `localStorage` dengan key `laphar-theme`.
+- Tombol tema di kanan atas **ikon-only** saat idle; hover/fokus desktop memunculkan label; HP tetap ikon. Ikon aplikasi/favicon menggunakan motif dokumen dan centang.
+- **Tidak ada tombol Instal App di halaman** sesuai instruksi terbaru; pemasangan tetap melalui Chrome **⋮ → Tambahkan ke layar utama**.
+- UI tidak boleh menampilkan label promosi “Gratis / Tanpa VPS / Lokal di browser” atau penjelasan panjang tentang perhitungan dalam narasi WhatsApp.
+
+## 8. PWA dan cache
+
+- `manifest.webmanifest` — `display: "standalone"`, `start_url` dan `scope` di `/lapposko2/`.
+- `sw.js` mendaftarkan cache shell dengan nama `laphar-shell-v3-no-install-20261212`; menyediakan fallback offline untuk shell.
+- PWA **tidak menyimpan file Excel pengguna ke service worker**; pembaca SheetJS masih memerlukan CDN saat pertama dipakai.
+- Mengubah source tanpa memperbarui query versi/cache dapat membuat Chrome Android menampilkan halaman atau modul lama. Selalu periksa versi asset di `sw.js` dan jalankan tes.
+- Untuk pemasangan: buka https://shiroezero.github.io/lapposko2/ melalui Chrome Android lalu menu `⋮` → `Tambahkan ke layar utama` / `Instal aplikasi`. **Jangan menambahkan tombol instal di header lagi.**
+
+## 9. Testing, deployment, dan guardrails
+
+Perintah pada checkout repo:
+
+```sh
+node --test
+```
+
+Tes di `tests/` menggunakan data **sintetik**. CI melalui `.github/workflows/verify.yml`; GitHub Pages menerbitkan branch utama. **Pada pemeriksaan sebelum penulisan handover**, commit `8b451d8beb2e471a8cfe384fae7f7bf497e075cb` memiliki **Verify LAPHAR QW: success** dan **Pages deployment: success**.
+
+Sebelum commit perubahan berikutnya:
+- [ ] Bandingkan perilaku dengan data yang benar-benar tersedia; jangan memalsukan angka, kode, waktu, dan status.
+- [ ] Tes kasus Polsek yang tidak melapor, Polres lengkap dengan Polsek belum lengkap, Polsek dengan nama sama di Polres berbeda.
+- [ ] Pastikan `Sudah` bukan berarti lengkap; bedakan laporan sendiri vs jajaran serta nol vs kosong.
+- [ ] Jaga penomoran Polres dan **strip Polsek** di WhatsApp.
+- [ ] Jangan menambahkan istilah teknis/penjelasan AI ke narasi yang sudah disetujui.
+- [ ] Periksa tiga tombol narasi (salin/unduh) dan kode pada tanggal yang dipilih.
+- [ ] Jalankan `node --test`; pastikan **semua tes lulus**.
+- [ ] Periksa deploy Pages pada **commit terakhir**, jangan menganggap sukses sebelumnya berlaku untuk commit baru.
+- [ ] Jangan memasukkan `.xlsx` operasional ke GitHub publik; gunakan data sintetis untuk regression tests.
+
+## 10. Prioritas sesi berikutnya
+
+1. **Terima narasi keluaran aplikasi LAPHAR untuk tanggal Minggu, 13/12/2026** dari pengguna.
+2. Bandingkan dengan **Excel `report-2026-12-13.xlsx`** dan jadwal **Kelompok 3** yang sudah dikirim; buat tabel temuan berbukti, dengan perbedaan snapshot waktu dijelaskan.
+3. Tentukan apakah ada cara yang sah untuk menurunkan jadwal wajib dari workbook, atau perlu dibedakan secara eksplisit antara **jadwal kewajiban** dan **aktivitas yang sudah masuk**.
+4. Bila bug teridentifikasi, perbaiki *sekecil mungkin*, tambah tes regresi, deploy, dan verifikasi hasilnya. **Jangan menyentuh dua narasi satuan tanpa izin.**
+5. Setelah logika jadwal benar, baru lanjutkan penyederhanaan istilah pada dashboard pemeriksaan (status sendiri, data/Excel sendiri, jajaran) **tanpa mengubah perhitungan**.
+
+---
+
+**Kontrak handover:** teruskan dari kode repository yang aktif, verifikasi kondisi terkini sebelum mengubah file, dan utamakan data Excel serta instruksi redaksi pengguna daripada asumsi pola atau gaya narasi.
