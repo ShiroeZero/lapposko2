@@ -77,7 +77,7 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v3-no-install-20261212/);
+ assert.match(sw,/laphar-shell-v4-exclude-qw-20261214/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });
