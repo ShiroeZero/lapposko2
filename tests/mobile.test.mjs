@@ -40,7 +40,7 @@ test("dense data tables become labeled cards and are paged without truncating CS
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
   assert.match(html,/style\.css\?v=exclude-qw19-14-20261214/);
-  assert.match(html,/app\.js\?v=weekday-daily-20261215/);
+  assert.match(html,/app\.js\?v=anev-slots-20261215/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
@@ -121,9 +121,8 @@ test("mobile polish reduces wasted hero space and retains touch targets",()=>{
  assert.match(html,/class="upload-icon" aria-hidden="true"><svg/);
 });
 
-test("optional exclusion is labeled and updates all three narratives without changing Excel",()=>{
- assert.match(html,/id="excludeQw19to114" type="checkbox"/);
- assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludeQw19to114:/);
- assert.match(app,/generatePolres\(result,selectedPolres,options\):generatePolda\(result,options\)/);
- assert.match(css,/\.report-exclusion-label/);
+test("QW 1.9–1.14 exclusion control removed without altering unit reports",()=>{
+ assert.doesNotMatch(html,/id="excludeQw19to114"/);
+ assert.doesNotMatch(app,/excludeQw19to114/);
+ assert.match(app,/generatePolres\(result,selectedPolres\):generatePolda\(result\)/);
 });
