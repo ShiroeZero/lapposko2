@@ -5,113 +5,82 @@ import {getScheduleFromExcel} from "../schedule.mjs";
 
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
-const report=(day,time,code,activity,other={})=>({
- "Tanggal kegiatan":day,"Tanggal lapor (WIB)":day+" "+time,
- "Kode":code,"Kegiatan":activity,...other
+const report=(day,time,code,activity)=>({
+  "Tanggal kegiatan":day,"Tanggal lapor (WIB)":day+" "+time,
+  "Kode":code,"Kegiatan":activity
 });
-const saturday=[
- report("2026-12-12","09:41","QW1.7","Subuh Keliling Bersama Masyarakat (Suling) (Sabtu)"),
- report("2026-12-12","09:12","QW1.7","Subuh Keliling Bersama Masyarakat (Suling) (Sabtu)"),
- report("2026-12-12","10:40","QW1.9","Patroli Siaga Reserse (Pagar) (malam hari)"),
- report("2026-12-12","10:21","QW4.2","Petugas Yanmas Melayani Laporan dan Aduan di SPKT",
-   {"Frekuensi pelaporan":"Harian"}),
- report("2026-12-12","10:30","QW6.3","Kanal Pengaduan Propam/Dumas",
-   {"Frekuensi pelaporan":"Bulanan"}),
- report("2026-12-11","23:59","QW8.3","Penyuluhan KUHP Baru kepada Masyarakat")
+const fixture=[
+ report("2026-12-12","09:41","QW1.7","Subuh Keliling Bersama Masyarakat (Suling)"),
+ report("2026-12-12","10:40","QW1.9","Patroli Siaga Reserse"),
+ report("2026-12-13","11:40","QW1.8","Minggu Kasih"),
+ report("2026-12-13","11:50","QW2.1","Pemulihan Narkoba"),
+ report("2026-12-14","08:02","QW1.1","Gatur pagi"),
+ report("2026-12-14","08:10","QW1.2","Polisi Peduli Pendidikan"),
+ report("2026-12-15","12:01","QW3.1","Penegakan hukum judi")
 ];
-
-test("Excel-only Saturday classification honors explicit frequency fields and Sabtu label",()=>{
- const r=getScheduleFromExcel("2026-12-12",saturday);
- assert.equal(r.supported,true);
- assert.equal(r.total,4);
+test("weekly agenda follows fixed weekday, not only codes already reported",()=>{
+ const saturday=getScheduleFromExcel("2026-12-12",fixture);
+ const sunday=getScheduleFromExcel("2026-12-13",fixture);
+ const monday=getScheduleFromExcel("2026-12-14",fixture);
+ const tuesday=getScheduleFromExcel("2026-12-15",fixture);
+ assert.deepEqual(saturday.groups.weekly.map(x=>x.code),["1.7"]);
+ assert.deepEqual(sunday.groups.weekly.map(x=>x.code),["1.8"]);
+ assert.deepEqual(monday.groups.weekly.map(x=>x.code),["1.1","1.2"]);
+ assert.deepEqual(tuesday.groups.weekly.map(x=>x.code),[]);
+ assert.match(saturday.text,/PROGRAM MINGGUAN[\s\S]*QW 1\.7/);
+ assert.match(sunday.text,/QW 1\.8 Minggu Kasih/);
+ assert.doesNotMatch(tuesday.text,/PROGRAM MINGGUAN/);
+});
+test("weekly schedule covers all seven weekdays",()=>{
+ const inputDays=[
+  ["2026-12-13",["1.8"]],["2026-12-14",["1.1","1.2"]],
+  ["2026-12-15",[]],["2026-12-16",["1.4"]],
+  ["2026-12-17",["1.3"]],["2026-12-18",["1.5","1.6"]],
+  ["2026-12-19",["1.7"]]
+ ];
+ for(const [day,codes] of inputDays){
+  const r=getScheduleFromExcel(day,[report(day,"07:00","QW2.1","Pencegahan Narkoba")]);
+  assert.deepEqual(r.groups.weekly.map(x=>x.code),codes);
+  assert.equal(r.groups.daily.some(x=>x.code==="2.1"),true);
+ }
+});
+test("only daily and weekly sections; unfinished monthly and flexible weekly held back",()=>{
+ const r=getScheduleFromExcel("2026-12-13",fixture);
  assert.equal(r.weeklyCount,1);
- assert.equal(r.dailyCount,1);
- assert.equal(r.monthlyCount,1);
- assert.equal(r.unmarkedCount,1);
- assert.deepEqual(r.groups.weekly.map(x=>x.code),["1.7"]);
- assert.deepEqual(r.groups.daily.map(x=>x.code),["4.2"]);
- assert.deepEqual(r.groups.monthly.map(x=>x.code),["6.3"]);
- assert.deepEqual(r.groups.unmarked.map(x=>x.code),["1.9"]);
- assert.match(r.text,/\*\*PROGRAM MINGGUAN\*\*[\s\S]*1\. QW 1\.7 Subuh Keliling Bersama Masyarakat \(Suling\) \(Sabtu\)/);
- assert.match(r.text,/\*\*PROGRAM HARIAN\*\*[\s\S]*1\. QW 4\.2 Petugas Yanmas/);
- assert.match(r.text,/\*\*PROGRAM BULANAN\*\*[\s\S]*1\. QW 6\.3 Kanal Pengaduan/);
- assert.match(r.text,/\*\*KEGIATAN LAINNYA\*\*[\s\S]*1\. QW 1\.9 Patroli Siaga/);
- assert.doesNotMatch(r.text,/QW 8\.3|QW 8\.4|QW 1\.3/);
+ assert.equal(r.dailyCount,27);
+ assert.equal(r.monthlyCount,0);
+ assert.equal(r.unmarkedCount,0);
+ assert.match(r.text,/\*\*PROGRAM MINGGUAN\*\*/);
+ assert.match(r.text,/\*\*PROGRAM HARIAN\*\*/);
+ assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
+ assert.doesNotMatch(r.text,/QW 1\.12|QW 1\.13|QW 1\.14|QW 8\.4/);
+ assert.match(r.text,/QW 8\.3/);
+ assert.match(r.warning,/belum diverifikasi/);
  assert.doesNotMatch(r.text,/batas waktu pukul 20\.00 WIB/);
- assert.match(r.text,/hingga pukul 10\.40 WIB/);
 });
-
-test("date changes do not inherit Saturday weekly list or times from Friday",()=>{
- const sunday=[report("2026-12-13","11:15","QW7.2","Penataan Personel")];
- const r=getScheduleFromExcel("2026-12-13",[...saturday,...sunday]);
- assert.equal(r.supported,true);
- assert.equal(r.weeklyCount,0);
- assert.equal(r.unmarkedCount,1);
- assert.match(r.text,/hari Minggu, 13\/12\/2026/);
- assert.match(r.text,/hingga pukul 11\.15 WIB/);
- assert.doesNotMatch(r.text,/QW 1\.7|QW 4\.2|QW 6\.3/);
+test("last report time is read from file but never guessed as a closing time",()=>{
+ const r=getScheduleFromExcel("2026-12-13",fixture);
+ assert.match(r.text,/hingga pukul 11\.50 WIB/);
+ assert.doesNotMatch(r.text,/pukul 20\.00 WIB/);
+ assert.doesNotMatch(r.text,/hingga pukul 08\.10 WIB/);
 });
-
-test("no source rows -> no fabricated daily/weekly/monthly schedule",()=>{
- const monday=getScheduleFromExcel("2026-12-14",saturday);
- assert.equal(monday.supported,false);
- assert.equal(monday.text,"");
- assert.match(monday.warning,/Tidak ada laporan kegiatan/);
+test("excluding QW 1.9-1.14 affects daily output without changing source data",()=>{
+ const r=getScheduleFromExcel("2026-12-13",fixture,{excludeQw19to114:true});
+ assert.equal(r.dailyCount,24);
+ assert.deepEqual(r.groups.daily.slice(0,1).map(x=>x.code),["2.1"]);
+ assert.match(r.text,/QW 1\.8/);
+ assert.doesNotMatch(r.text,/QW 1\.(?:9|10|11|12|13|14)\b/);
+ assert.equal(fixture.length,7);
 });
-
-test("duplicate codes across units collapse to one, frequency never inferred from timeliness",()=>{
- const rows=[report("2026-12-12","09:00","QW5.1","SP2HP berkala kepada pelapor",{"Status penerimaan":"Tepat waktu"}),
-             report("2026-12-12","09:01","QW5.1","SP2HP berkala kepada pelapor",{"Status penerimaan":"Tepat waktu"})];
- const r=getScheduleFromExcel("2026-12-12",rows);
- assert.equal(r.total,1);
- assert.equal(r.unmarkedCount,1);
- assert.equal(r.dailyCount,0);
- assert.equal(r.groups.unmarked[0].reportRows,2);
+test("does not create a dated report without source rows",()=>{
+ assert.equal(getScheduleFromExcel("2026-02-30",fixture).supported,false);
+ assert.equal(getScheduleFromExcel("2026-12-16",fixture).supported,false);
+ assert.equal(getScheduleFromExcel("2026-12-13",[]).supported,false);
 });
-
-test("monthly and daily names in Kegiatan are accepted only when explicit",()=>{
- const dt="2026-12-12";
- const data=[report(dt,"12:01","QW1.14","DIMTAQ - program bulanan"),
-             report(dt,"12:02","QW7.3","Polsek Siaga 24 Jam (harian)")];
- const r=getScheduleFromExcel(dt,data);
- assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
- assert.deepEqual(r.groups.daily.map(x=>x.code),["7.3"]);
- assert.deepEqual(r.groups.unmarked,[]);
-});
-
-test("invalid date or missing valid activities prevents invented output",()=>{
- assert.equal(getScheduleFromExcel("2026-02-30",saturday).supported,false);
- assert.equal(getScheduleFromExcel("12/12/2026",saturday).supported,false);
- const empty=getScheduleFromExcel("2026-12-12",[report("2026-12-12","10:00","","")]);
- assert.equal(empty.supported,false);
-});
-
-test("third narrative stays above unit reminders; date-specific rows drive schedule",()=>{
+test("schedule keeps position above two existing unit narratives",()=>{
  assert.ok(html.indexOf('class="schedule-section"')<html.indexOf('id="tabPolda"'));
  assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludeQw19to114:/);
  assert.match(app,/renderSummary\(\);renderSchedule\(\);renderList\(\);renderNarrative\(\)/);
- for(const id of ["scheduleNarrative","scheduleScope","scheduleWarning","copyScheduleBtn","downloadScheduleBtn"])
-  assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(app,/Jadwal-QW-"\+day\+"\.txt"/);
-});
-
-test("QW 1.9–1.14 can be omitted from schedule text without mutating the source",()=>{
- const source=[
- report("2026-12-13","07:01","QW1.8","Minggu Kasih"),
- report("2026-12-13","07:02","QW1.9","Patroli Siaga Reserse"),
- report("2026-12-13","07:03","QW1.10","Patroli Sabhara"),
- report("2026-12-13","07:04","QW1.11","Patroli Perairan"),
- report("2026-12-13","07:05","QW1.12","Pencegahan Ekstremisme"),
- report("2026-12-13","07:06","QW1.13","Polisi Peduli Pangan"),
- report("2026-12-13","07:07","QW1.14","DIMTAQ"),
- report("2026-12-13","07:08","QW2.1","Pemulihan Narkoba")
- ];
- const defaultReport=getScheduleFromExcel("2026-12-13",source);
- const filtered=getScheduleFromExcel("2026-12-13",source,{excludeQw19to114:true});
- assert.equal(defaultReport.total,8);
- assert.equal(filtered.total,2);
- assert.match(filtered.text,/QW 1\.8/);
- assert.match(filtered.text,/QW 2\.1/);
- assert.doesNotMatch(filtered.text,/QW 1\.(?:9|10|11|12|13|14)\b/);
- assert.equal(source.length,8);
+ assert.match(html,/id="scheduleNarrative"/);
+ assert.match(html,/Kegiatan Mingguan dan Harian/);
 });
