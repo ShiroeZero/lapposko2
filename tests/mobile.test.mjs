@@ -120,3 +120,10 @@ test("mobile polish reduces wasted hero space and retains touch targets",()=>{
  assert.match(css,/\.empty-state\{padding:35px 14px 44px\}/);
  assert.match(html,/class="upload-icon" aria-hidden="true"><svg/);
 });
+
+test("optional exclusion is labeled and updates all three narratives without changing Excel",()=>{
+ assert.match(html,/id="excludeQw19to114" type="checkbox"/);
+ assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludeQw19to114:/);
+ assert.match(app,/generatePolres\(result,selectedPolres,options\):generatePolda\(result,options\)/);
+ assert.match(css,/\.report-exclusion-label/);
+});
