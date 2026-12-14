@@ -1,5 +1,5 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=polsek-strip-20261212";
-import {getScheduleFromExcel} from "./schedule.mjs?v=excel-theme-20261212";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=optional-exclusion-20261214";
+import {getScheduleFromExcel} from "./schedule.mjs?v=optional-exclusion-20261214";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
