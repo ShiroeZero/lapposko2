@@ -94,3 +94,24 @@ test("third narrative stays above unit reminders; date-specific rows drive sched
   assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(app,/Jadwal-QW-"\+day\+"\.txt"/);
 });
+
+test("QW 1.9–1.14 can be omitted from schedule text without mutating the source",()=>{
+ const source=[
+ report("2026-12-13","07:01","QW1.8","Minggu Kasih"),
+ report("2026-12-13","07:02","QW1.9","Patroli Siaga Reserse"),
+ report("2026-12-13","07:03","QW1.10","Patroli Sabhara"),
+ report("2026-12-13","07:04","QW1.11","Patroli Perairan"),
+ report("2026-12-13","07:05","QW1.12","Pencegahan Ekstremisme"),
+ report("2026-12-13","07:06","QW1.13","Polisi Peduli Pangan"),
+ report("2026-12-13","07:07","QW1.14","DIMTAQ"),
+ report("2026-12-13","07:08","QW2.1","Pemulihan Narkoba")
+ ];
+ const defaultReport=getScheduleFromExcel("2026-12-13",source);
+ const filtered=getScheduleFromExcel("2026-12-13",source,{excludeQw19to114:true});
+ assert.equal(defaultReport.total,8);
+ assert.equal(filtered.total,2);
+ assert.match(filtered.text,/QW 1\.8/);
+ assert.match(filtered.text,/QW 2\.1/);
+ assert.doesNotMatch(filtered.text,/QW 1\.(?:9|10|11|12|13|14)\b/);
+ assert.equal(source.length,8);
+});
