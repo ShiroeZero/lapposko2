@@ -265,29 +265,35 @@ function codeSuffix(u,result){
       : "");
 }
 
-export function generatePolda(result){
+export const OPTIONAL_EXCLUDED_QW = new Set(["1.9","1.10","1.11","1.12","1.13","1.14"]);
+function selectedCodes(u,exclude){
+  return (u.notObserved||[]).filter(code=>!exclude||!OPTIONAL_EXCLUDED_QW.has(code));
+}
+export function generatePolda(result,options={}){
   if(!result)return "";
   if(!result.polda.length)
     return pembuka(result,"polda")+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
-  const relevant=result.polda.filter(u=>u.notObserved.length>0||confirmedMissingOwn(u,result));
-  const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result));
+  const exclude=options.excludeQw19to114===true;
+  const relevant=result.polda.filter(u=>selectedCodes(u,exclude).length>0||confirmedMissingOwn(u,result));
+  const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix({...u,notObserved:selectedCodes(u,exclude)},result));
   const body=lines.length?lines.join("\n"):
     "Tidak ada rincian lain yang belum tercatat.";
   return pembuka(result,"polda")+"\n\n"+body+"\n\n"+penutup;
 }
-export function generatePolres(result,selectedPolres=""){
+export function generatePolres(result,selectedPolres="",options={}){
   if(!result)return "";
   if(!result.hasRoster)
     return pembuka(result,"polres")+
       "\n\nRincian Polres dan Polsek belum tersedia.\n\n"+penutup;
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
   const blocks=[];
+  const exclude=options.excludeQw19to114===true;
   for(const u of units){
     const children=(result.children.get(norm(u.name))||[])
-      .filter(s=>s.notObserved.length>0||confirmedMissingOwn(s,result));
-    if(u.notObserved.length===0&&!confirmedMissingOwn(u,result)&&!children.length)continue;
-    const lines=[(blocks.length+1)+". "+u.name+codeSuffix(u,result)];
-    for(const s of children)lines.push("- "+s.name+codeSuffix(s,result));
+      .filter(s=>selectedCodes(s,exclude).length>0||confirmedMissingOwn(s,result));
+    if(selectedCodes(u,exclude).length===0&&!confirmedMissingOwn(u,result)&&!children.length)continue;
+    const lines=[(blocks.length+1)+". "+u.name+codeSuffix({...u,notObserved:selectedCodes(u,exclude)},result)];
+    for(const s of children)lines.push("- "+s.name+codeSuffix({...s,notObserved:selectedCodes(s,exclude)},result));
     blocks.push(lines.join("\n"));
   }
   const body=blocks.length?blocks.join("\n\n"):
