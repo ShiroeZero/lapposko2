@@ -33,7 +33,7 @@ test("weekly agenda follows fixed weekday, not only codes already reported",()=>
 });
 test("weekly schedule covers all seven weekdays",()=>{
  const inputDays=[
-  ["2026-12-13",["1.8"]],["2026-12-14",["1.1","1.2"]],
+  ["2026-12-13",["1.8","1.12","1.13"]],["2026-12-14",["1.1","1.2","1.12","1.13"]],
   ["2026-12-15",["1.12","1.13"]],["2026-12-16",["1.4","1.12","1.13"]],
   ["2026-12-17",["1.3","1.12","1.13"]],["2026-12-18",["1.5","1.6","1.12","1.13"]],
   ["2026-12-19",["1.7","1.12","1.13"]]
@@ -44,7 +44,7 @@ test("weekly schedule covers all seven weekdays",()=>{
   assert.equal(r.groups.daily.some(x=>x.code==="2.1"),true);
  }
 });
-test("only daily and weekly sections; unfinished monthly and flexible weekly held back",()=>{
+test("only daily and weekly sections; monthly remains separate",()=>{
  const r=getScheduleFromExcel("2026-12-13",fixture);
  assert.equal(r.weeklyCount,3);
  assert.equal(r.dailyCount,27);
@@ -55,7 +55,7 @@ test("only daily and weekly sections; unfinished monthly and flexible weekly hel
  assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
  assert.doesNotMatch(r.text,/QW 1\.14|QW 8\.4/);
  assert.match(r.text,/QW 8\.3/);
- assert.match(r.warning,/belum diverifikasi/);
+ assert.match(r.warning,/acuan sementara/);
  assert.doesNotMatch(r.text,/batas waktu pukul 20\.00 WIB/);
 });
 test("last report time is read from file but never guessed as a closing time",()=>{
