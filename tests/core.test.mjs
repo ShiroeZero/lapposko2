@@ -201,13 +201,15 @@ test("Polsek rows use hyphen, Polres retain numbering and unchanged missing-code
   assert.doesNotMatch(narrative,/\n\* Polsek/);
 });
 
-test("optional QW 1.9–1.14 exclusion only changes generated Polda and Polres narrative",()=>{
+
+
+test("QW 1.9–1.14 are not excluded from unit narratives",()=>{
  const data=[
   report("2026-12-12","Polda","Polda Jawa Timur","","QW1.9","P1"),
   report("2026-12-12","Polres","Polres Alfa","Polres Alfa","QW1.9","R1"),
-  report("2026-12-12","Polres","Polres Beta","Polres Beta","QW6.3","R2"),
+  report("2026-12-12","Polres","Polres Beta","Polres Beta","QW1.14","R2"),
   report("2026-12-12","Polsek","Polsek Satu","Polres Alfa","QW1.9","S1"),
-  report("2026-12-12","Polsek","Polsek Dua","Polres Beta","QW6.3","S2")
+  report("2026-12-12","Polsek","Polsek Dua","Polres Beta","QW1.14","S2")
  ];
  const rosterRows=[
   {Tingkat:"Polda",Satuan:"Polda Jawa Timur",Polda:"Polda Jawa Timur","Laporan sendiri":1},
@@ -217,12 +219,8 @@ test("optional QW 1.9–1.14 exclusion only changes generated Polda and Polres n
   {Tingkat:"Polsek",Satuan:"Polsek Dua",Polres:"Polres Beta","Laporan sendiri":1}
  ];
  const r=analyze({dataRows:data,rosterRows,date:"2026-12-12"});
- const before=generatePolres(r);
- const filtered=generatePolres(r,"",{excludeQw19to114:true});
- assert.match(before,/1\.9/);
- assert.doesNotMatch(filtered,/\(1\.9\)/);
- assert.match(filtered,/6\.3/);
- assert.match(generatePolda(r,{excludeQw19to114:true}),/6\.3/);
- assert.deepEqual(r.observedCodes.polres,["1.9","6.3"]);
- assert.equal(r.selectedRows,5);
+ assert.match(generatePolres(r),/1\.14/);
+ assert.match(generatePolres(r),/1\.9/);
+ assert.match(generatePolda(r),/1\.14/);
+ assert.deepEqual(r.observedCodes.polres,["1.9","1.14"]);
 });
