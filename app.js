@@ -1,5 +1,5 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=optional-exclusion-20261214";
-import {getScheduleFromExcel} from "./schedule.mjs?v=weekday-daily-20261215";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=all-codes-20261215";
+import {getScheduleFromExcel} from "./schedule.mjs?v=anev-slots-20261215";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -168,7 +168,7 @@ function renderSchedule(){
   // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
-  const schedule=getScheduleFromExcel(day,dataRows,{excludeQw19to114:$("excludeQw19to114").checked});
+  const schedule=getScheduleFromExcel(day,dataRows);
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
   $("scheduleScope").textContent=schedule.supported
@@ -193,8 +193,7 @@ function renderNarrative(){
   $("tabPolres").setAttribute("aria-selected",String(isPolres));
   $("reportTitle").textContent=isPolres?"Pengingat Polres dan Polsek jajaran":"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
-  const options={excludeQw19to114:$("excludeQw19to114").checked};
-  const narrative=isPolres?generatePolres(result,selectedPolres,options):generatePolda(result,options);
+  const narrative=isPolres?generatePolres(result,selectedPolres):generatePolda(result);
   $("narrative").hidden=false;
   $("narrative").value=narrative;
   $("narrative").scrollTop=0;
@@ -350,11 +349,6 @@ for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event
 for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
 $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
-$("excludeQw19to114").addEventListener("change",()=>{
-  if(!result)return;
-  renderSchedule();
-  renderNarrative();
-});
 $("tabPolda").addEventListener("click",()=>{activeTab="polda";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
 $("tabPolres").addEventListener("click",()=>{activeTab="polres";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
 $("polresFilter").addEventListener("change",e=>{selectedPolres=e.target.value;renderList();renderNarrative();});
