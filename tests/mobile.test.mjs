@@ -25,7 +25,7 @@ test("report remains the primary mobile element with readable copy controls",()=
   assert.match(css,/\.narrative-panel \.actions\{order:2/);
   assert.match(css,/\.narrative-panel textarea\{order:3/);
   assert.match(css,/\.narrative-panel textarea\{[^}]*font-size:16px/);
-  assert.match(app,/generatePolres\(result,selectedPolres\):generatePolda\(result\)/);
+  assert.match(app,/generatePolres\(result,selectedPolres,options\):generatePolda\(result,options\)/);
   assert.match(app,/navigator\.clipboard\?\.writeText/);
 });
 test("dense data tables become labeled cards and are paged without truncating CSV exports",()=>{
@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=compact-icons-20261212/);
-  assert.match(html,/app\.js\?v=no-install-button-20261212/);
+  assert.match(html,/style\.css\?v=exclude-qw19-14-20261214/);
+  assert.match(html,/app\.js\?v=exclude-qw19-14-20261214/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
