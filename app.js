@@ -1,5 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=optional-exclusion-20261214";
-import {getScheduleFromExcel} from "./schedule.mjs?v=optional-exclusion-20261214";
+import {getScheduleFromExcel} from "./schedule.mjs?v=weekday-daily-20261215";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -172,9 +172,8 @@ function renderSchedule(){
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
   $("scheduleScope").textContent=schedule.supported
-    ? schedule.total+" kode kegiatan tercatat · "+schedule.weeklyCount+" mingguan · "+
-      schedule.dailyCount+" harian · "+schedule.monthlyCount+" bulanan · "+
-      schedule.unmarkedCount+" tanpa penanda frekuensi. Hanya penanda yang tercantum dalam Excel yang dipakai."
+    ? schedule.weeklyCount+" kegiatan mingguan untuk hari "+schedule.day+" · "+
+      schedule.dailyCount+" kegiatan harian. Jadwal bulanan dan kegiatan dengan periode belum pasti belum dimasukkan."
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;
