@@ -88,7 +88,7 @@ test("invalid date or missing valid activities prevents invented output",()=>{
 
 test("third narrative stays above unit reminders; date-specific rows drive schedule",()=>{
  assert.ok(html.indexOf('class="schedule-section"')<html.indexOf('id="tabPolda"'));
- assert.match(app,/getScheduleFromExcel\(day,dataRows\)/);
+ assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludeQw19to114:/);
  assert.match(app,/renderSummary\(\);renderSchedule\(\);renderList\(\);renderNarrative\(\)/);
  for(const id of ["scheduleNarrative","scheduleScope","scheduleWarning","copyScheduleBtn","downloadScheduleBtn"])
   assert.match(html,new RegExp('id="'+id+'"'));
