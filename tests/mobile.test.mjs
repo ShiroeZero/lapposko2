@@ -25,7 +25,7 @@ test("report remains the primary mobile element with readable copy controls",()=
   assert.match(css,/\.narrative-panel \.actions\{order:2/);
   assert.match(css,/\.narrative-panel textarea\{order:3/);
   assert.match(css,/\.narrative-panel textarea\{[^}]*font-size:16px/);
-  assert.match(app,/generatePolres\(result,selectedPolres,options\):generatePolda\(result,options\)/);
+  assert.match(app,/generatePolres\(result,selectedPolres\):generatePolda\(result\)/);
   assert.match(app,/navigator\.clipboard\?\.writeText/);
 });
 test("dense data tables become labeled cards and are paged without truncating CSV exports",()=>{
