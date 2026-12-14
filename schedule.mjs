@@ -2,8 +2,10 @@
 // Jadwal QW 1.1-1.8 berdasar paparan kegiatan dan jadwal Posko yang
 // diberikan operator. Daftar harian mengikuti contoh pengingat Kelompok 3,
 // masih perlu verifikasi per subkode terhadap ketentuan resmi.
-// QW 1.12-1.13 mingguan fleksibel dan QW 1.14 bulanan sengaja belum masuk
-// narasi harian/mingguan sampai aturan hari & periode dipastikan.
+// Kelas slot ANEV: 1.9–1.11 = day, 1.12–1.13 = week, 1.14 = stage.
+// Mingguan 1.12/1.13 tidak memiliki hari khusus dan ditampilkan sebagai
+// agenda pekan berjalan; QW 1.14 tidak dilabeli harian/mingguan karena
+// pelaporannya bulanan dan modul bulanan belum diaktifkan.
 // Data Excel hanya memasok waktu laporan terkini dan variasi nama kegiatan.
 
 const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -19,8 +21,12 @@ const WEEKLY=[
   ["1.8","Minggu Kasih",0]
 ];
 // Acuan sementara: contoh narasi Kelompok 3 tanggal 13 Desember 2026.
-// Tidak memasukkan QW 1.14 (bulanan), 1.12/1.13 (mingguan fleksibel),
-// atau QW 8.4 (target tonggak dokumen, belum terbukti wajib harian).
+// QW 8.4 adalah tonggak dokumen, belum terbukti sebagai kewajiban harian.
+const FLEXIBLE_WEEKLY=[
+  ["1.12","Pencegahan Ekstremisme pada Anak"],
+  ["1.13","Polisi Peduli Pangan"]
+];
+const MONTHLY_PENDING=["1.14"];
 const DAILY=[
   ["1.9","Patroli Siaga Reserse (Pagar)"],
   ["1.10","Patroli Sabhara"],
@@ -89,21 +95,21 @@ function latestClock(rows){
 }
 const allDaily=DAILY.map(([code,activity])=>({code,activity}));
 const allWeekly=WEEKLY.map(([code,activity,weekday])=>({code,activity,weekday}));
+const flexibleWeekly=FLEXIBLE_WEEKLY.map(([code,activity])=>({code,activity,flexible:true}));
 function formatGroup(list,heading){
   if(!list.length)return "";
   return "**"+heading+"**\n\n"+list.map((v,i)=>(i+1)+". QW "+v.code+" "+v.activity+
     (i===list.length-1?".":";")).join("\n");
 }
 
-export function getScheduleFromExcel(dateISO,dataRows,options={}){
+export function getScheduleFromExcel(dateISO,dataRows){
   const date=isoDate(dateISO);
   if(!date)return {supported:false,warning:"Tanggal kegiatan tidak valid.",groups:null,text:"",date:dateISO};
   if(!Array.isArray(dataRows))return {supported:false,warning:"Sheet Data tidak tersedia.",groups:null,text:"",date:dateISO};
   const rows=dataRows.filter(row=>validDate(field(row,["Tanggal kegiatan","Tanggal"]))===dateISO);
   if(!rows.length)return {supported:false,warning:"Tidak ada laporan kegiatan pada tanggal ini. Jadwal tidak dapat diberi waktu pembanding.",groups:null,text:"",date:dateISO};
-  const excluded=options.excludeQw19to114===true;
-  const weekly=allWeekly.filter(item=>item.weekday===date.getUTCDay());
-  const daily=allDaily.filter(item=>!excluded||!/^1\.(?:9|10|11)$/.test(item.code));
+  const weekly=[...allWeekly.filter(item=>item.weekday===date.getUTCDay()),...flexibleWeekly];
+  const daily=allDaily;
   const groups={weekly,daily};
   const day=DAYS[date.getUTCDay()];
   const dateText=day+", "+String(date.getUTCDate()).padStart(2,"0")+"/"+
@@ -126,7 +132,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   sections.push("Terima kasih, Komandan");
   return {
     text:sections.join("\n\n"),supported:true,
-    warning:"Daftar mingguan QW 1.1–1.8 berdasarkan jadwal Posko yang diberikan. Daftar harian selain QW 1.9–1.11 masih mengacu contoh Kelompok 3 dan belum diverifikasi sepenuhnya. QW 1.12, 1.13, 1.14, dan 8.4 belum dimasukkan ke jadwal otomatis.",
+    warning:"QW 1.12 dan 1.13 mengikuti kelas mingguan Excel ANEV tanpa hari khusus; tampil sepanjang pekan, bukan berarti wajib setiap hari. QW 1.14 tercatat sebagai bulanan dan tetap diperhitungkan dalam narasi satuan, tetapi belum dimasukkan ke jadwal mingguan/harian. Daftar harian lain masih memakai acuan sementara Kelompok 3.",
     day,date:dateISO,groups,latest:reported,
     weeklyCount:weekly.length,dailyCount:daily.length,
     monthlyCount:0,unmarkedCount:0,total:weekly.length+daily.length
