@@ -66,7 +66,7 @@ function formattedTime(rows){
   return times.at(-1)||"";
 }
 
-export function getScheduleFromExcel(dateISO,dataRows){
+export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const date=isoDate(dateISO);
   if(!date)return {supported:false,warning:"Tanggal kegiatan tidak valid.",groups:null,text:"",date:dateISO};
   if(!Array.isArray(dataRows))return {supported:false,warning:"Sheet Data tidak tersedia.",groups:null,text:"",date:dateISO};
@@ -77,6 +77,7 @@ export function getScheduleFromExcel(dateISO,dataRows){
   const codes=new Map(),warnings=[];
   for(const row of rows){
     const code=codeOf(value(row,["Kode","Subkode","Sub Kode"]));
+    if(options.excludeQw19to114===true&&/^1\.(?:9|10|11|12|13|14)$/.test(code))continue;
     const activity=value(row,["Kegiatan","Nama kegiatan"]);
     if(!code||!activity)continue;
     if(!codes.has(code))codes.set(code,new Map());
