@@ -1,82 +1,123 @@
-# LAPHAR Monitoring Quick Wins — Polda Jawa Timur
+<div align="center">
 
-Website monitoring Quick Wins membaca satu file Excel Posko dan membuat **tiga narasi WhatsApp**: rincian kegiatan sesuai tanggal, Satker Polda, serta Polres–Polsek jajaran.
-- **Kegiatan dari Excel**: kode dan nama kegiatan yang tercatat pada tanggal pilihan; kelompok harian/mingguan/bulanan hanya jika disebutkan secara eksplisit dalam Excel.
-- **Satker Polda**: subkode yang tidak tercatat pada laporan Polda dalam file yang diunggah.
-- **Polres/Polsek jajaran**: subkode yang tidak tercatat menurut satuan masing-masing, disusun per Polres beserta Polsek di bawahnya. Satuan tanpa laporan sendiri juga diberi keterangan.
+# LAPHAR QW
+### Monitoring & Pemeriksaan Pelaporan Quick Wins
 
-## Penting: arti "belum tercatat"
+**Aplikasi analisis rekap Quick Wins untuk Polda Jawa Timur**
 
-**Tidak ada daftar kewajiban QW bawaan, tidak ada pembanding laporan sebelumnya, dan tidak ada kode tambahan dari luar Excel.**
+[**Buka Aplikasi**](https://shiroezero.github.io/lapposko2/) · [Panduan Penggunaan](#penggunaan) · [Guardrails](GUARDRAILS.md) · [Handover](HANDOVER.md)
 
-Aplikasi mengumpulkan kode yang **benar-benar muncul di sheet Data pada tanggal yang dipilih**:
-1. **Untuk Polda**, kumpulan kode berasal dari seluruh baris Data dalam file yang sama (karena hanya ada satu satuan tingkat Polda).
-2. **Untuk Polres**, kumpulan kode berasal dari laporan tingkat Polres dalam file itu.
-3. **Untuk Polsek**, kumpulan kode berasal dari laporan tingkat Polsek dalam file itu.
+![Platform](https://img.shields.io/badge/Platform-Web%20%26%20PWA-16335d?style=flat-square)
+![Runtime](https://img.shields.io/badge/Runtime-Browser-3168a6?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-Node.js-285d84?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-3d5979?style=flat-square)
 
-Kemudian, untuk setiap satuan, aplikasi menampilkan kode dari kumpulan tersebut yang **tidak ditemukan pada laporan sendiri** satuan itu. Contohnya, apabila sebuah kode muncul pada Polres lain dalam file, tetapi tidak muncul pada sebuah Polres, kode itu ditulis sebagai **"belum tercatat"**, bukan otomatis dinyatakan sebagai kewajiban.
+**Unggah Excel → Tinjau laporan → Susun pengingat**
 
-**Ini adalah pemeriksaan keberadaan kode dalam data Excel, BUKAN putusan bahwa semua kode wajib bagi semua satuan.** Tidak ada cara menentukan kewajiban per satuan, jadwal, frekuensi atau tenggat hanya dari sheet laporan masuk. Jangan gunakan daftar ini sebagai bukti pelanggaran tanpa verifikasi jukrah.
+</div>
 
-Kode dalam kurung pada narasi WhatsApp adalah **kode yang tidak ditemukan pada satuan yang disebut**, bukan kode yang sudah dilaporkan. Penomoran Polres \`1.\`, \`2.\`, dan Polsek \`- \` menggunakan tanda strip. Penutup tetap:
+---
 
-> Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.
+## Tentang aplikasi
 
-## Cara pakai
+**LAPHAR QW** membantu operator membaca ekspor Excel Posko Quick Wins, meninjau laporan per satuan dan tanggal, serta menyiapkan narasi pengingat untuk komunikasi operasional. Antarmuka dirancang responsif untuk desktop dan Android; aplikasi dapat dipasang sebagai PWA.
 
-1. Buka https://shiroezero.github.io/LAPHAR-MONITORING-QW-/ (aktifkan **Settings → Pages** jika situs belum berjalan).
-2. Unggah Excel \`report-sent*.xlsx\` atau \`Terbaru.xlsx\`.
-3. Website membaca sheet **Data**, **Satuan tanpa laporan**, dan **Ringkasan satuan** tanpa mengubah file.
-4. Pilih **Semua tanggal dalam Excel** atau satu tanggal kegiatan. Himpunan kode otomatis dihitung ulang dari **tanggal yang dipilih saja**; tidak mencampurkan hari lain secara tersembunyi.
-5. Narasi **Kegiatan Quick Wins** muncul di atas dua tab Satker Polda dan Polres/Polsek, mengikuti tanggal kegiatan yang dipilih. Klik **Salin Narasi Jadwal** atau **Unduh .txt**. Jika pilihan tanggal adalah Semua tanggal, narasi memakai tanggal kegiatan terbaru dalam file dan menampilkannya di keterangan.
-6. Pilih narasi **Satker Polda** atau **Polres & Polsek jajaran**; klik **Salin Narasi** atau **Unduh .txt**.
-7. Periksa daftar satuan, jumlah laporan sendiri dan laporan jajaran, serta peringatan ketidaksesuaian antar-sheet.
+> [!IMPORTANT]
+> **“Belum tercatat” tidak sama dengan “belum memenuhi kewajiban”.** Pembanding aplikasi saat ini berasal dari kode yang *teramati dalam Excel*, bukan daftar tugas resmi setiap satuan. Jangan gunakan keluaran aplikasi sebagai vonis keterlambatan, pelanggaran atau kepatuhan tanpa konfirmasi jadwal, cakupan satker, status penerimaan, dan jukrah terkait.
 
-## Mengapa hitungan Posko berbeda?
+## Kapabilitas
 
-- **Laporan sendiri** = jumlah \`ID laporan utama\` unik yang dibuat satuan tersebut.
-- **Baris sendiri** = jumlah baris kegiatan; satu ID laporan bisa memiliki beberapa subkode.
-- **Laporan jajaran** = laporan sendiri + laporan satuan bawahnya.
-- Status **satuan dengan laporan** di Ringkasan Posko umumnya memakai cakupan jajaran untuk Polres/Polda.
+| Area | Kemampuan |
+|:--|:--|
+| **Impor Excel** | Membaca sheet `Data` dan sheet pendukung tanpa mengubah file sumber. |
+| **Monitoring** | Ringkasan laporan, tanggal kegiatan, jumlah baris/ID, satuan dengan/tanpa laporan. |
+| **Pembanding kode** | Kode yang tidak ditemukan pada setiap satuan dibandingkan dengan kode teramati pada jenjang relevan. |
+| **Narasi operasional** | Narasi kegiatan, Satker Polda, serta Polres–Polsek; dapat disalin atau diunduh sebagai TXT. |
+| **Ekspor & filter** | Daftar unit, pencarian/filter wilayah, dan ekspor CSV. |
+| **Antarmuka** | Responsif, tema terang/gelap, dapat dipasang sebagai PWA Android. |
 
-Nilai \`0\` tetap angka valid. Kolom **kosong**, **tidak tersedia**, dan **tidak valid** diperlakukan berbeda, tidak otomatis dianggap nol. Perbedaan jumlah dari sheet sumber diperingatkan, **tidak ditimpa**.
+### Bagaimana hasil dihitung?
 
-## Privasi dan infrastruktur
+**Dua konsep wajib dibedakan.**
 
-Aplikasi tanpa VPS, database atau backend. File Excel dibaca lokal di browser dan **tidak dikirim ke GitHub**. Library pembaca Excel SheetJS berasal dari CDN dan perlu koneksi internet saat dimuat. Jangan commit Excel internal atau data pelapor ke repository publik.
+1. **Data teramati:** kode dan laporan yang ada di workbook pada tanggal terpilih.
+2. **Kewajiban pelaporan:** target per subkode, jenjang, pejabat, rentang waktu dan status yang harus diverifikasi pada sumber resmi.
 
-## Pengembangan dan pengujian
+Saat ini narasi satuan memakai konsep **pertama**. Sistem **belum** menerapkan pemeriksaan kepatuhan periodik lengkap berbasis jadwal resmi untuk seluruh 41 subkode. Kelas jadwal `schedule.mjs` bersifat parsial; sebagian kode masih memerlukan verifikasi, dan kategori yang muncul di halaman Posko tidak selalu identik dengan frekuensi target.
 
-- \`index.html\`, \`style.css\`: antarmuka.
-- \`app.js\`: parsing Excel, tampilan, narasi, salin dan ekspor.
-- \`core.mjs\`: kalkulasi Data dan laporan jajaran, daftar kode teramati, serta generator narasi.
-- \`tests/core.test.mjs\`: pengujian menggunakan **data sintetis**, tanpa laporan internal.
+## Penggunaan
 
-Untuk pengujian lokal gunakan Node.js 20+ dan \`node --test\`. Workflow GitHub Actions memeriksa generator dan logika pada setiap perubahan.
+1. Buka **[LAPHAR QW](https://shiroezero.github.io/lapposko2/)**.
+2. Pilih file ekspor Posko `.xlsx` atau `.xls` melalui kotak unggah.
+3. Pastikan workbook memiliki sheet **`Data`**, terutama kolom **`Tanggal kegiatan`**, **`Satuan`**, **`Tingkat`**, dan **`Kode`**. Sheet **`Satuan tanpa laporan`** dan **`Ringkasan satuan`** digunakan bila tersedia.
+4. Pilih tanggal kegiatan, baca ringkasan dan peringatan ketidaksesuaian data.
+5. Periksa **tiga narasi** secara terpisah sebelum **Salin Narasi** atau **Unduh TXT**.
+6. Konfirmasikan setiap dugaan kekurangan terhadap jadwal resmi dan pejabat/jenjang pelaksana sebelum mengirim pengingat.
 
+**Interpretasi angka:** jumlah `ID laporan utama` unik berbeda dari jumlah baris kegiatan. Laporan sendiri berbeda dari jumlah laporan jajaran. Angka **0** adalah data valid, tidak boleh diperlakukan sebagai kosong.
 
-## Tampilan HP
+## Arsitektur
 
-Pada layar 320–760 px, unggah Excel dan ringkasan tetap tersedia. Narasi Polda/Polres tampil **sebelum** daftar satuan dan dua tombol salin/unduh ada di bagian atas pratinjau agar lebih mudah diakses. Daftar satuan dapat dibuka dengan tombol **Daftar satuan**; filter wilayah tetap tersedia. Ringkasan dan daftar unit ditampilkan sebagai kartu yang dapat dibaca tanpa menggulir ke samping; daftar unit ditampilkan bertahap (40 satuan) melalui **Tampilkan satuan berikutnya**, sedangkan **Unduh daftar CSV** tetap berisi *semua* satuan hasil filter. Tampilan desktop tidak berubah secara substansial.
+```text
+lapposko2/
+├── index.html            # Struktur UI & metadata PWA
+├── style.css             # Desain responsif, tema
+├── app.js                # Impor Excel, state & interaksi
+├── core.mjs              # Analisis satuan & narasi satuan
+├── schedule.mjs          # Narasi jadwal (parsial; bukan compliance engine)
+├── manifest.webmanifest  # Identitas PWA
+├── sw.js                 # Cache aset aplikasi
+├── icons/                # Favicon & ikon PWA
+├── tests/                # Pengujian sintetis
+├── GUARDRAILS.md         # Larangan, invariant & release checklist
+├── HANDOVER.md           # Keputusan proyek, status & langkah lanjut
+└── LICENSE               # MIT
+```
 
-Pembaruan hanya menyentuh HTML, CSS, dan interaksi; perhitungan Excel, kode kegiatan, dan redaksi narasi WhatsApp tidak diubah.
+### Pengembangan lokal
 
+Tidak memerlukan build framework. Gunakan server statis untuk memuat modul JavaScript.
 
-## Narasi kegiatan berdasarkan Excel
+```bash
+python -m http.server 8000
+# buka http://localhost:8000
+```
 
-Daftar hardcode 29 kegiatan harian dan jadwal mingguan contoh telah diganti dengan pembacaan langsung dari sheet Data. Kode dan nama kegiatan dari tanggal terpilih dideduplicasi per kode, kemudian diurutkan numerik. Waktu pembuka diambil dari waktu laporan terakhir untuk tanggal kegiatan yang sama; tidak otomatis memakai batas waktu pukul 20.00 WIB dari contoh narasi.
+Untuk pengujian (Node.js 20+):
 
-Kategori PROGRAM MINGGUAN/HARIAN/BULANAN hanya muncul bila informasi tersebut memang ditulis pada nama kegiatan atau kolom frekuensi/jadwal yang tersedia. Kode tanpa penanda dipindahkan ke KEGIATAN LAINNYA; tidak boleh diklaim harian begitu saja. Contoh Terbaru.xlsx tanggal 12 Desember 2026 memuat 29 kode kegiatan: QW1.7 bertanda Sabtu dan 28 kode lainnya tidak memiliki penanda frekuensi dalam file ekspor tersebut.
+```bash
+node --test
+```
 
-**Batasan:** Excel report-sent adalah daftar kegiatan yang sudah dilaporkan, bukan jukrah/target seluruh kegiatan yang wajib dilaporkan oleh semua satuan. Daftar narasi kegiatan merekam kemunculan kode pada hari itu, tidak secara otomatis membuktikan kewajiban atau tenggat pelaporan. Narasi Satker Polda dan Polres–Polsek memakai logika sendiri dan tidak diubah oleh fitur jadwal.
+CI berada pada `.github/workflows/verify.yml`. Pengujian otomatis bukan pengganti pemeriksaan workbook nyata secara lokal, review jadwal Posko, ataupun verifikasi hasil deployment.
 
-## Mode malam
+## Privasi & keamanan data
 
-Tombol Mode malam / Mode terang ada di header. Tema pertama mengikuti preferensi sistem jika belum ada pilihan tersimpan. Setelah dipilih, tema disimpan pada browser perangkat dan dipakai kembali saat website dibuka. Mode malam berlaku untuk narasi, tabel, kartu, unggahan, dan tampilan HP.
+- Workbook dibaca pada browser pengguna; tidak ada database/VPS aplikasi.
+- **Jangan commit atau publikasikan** laporan Quick Wins asli, data personel, atau data pelapor pada repository yang bersifat publik.
+- Aplikasi memuat pustaka pembaca Excel dari CDN saat diperlukan; koneksi internet mungkin dibutuhkan.
+- Service worker digunakan untuk aset aplikasi, bukan menyimpan workbook atau hasil analisis pengguna.
+- Gunakan informasi dari aplikasi sebagai **bahan pemeriksaan**, bukan penetapan sanksi atau keputusan resmi.
 
+## Status implementasi & roadmap
 
-## Pemasangan Android (PWA)
+| Item | Status |
+|:--|:--|
+| Impor dan analisis workbook | Tersedia |
+| Narasi satuan Polda serta Polres–Polsek | Tersedia (basis kode teramati) |
+| Narasi kegiatan terjadwal | Tersedia secara parsial |
+| PWA & tata letak mobile | Tersedia |
+| Matriks kewajiban **per jenjang + per pejabat** | **Belum lengkap** |
+| Validasi harian/mingguan/bulanan dengan jendela resmi | **Belum diimplementasikan menyeluruh** |
+| Perlakuan status tertolak dan cutoff berbeda per subkode | **Perlu validasi** |
+| Verifikasi benturan sumber QW 4.1–4.4 | **Terbuka** |
 
-Aplikasi bisa dipasang dari **Google Chrome Android** tanpa APK terpisah. Buka `https://shiroezero.github.io/lapposko2/`, ketuk **Instal App** bila tombol tampil, lalu konfirmasi **Instal**. Jika browser belum menampilkan dialog pemasangan, buka menu Chrome **⋮ → Tambahkan ke layar utama → Instal** (nama menu mengikuti versi Chrome). Setelah pemasangan, LAPHAR QW muncul di layar utama dan terbuka sebagai aplikasi tersendiri tanpa address bar.
+Pembahasan dan risiko pengembangan terkini: **[HANDOVER.md](HANDOVER.md)** dan **[GUARDRAILS.md](GUARDRAILS.md)**.
 
-PWA menggunakan `manifest.webmanifest`, ikon PNG 192 dan 512 piksel, serta `sw.js` untuk menyimpan aset antarmuka publik. Service worker **tidak menyimpan Excel pengguna, hasil analisis, atau file yang diunggah**. Karena pembaca Excel saat ini dimuat dari CDN, koneksi internet tetap diperlukan pada pemakaian pertama dan dapat diperlukan kembali saat pustaka Excel belum tersedia. Mode malam tetap berlaku setelah pemasangan.
+## Pemeliharaan & lisensi
+
+Kontribusi/perubahan harus menjaga redaksi narasi yang telah disetujui, melindungi workbook pengguna, dan menggunakan data sintetis dalam tes. Baca **[GUARDRAILS.md](GUARDRAILS.md)** sebelum memodifikasi generator.
+
+**MIT License** — lihat [LICENSE](LICENSE). Lisensi ini berlaku untuk kode dan dokumentasi repository; tidak memberikan hak atas data operasional pihak ketiga, lambang resmi, maupun aset yang bukan milik pemegang haknya.
+
+<sub>Proyek perangkat bantu monitoring. Tidak diklaim sebagai aplikasi resmi/otoritas penetapan kepatuhan; hasil harus diverifikasi operator.</sub>
