@@ -161,3 +161,42 @@ Sebelum commit perubahan berikutnya:
 ---
 
 **Kontrak handover:** teruskan dari kode repository yang aktif, verifikasi kondisi terkini sebelum mengubah file, dan utamakan data Excel serta instruksi redaksi pengguna daripada asumsi pola atau gaya narasi.
+
+
+---
+
+## 15. Addendum audit dan status terkini — 15 Desember 2026 (WIB)
+
+**Addendum ini mengesampingkan catatan historis yang menyebut pembandingan 13 Desember masih menunggu atau README lama masih berlaku.** Pemeriksaan narasi 15 Desember telah dibahas dalam percakapan; jangan menganggap angka audit dari percakapan telah menjadi aturan otomatis di kode.
+
+### A. Sumber dan temuan
+
+Operator memberi dua narasi untuk 15 Desember 2026 dan workbook `report-2026-12-15 (13.43).xlsx` (jangan masukkan file mentah ke repo). Narasi tools lain pada 13.40 WIB memakai pembanding sangat luas sampai menyebut QW 8.4 di hampir setiap satuan; narasi LAPHAR pada 13.42 WIB lebih terbatas oleh subkode yang teramati per jenjang. **Perbedaan 2 menit wajib disebut ketika membandingkan snapshot.** Tak satu pun metodologi boleh mengklaim ketidakpatuhan resmi tanpa matriks kewajiban.
+
+**Tidak boleh menyimpulkan** bahwa tidak adanya laporan dari suatu kode pada semua Polsek membuktikan kode itu tidak wajib di Polsek. Ini hanya sinyal untuk menguji cakupan resmi. Angka dari pemeriksaan ad hoc harus diverifikasi ulang dari file yang sama sebelum diulang sebagai angka terkini.
+
+### B. Bukti jadwal dari screenshot operator (belum otomatis diterapkan)
+
+- Mingguan hari khusus: Senin QW 1.1, 1.2; Rabu 1.4; Kamis 1.3; Jumat 1.5, 1.6; Sabtu 1.7; Minggu 1.8.
+- Mingguan hari bebas: 1.12 dan 1.13 (jadwal per kartu); ANEV menandai 4.1–4.3 `week` tetapi tab Posko menunjukkan 4.1–4.4 dalam kelompok Harian pada Polres/Polsek.
+- Bulanan: 1.14 fleksibel (tampilan periode 7 Des 2026–3 Jan 2027), 2.1 minggu 1, 8.1 minggu 3, 3.4 minggu 4.
+- Harian ditunjukkan oleh tab Polres dan Polsek berbeda cakupannya; 6.1–6.3 disebut harian oleh operator, namun `schedule.mjs` belum memasukkannya pada daftar `DAILY`.
+- Kartu per-aktivitas 5.1–5.4 tidak mencantumkan jadwal eksplisit meskipun muncul dalam tab Harian Polres/Polsek; jangan samakan kedua bukti ini tanpa verifikasi target.
+- Frekuensi belum pasti: 2.2–2.4, 3.1–3.3, 8.4. Konflik kebijakan: 4.1–4.4.
+
+**Peringatan kode:** `schedule.mjs` pada pemeriksaan 15 Des masih memakai 4 harian (1.9,1.10,1.11,8.2), 8 mingguan hari khusus, 5 mingguan hari bebas (termasuk 4.1–4.3), bulanan 1.14 dan stage belum pasti 4.4/8.1. Ini belum mencerminkan semua screenshot baru. `core.mjs` masih menghitung kekurangan berdasarkan kode teramati pada tanggal/jenjang, bukan jendela kewajiban formal.
+
+### C. Rencana teknis yang aman (BELUM DIKERJAKAN)
+
+1. Desain matriks evidence-first terpisah (code × level × role × cadence × window × accepted status × source). Unknown/conflict sebagai nilai sah.
+2. Uji kasus sintetis ketika target periodik telah dipenuhi pada hari lain, satuan tanpa laporan, batas mingguan/bulanan 7 Des–3 Jan, multi-subcode per ID, beda tanggal kegiatan/lapor, dan laporan tertolak.
+3. Pisahkan hasil **not observed** dari hasil **verified due / verified overdue**; jangan ubah format output 2 & 3 tanpa instruksi operator.
+4. Baru setelah validasi dengan operator serta CI hijau, terapkan matriks ke UI dan generator.
+
+### D. Perubahan dokumentasi 15 Desember
+
+- `LICENSE`: MIT License, copyright 2026 ShiroeZero (terbuka untuk penggunaan/pengubahan/redistribusi, tidak mencakup aset/data pihak ketiga).
+- `GUARDRAILS.md`: aturan sumber, privasi, kelas jadwal, redaksi narasi, prosedur rilis.
+- `README.md`: dipadatkan menjadi profil produk profesional, URL Pages yang benar, batasan saat ini dan roadmap yang jujur.
+
+**Scope perubahan ini dokumentasi saja. Tidak boleh mengklaim klasifikasi lengkap atau penghitungan periodik telah diimplementasikan.**
