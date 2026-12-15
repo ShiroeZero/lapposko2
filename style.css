@@ -472,3 +472,47 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sa
 :root[data-theme="dark"] .report-exclusion{background:#17253b;border-color:#35465d}
 :root[data-theme="dark"] .report-exclusion-label{color:#eef4fe}
 :root[data-theme="dark"] .report-exclusion small{color:#bbcce0}
+
+
+/* Narrative personalization: compact, mobile-first and separate from source data. */
+.narrative-tools{margin:14px 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft);display:grid;gap:12px;min-width:0}
+.narrative-tools-heading strong{font-size:13px;color:var(--ink);font-weight:800}
+.narrative-tools-heading small{display:block;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}
+.narrative-polsek-toggle{border:1px solid var(--line);border-radius:11px;background:var(--surface-raised)}
+.narrative-polsek-toggle[hidden]{display:none!important}
+.narrative-polsek-toggle label{display:flex;gap:11px;align-items:center;padding:12px;cursor:pointer}
+.narrative-polsek-toggle input,.narrative-code-option input{width:19px;height:19px;min-width:19px;accent-color:#2869d9;cursor:pointer;flex:none}
+.narrative-polsek-toggle span{display:grid;gap:3px;min-width:0}
+.narrative-polsek-toggle strong,.narrative-code-picker summary strong{font-size:12px;font-weight:750;color:var(--ink)}
+.narrative-polsek-toggle small,.narrative-code-picker summary small{font-size:11px;line-height:1.45;color:var(--muted)}
+.narrative-code-picker{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--surface-raised)}
+.narrative-code-picker summary{list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;padding:12px}
+.narrative-code-picker summary::-webkit-details-marker{display:none}
+.narrative-code-picker summary>span:first-child{display:grid;gap:3px;min-width:0}
+.narrative-code-picker summary:focus-visible,.narrative-polsek-toggle input:focus-visible,.narrative-code-option input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.narrative-filter-count{color:var(--blue);font-size:11px;font-weight:750;white-space:nowrap}
+.narrative-code-content{padding:0 12px 13px;border-top:1px solid var(--line)}
+.narrative-code-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:11px 0 8px}
+.narrative-code-head span{font-size:11px;color:var(--muted)}
+.narrative-reset{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--ink);font-size:11px;font-weight:750;cursor:pointer}
+.narrative-reset:disabled{opacity:.45;cursor:default}
+.narrative-code-list{display:grid;gap:13px;max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 7px 0}
+.narrative-code-group{border:0;border-top:1px solid var(--line);margin:0;padding:8px 0 0;min-width:0}
+.narrative-code-group legend{padding-right:10px;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.07em}
+.narrative-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.narrative-code-option{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);cursor:pointer;min-width:0;min-height:44px}
+.narrative-code-option:has(input:checked){border-color:var(--blue);background:var(--surface-control)}
+.narrative-code-option span{display:grid;gap:3px;min-width:0}
+.narrative-code-option strong{font-size:12px;color:var(--ink);font-weight:800}
+.narrative-code-option small{font-size:10px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+:root[data-theme="dark"] .narrative-tools{background:#122238}
+:root[data-theme="dark"] .narrative-polsek-toggle,
+:root[data-theme="dark"] .narrative-code-picker{background:#172438}
+:root[data-theme="dark"] .narrative-code-option{background:#1b304a}
+:root[data-theme="dark"] .narrative-code-option:has(input:checked){background:#244466;border-color:#83b7ff}
+@media(max-width:760px){
+ .narrative-tools{padding:11px;gap:10px}
+ .narrative-code-grid{grid-template-columns:minmax(0,1fr)}
+ .narrative-code-list{max-height:310px}
+ .narrative-code-picker summary{align-items:flex-start}
+}
