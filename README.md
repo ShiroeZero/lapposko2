@@ -121,3 +121,14 @@ Kontribusi/perubahan harus menjaga redaksi narasi yang telah disetujui, melindun
 **MIT License** — lihat [LICENSE](LICENSE). Lisensi ini berlaku untuk kode dan dokumentasi repository; tidak memberikan hak atas data operasional pihak ketiga, lambang resmi, maupun aset yang bukan milik pemegang haknya.
 
 <sub>Proyek perangkat bantu monitoring. Tidak diklaim sebagai aplikasi resmi/otoritas penetapan kepatuhan; hasil harus diverifikasi operator.</sub>
+
+
+## Personalisasi narasi (15 Desember 2026)
+
+Di area **Narasi pengingat → Atur isi narasi**, operator dapat:
+
+- Membuka **Kecualikan program Quick Wins** dan mencentang kode yang **tidak ingin ditampilkan**. Tersedia seluruh **41 subkode** dalam urutan QW 1.1–1.14, QW 2.1–2.4, QW 3.1–3.4, QW 4.1–4.4, QW 5.1–5.4, QW 6.1–6.3, QW 7.1–7.4, dan QW 8.1–8.4. Pilihan berlaku pada narasi **Satker Polda dan Polres/Polsek**, termasuk tombol Salin dan Unduh TXT.
+- Mengaktifkan **Hanya tampilkan Polres** pada tab **Polres & Polsek jajaran**. Semua baris Polsek tidak dimunculkan dalam narasi; Polres yang semula hanya ditampilkan sebagai induk Polsek juga tidak ditampilkan jika tidak memiliki kode/ketiadaan laporan sendiri. Penomoran Polres tetap berurutan.
+- Menggunakan **Hapus semua centang** untuk mengembalikan narasi semula.
+
+**Cakupan perubahan:** opsi hanya mengubah **narasi pengingat**; tidak mengubah workbook, analisis, daftar satuan, jumlah laporan, narasi jadwal kegiatan terpisah, maupun ekspor status CSV. Pilihan sementara selama halaman dibuka; pembaruan halaman mengembalikan pilihan ke kondisi awal. Kode yang dikecualikan bisa tetap tercatat dalam data/status karena hanya disembunyikan dari pesan pengingat. Label subkode belum semuanya memiliki nama kegiatan yang terverifikasi; kode tetap tersedia lengkap.
