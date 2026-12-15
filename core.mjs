@@ -239,12 +239,14 @@ function jam(result) {
     t.match(/^(\d{2}:\d{2})(?::\d{2})?/)?.[1];
   return time?time.replace(":","."):"tidak tersedia";
 }
-function pembuka(result,type){
+function pembuka(result,type,options={}){
   const start="Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
     ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:"
-    :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:");
+    :options.hidePolsek
+      ?"berikut rincian Polres jajaran Polda Jawa Timur yang belum tercatat:"
+      :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:");
 }
 
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
@@ -255,8 +257,15 @@ function confirmedMissingOwn(u,result){
   return u.excelOwn.state==="number"&&u.excelOwn.value===0;
 }
 
-function codeSuffix(u,result){
-  const absent = u.notObserved || [];
+function visibleCodes(u,options={}){
+  const excluded=options.excludedCodes instanceof Set?options.excludedCodes:new Set(options.excludedCodes||[]);
+  return (u.notObserved||[]).filter(code=>!excluded.has(code));
+}
+function narrativeRelevant(u,result,options={}){
+  return visibleCodes(u,options).length>0||confirmedMissingOwn(u,result);
+}
+function codeSuffix(u,result,options={}){
+  const absent = visibleCodes(u,options);
   return (absent.length ? " ("+absent.join(" ")+")" : "")+
     (confirmedMissingOwn(u,result)
       ? (u.level==="polsek" || u.branchRowCount===0
@@ -265,32 +274,32 @@ function codeSuffix(u,result){
       : "");
 }
 
-export function generatePolda(result){
+export function generatePolda(result,options={}){
   if(!result)return "";
   if(!result.polda.length)
-    return pembuka(result,"polda")+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
-  const relevant=result.polda.filter(u=>u.notObserved.length>0||confirmedMissingOwn(u,result));
-  const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result));
+    return pembuka(result,"polda",options)+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
+  const relevant=result.polda.filter(u=>narrativeRelevant(u,result,options));
+  const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result,options));
   const body=lines.length?lines.join("\n"):
     "Tidak ada rincian lain yang belum tercatat.";
-  return pembuka(result,"polda")+"\n\n"+body+"\n\n"+penutup;
+  return pembuka(result,"polda",options)+"\n\n"+body+"\n\n"+penutup;
 }
-export function generatePolres(result,selectedPolres=""){
+export function generatePolres(result,selectedPolres="",options={}){
   if(!result)return "";
   if(!result.hasRoster)
-    return pembuka(result,"polres")+
+    return pembuka(result,"polres",options)+
       "\n\nRincian Polres dan Polsek belum tersedia.\n\n"+penutup;
   const units=selectedPolres?result.polres.filter(u=>u.name===selectedPolres):result.polres;
   const blocks=[];
   for(const u of units){
-    const children=(result.children.get(norm(u.name))||[])
-      .filter(s=>s.notObserved.length>0||confirmedMissingOwn(s,result));
-    if(u.notObserved.length===0&&!confirmedMissingOwn(u,result)&&!children.length)continue;
-    const lines=[(blocks.length+1)+". "+u.name+codeSuffix(u,result)];
-    for(const s of children)lines.push("- "+s.name+codeSuffix(s,result));
+    const children=options.hidePolsek?[]:(result.children.get(norm(u.name))||[])
+      .filter(s=>narrativeRelevant(s,result,options));
+    if(!narrativeRelevant(u,result,options)&&!children.length)continue;
+    const lines=[(blocks.length+1)+". "+u.name+codeSuffix(u,result,options)];
+    for(const child of children)lines.push("- "+child.name+codeSuffix(child,result,options));
     blocks.push(lines.join("\n"));
   }
   const body=blocks.length?blocks.join("\n\n"):
     "Tidak ada rincian lain yang belum tercatat.";
-  return pembuka(result,"polres")+"\n\n"+body+"\n\n"+penutup;
+  return pembuka(result,"polres",options)+"\n\n"+body+"\n\n"+penutup;
 }
