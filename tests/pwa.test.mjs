@@ -51,8 +51,8 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=verified-slots-20261215/);
- assert.match(sw,/\.\/style\.css\?v=exclude-qw19-14-20261214/);
+ assert.match(sw,/\.\/app\.js\?v=narrative-options-20261215/);
+ assert.match(sw,/\.\/style\.css\?v=narrative-options-20261215/);
 });
 
 test("mobile header retains theme toggle without install button",()=>{
