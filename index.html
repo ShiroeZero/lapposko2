@@ -24,9 +24,9 @@
       document.documentElement.dataset.theme=dark?"dark":"light";
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=exclude-qw19-14-20261214">
+  <link rel="stylesheet" href="./style.css?v=narrative-options-20261215">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=verified-slots-20261215"></script>
+  <script type="module" src="./app.js?v=narrative-options-20261215"></script>
 </head>
 <body>
 <div class="shell">
@@ -101,6 +101,22 @@
         <article class="narrative-panel">
           <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
           <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
+          <section class="narrative-tools" aria-labelledby="narrativeToolsTitle">
+            <div class="narrative-tools-heading">
+              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Penyesuaian untuk teks pengingat saja. Data dan status asli tetap utuh.</small></div>
+            </div>
+            <div id="hidePolsekRow" class="narrative-polsek-toggle" hidden>
+              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat.</small></span></label>
+            </div>
+            <details class="narrative-code-picker" id="narrativeCodePicker">
+              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang subkode yang tidak ingin dimunculkan dalam narasi.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
+              <div class="narrative-code-content">
+                <div class="narrative-code-head"><span>41 subkode · disusun dari QW 1.1 hingga QW 8.4</span><button id="clearNarrativeExclusions" type="button" class="narrative-reset">Hapus semua centang</button></div>
+                <div id="narrativeCodeList" class="narrative-code-list"></div>
+              </div>
+            </details>
+          </section>
+
           
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
           <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
