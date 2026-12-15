@@ -1,0 +1,93 @@
+# Engineering Guardrails — LAPHAR QW
+
+> **Status:** mandatory project development rules · 15 December 2026  
+> **Scope:** source code, user interface, calculations, exports, WhatsApp narratives, tests, and documentation.
+
+## 1. Core invariant: observed ≠ required
+
+The uploaded Posko Excel workbook is a **report of observed submissions**, not a complete authoritative schedule or per-unit obligation register.
+
+- **Observed** means a subcode appears in the selected source data for a unit and period.
+- **Not observed** means a subcode is absent relative to the *explicitly identified comparison set*.
+- **Required / overdue / late / rejected** are different claims and MUST NOT be inferred from absence.
+- No code may be added to a missing-report narrative solely because another organization reported it.
+- Do not treat the 41-code QW catalogue as 41 daily obligations for every unit.
+- Zero is a valid numeric observation; missing/invalid/unavailable values must remain distinct.
+
+Any wording equivalent to “wajib”, “terlambat”, “menunggak”, “gagal”, “tidak melaksanakan”, or a compliance percentage REQUIRES independently verified obligation scope, reporting window, deadline and status rules.
+
+## 2. Source authority and evidence
+
+Priority for obligation classification: **official per-activity Posko schedule and explicit mandate**, then corroborating ANEV slot definitions, then reporting history (observations only). A program-level heading like “setiap hari” does NOT override the cadence of all child subcodes.
+
+Maintain an evidence record with at least: `code`, `level` (Polda/Polres/Polsek), `responsible_role`, `cadence`, `period_start/end` or recurrence rule, `source`, `verified_on`, `confidence/status`. If any mandatory field is unknown, expose “perlu verifikasi”; do not invent defaults.
+
+When credible sources conflict, preserve BOTH findings and mark **CONFLICT**. In particular, the ANEV `week` assignments for QW 4.1–4.3 and `stage` for QW 4.4 conflict with their presence on the Posko Harian tab; this does NOT establish whether their target is daily.
+
+## 3. Cadence and window rules
+
+- **Daily:** compare by `Tanggal kegiatan` and correct unit; use the actual acceptance and cutoff policy, not a fixed guessed 20:00 deadline.
+- **Fixed weekday:** check only its assigned weekday, per correct level/role.
+- **Flexible weekly:** one fulfilled reporting window is NOT seven daily deficits; establish the true week boundaries.
+- **Monthly:** use Posko's explicit period, not necessarily calendar month. QW 1.14 has been seen with 7 Dec 2026–3 Jan 2027.
+- **Fixed week of month:** distinguish QW 2.1 (week 1), QW 8.1 (week 3), QW 3.4 (week 4) from daily requirements.
+- **Stage / event-driven:** no automatic daily deficit without explicit source.
+- The presence of a code on a tab does not alone establish eligibility or mandatory reporting for *every* unit at that level.
+
+Verified screenshot/ANEV working evidence (not a universal policy): QW 1.1/1.2 Mon, 1.4 Wed, 1.3 Thu, 1.5/1.6 Fri, 1.7 Sat, 1.8 Sun; QW 1.12/1.13 flexible weekly; QW 1.14 monthly. Direct screenshots classify certain child activities at Polres/Polsek differently; record those distinctions rather than silently overriding ANEV.
+
+## 4. Source integrity / privacy
+
+1. NEVER alter original workbook values, formulas, rows, units, or date fields.
+2. Separate `Tanggal kegiatan` from `Tanggal lapor (WIB)`; do not silently merge dates or periods.
+3. Preserve individual unit reports versus reports from its descendants.
+4. Make comparison denominators explicit by level; one Polres's observed catalogue cannot be imposed on each Polsek.
+5. Count distinct `ID laporan utama` separately from activity rows.
+6. Distinguish `Tepat waktu`, `Tertolak`, unknown/missing status; verify whether rejected items count as fulfilled before any compliance claim.
+7. Do not push raw operational reports, officer names, citizen details, uploaded XLSX, extracted content, or sensitive WhatsApp narratives to the PUBLIC repository.
+8. Keep processing browser-side unless a documented, consented architecture change is approved. Do not add silent data uploads or third-party tracking.
+
+## 5. WhatsApp narratives — protected interface
+
+There are three distinct outputs: (1) schedule, (2) Satker Polda, (3) Polres/Polsek.
+
+**Do not rewrite output (2) or (3)** without explicit operator request. Existing approved conventions:
+- Polres enumeration `1.`, `2.`; Polsek prefix `- `.
+- Codes in parentheses separated by spaces, meaning codes **not observed**, not codes already reported.
+- Include “belum ada laporan sama sekali” only when the source verifies zero own reports in the selected scope.
+- Keep the existing formal opening and closing. No engineering jargon, fake certainty, or presumed sanction in the output.
+- An optional verification banner in the UI must NOT accidentally become part of copied WhatsApp text.
+
+## 6. Change management / release gate
+
+- Audit current behavior before editing. A documentation or cosmetic request must NOT modify `core.mjs`, `schedule.mjs`, or narrative-generation logic.
+- Make the smallest change. Never rename headings, reformat approved narasi, remove features or overwrite documented decisions as a side effect.
+- For logic changes, add synthetic tests for multiple levels, missing units, rejected status, calendar rollover, weekdays, monthly boundaries and source conflicts.
+- Run `node --test`; check GitHub Actions, PWA asset versions and smoke-test on mobile before claiming production readiness.
+- Do not claim a commit, deployment or successful test without tool evidence.
+- Report **known limitations**, source provenance, and differences between **currently implemented** versus **planned** rules.
+- Keep internal source data out of screenshots/test fixtures/commits.
+
+## 7. Outstanding classification verification (15 Dec 2026)
+
+Frequency not independently established from supplied per-card screenshots: **QW 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 8.4**.
+
+Potential cadence conflict: **QW 4.1, 4.2, 4.3, 4.4**.
+
+The implementation in `core.mjs` currently compares observed codes on selected date and level; it does NOT yet run authoritative weekly/monthly obligation-based compliance. `schedule.mjs` holds only an incomplete verified working schedule. **Neither should be represented as a fully audited obligation engine.**
+
+## 8. Mandatory reviewer checklist
+
+Before release answer YES with evidence to each applicable item:
+
+- [ ] Source, level and date/period are shown to the user.
+- [ ] Absence is not presented as obligation without an authoritative obligation mapping.
+- [ ] No cross-date or cross-level leakage.
+- [ ] Status/ID/zero semantics preserved.
+- [ ] Screenshots and Excel not committed.
+- [ ] Approved two unit narratives unchanged unless explicitly requested.
+- [ ] New/changed logic covered by synthetic regression tests.
+- [ ] Node tests, Actions and deployment separately verified.
+- [ ] Documentation and handover reflect real implemented state.
+
+If any required item is NO/UNKNOWN, the release must preserve an explicit limitation rather than assert compliance.
