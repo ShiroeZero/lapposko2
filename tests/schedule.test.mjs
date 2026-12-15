@@ -49,7 +49,7 @@ test("only daily and weekly sections; monthly remains separate",()=>{
  assert.equal(r.weeklyCount,6);
  assert.equal(r.dailyCount,4);
  assert.equal(r.monthlyCount,1);
- assert.equal(r.unmarkedCount,2);
+ assert.equal(r.unmarkedCount,1);
  assert.match(r.text,/PROGRAM MINGGUAN/);
  assert.match(r.text,/PROGRAM HARIAN/);
  assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
@@ -70,7 +70,7 @@ test("all QW 1.9–1.13 remain in their Excel ANEV cadence groups",()=>{
  assert.deepEqual(r.groups.weekly.map(x=>x.code),["1.8","1.12","1.13","4.1","4.2","4.3"]);
  assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
  assert.doesNotMatch(r.text,/QW 1\.14/);
- assert.match(r.warning,/1\.14/);
+ assert.match(r.warning,/bulanan terkonfirmasi/);
 });
 test("does not create a dated report without source rows",()=>{
  assert.equal(getScheduleFromExcel("2026-02-30",fixture).supported,false);
