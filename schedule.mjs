@@ -8,6 +8,21 @@
 // pelaporannya bulanan dan modul bulanan belum diaktifkan.
 // Data Excel hanya memasok waktu laporan terkini dan variasi nama kegiatan.
 
+// Klasifikasi diverifikasi terhadap sheet "Slot per satuan" Excel ANEV 13/12/2026.
+const SLOT_CLASS={
+  "1.1":"weekday","1.2":"weekday","1.3":"weekday","1.4":"weekday",
+  "1.5":"weekday","1.6":"weekday","1.7":"weekday","1.8":"weekday",
+  "1.9":"day","1.10":"day","1.11":"day","1.12":"week","1.13":"week",
+  "1.14":"stage","4.1":"week","4.2":"week","4.3":"week",
+  "4.4":"stage","8.1":"stage","8.2":"day"
+};
+export function classifyCadence(code){
+  const slot=SLOT_CLASS[code]||"unknown";
+  return {slot,type:slot==="day"?"daily":slot==="weekday"?"fixed_weekly":
+    slot==="week"?"flexible_weekly":code==="1.14"?"monthly":
+    slot==="stage"?"unconfirmed_stage":"unknown"};
+}
+
 const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const clean=value=>String(value??"").trim().replace(/\s+/g," ");
 const WEEKLY=[
@@ -20,42 +35,22 @@ const WEEKLY=[
   ["1.7","Subuh Keliling Bersama Masyarakat (Suling)",6],
   ["1.8","Minggu Kasih",0]
 ];
-// Acuan sementara: contoh narasi Kelompok 3 tanggal 13 Desember 2026.
-// QW 8.4 adalah tonggak dokumen, belum terbukti sebagai kewajiban harian.
+// Hanya kode dengan kelas slot ANEV terverifikasi masuk jadwal.
 const FLEXIBLE_WEEKLY=[
-  ["1.12","Pencegahan Ekstremisme pada Anak"],
-  ["1.13","Polisi Peduli Pangan"]
+ ["1.12","Pencegahan Ekstremisme pada Anak"],
+ ["1.13","Polisi Peduli Pangan"],
+ ["4.1","Pamapta Hadir dan Penanganan ke TKP"],
+ ["4.2","Petugas Yanmas Menerima Laporan dan Aduan di SPKT"],
+ ["4.3","Respons Cepat Panggilan 110"]
 ];
-const MONTHLY_PENDING=["1.14"];
 const DAILY=[
-  ["1.9","Patroli Siaga Reserse (Pagar)"],
-  ["1.10","Patroli Sabhara"],
-  ["1.11","Patroli Polisi Perairan"],
-  ["2.1","Pemberantasan dan Pemulihan Kawasan Narkoba"],
-  ["2.2","Pembinaan Kawasan Bersama BNN dan Pemda"],
-  ["2.3","Rujukan Rehabilitasi Pengguna"],
-  ["2.4","Penyuluhan Bahaya Narkoba"],
-  ["3.1","Penegakan Hukum Judi dan Penipuan di Ruang Digital"],
-  ["3.2","Layanan Aduan Korban Penipuan Daring"],
-  ["3.3","Edukasi Anti Judi Daring dan Penipuan"],
-  ["4.1","Pamapta Hadir dan Penanganan ke TKP"],
-  ["4.2","Petugas Yanmas Menerima Laporan dan Aduan di SPKT"],
-  ["4.3","Respons Cepat Panggilan 110"],
-  ["4.4","Layanan Ramah Perempuan dan Anak"],
-  ["5.1","SP2HP Berkala kepada Pelapor"],
-  ["5.2","Layanan Informasi Perkara"],
-  ["5.3","Gelar Perkara atas Pengaduan Masyarakat"],
-  ["5.4","Keadilan Restoratif untuk Perkara Ringan"],
-  ["6.1","Layanan SIM, SKCK, dan Tilang tanpa Pungli"],
-  ["6.2","Copot Hari Itu Juga"],
-  ["6.3","Kanal Pengaduan Propam/Dumas"],
-  ["7.1","Satu Desa Satu Bhabinkamtibmas"],
-  ["7.2","Penataan Personel"],
-  ["7.3","Polsek Siaga 24 Jam"],
-  ["7.4","Perkara Ringan dan Rembuk Masyarakat"],
-  ["8.2","Penanganan TPPO, Korupsi, Penyelundupan, Pencucian Uang, dan Kejahatan Lainnya"],
-  ["8.3","Penyuluhan KUHP Baru kepada Masyarakat"]
+ ["1.9","Patroli Siaga Reserse (Pagar)"],
+ ["1.10","Patroli Sabhara"],
+ ["1.11","Patroli Polisi Perairan"],
+ ["8.2","Penanganan TPPO, Korupsi, Penyelundupan, Pencucian Uang, dan Kejahatan Lainnya"]
 ];
+const MONTHLY=[["1.14","DIMTAQ"]];
+const UNCONFIRMED_STAGE=["4.4","8.1"];
 function validDate(value){
   const str=clean(value);
   const iso=str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\D|$)/);
@@ -96,6 +91,7 @@ function latestClock(rows){
 const allDaily=DAILY.map(([code,activity])=>({code,activity}));
 const allWeekly=WEEKLY.map(([code,activity,weekday])=>({code,activity,weekday}));
 const flexibleWeekly=FLEXIBLE_WEEKLY.map(([code,activity])=>({code,activity,flexible:true}));
+const monthly=MONTHLY.map(([code,activity])=>({code,activity}));
 function formatGroup(list,heading){
   if(!list.length)return "";
   return "**"+heading+"**\n\n"+list.map((v,i)=>(i+1)+". QW "+v.code+" "+v.activity+
@@ -110,7 +106,9 @@ export function getScheduleFromExcel(dateISO,dataRows){
   if(!rows.length)return {supported:false,warning:"Tidak ada laporan kegiatan pada tanggal ini. Jadwal tidak dapat diberi waktu pembanding.",groups:null,text:"",date:dateISO};
   const weekly=[...allWeekly.filter(item=>item.weekday===date.getUTCDay()),...flexibleWeekly];
   const daily=allDaily;
-  const groups={weekly,daily};
+  const observed=new Set(rows.map(row=>codeOf(field(row,["Kode","Subkode","Sub Kode"]))).filter(Boolean));
+  const unresolved=[...observed].filter(code=>classifyCadence(code).type==="unknown");
+  const groups={weekly,daily,monthly,unconfirmedStage:UNCONFIRMED_STAGE,unresolved};
   const day=DAYS[date.getUTCDay()];
   const dateText=day+", "+String(date.getUTCDate()).padStart(2,"0")+"/"+
     String(date.getUTCMonth()+1).padStart(2,"0")+"/"+date.getUTCFullYear();
@@ -119,22 +117,24 @@ export function getScheduleFromExcel(dateISO,dataRows){
     "Mohon izin mengingatkan Komandan, "+
       (reported?"berdasarkan pelaporan Quick Wins hingga pukul "+reported+" WIB, ":"")+
       "berikut kegiatan Quick Wins yang dijadwalkan pada hari "+dateText+":",
-    formatGroup(weekly,"PROGRAM MINGGUAN"),
+    formatGroup(weekly.filter(x=>!x.flexible),"PROGRAM MINGGUAN · HARI KHUSUS"),
+    formatGroup(weekly.filter(x=>x.flexible),"PROGRAM MINGGUAN · HARI BEBAS"),
     formatGroup(daily,"PROGRAM HARIAN")
   ].filter(Boolean);
-  if(weekly.length){
+  if(weekly.some(x=>!x.flexible)){
     sections.push("Mohon perhatian khusus terhadap pelaporan "+
-      weekly.map(item=>"QW "+item.code+" "+item.activity).join(" dan ")+
+      weekly.filter(x=>!x.flexible).map(item=>"QW "+item.code+" "+item.activity).join(" dan ")+
       " yang dijadwalkan pada hari "+day+", "+
       new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(date)+".");
   }
+  sections.push("Kegiatan mingguan hari bebas berlaku dalam pekan berjalan, bukan wajib setiap hari. Kegiatan bulanan belum dimasukkan ke pengingat harian.");
   sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku.");
   sections.push("Terima kasih, Komandan");
   return {
     text:sections.join("\n\n"),supported:true,
-    warning:"QW 1.12 dan 1.13 mengikuti kelas mingguan Excel ANEV tanpa hari khusus; tampil sepanjang pekan, bukan berarti wajib setiap hari. QW 1.14 tercatat sebagai bulanan dan tetap diperhitungkan dalam narasi satuan, tetapi belum dimasukkan ke jadwal mingguan/harian. Daftar harian lain masih memakai acuan sementara Kelompok 3.",
+    warning:"Kelas jadwal berdasarkan Excel ANEV: 4 harian, 8 mingguan hari khusus, 5 mingguan hari bebas, 1 bulanan terkonfirmasi, dan 2 tahap belum pasti. "+(unresolved.length?"Kode muncul di Excel tetapi belum memiliki kelas jadwal terverifikasi: "+unresolved.join(" ")+".":""),
     day,date:dateISO,groups,latest:reported,
     weeklyCount:weekly.length,dailyCount:daily.length,
-    monthlyCount:0,unmarkedCount:0,total:weekly.length+daily.length
+    monthlyCount:monthly.length,unmarkedCount:unresolved.length,total:weekly.length+daily.length+monthly.length
   };
 }
