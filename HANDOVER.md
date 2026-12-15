@@ -200,3 +200,20 @@ Operator memberi dua narasi untuk 15 Desember 2026 dan workbook `report-2026-12-
 - `README.md`: dipadatkan menjadi profil produk profesional, URL Pages yang benar, batasan saat ini dan roadmap yang jujur.
 
 **Scope perubahan ini dokumentasi saja. Tidak boleh mengklaim klasifikasi lengkap atau penghitungan periodik telah diimplementasikan.**
+
+
+---
+
+## 16. Fitur kustomisasi narasi — 15 Desember 2026
+
+**Permintaan operator:** (1) daftar ceklis seluruh 41 subkode Quick Wins untuk mengecualikan kode dari narasi pengingat; (2) mode pribadi **Hanya tampilkan Polres**, menghilangkan semua Polsek dari teks. Letakkan kontrol di bawah judul panel narasi pengingat.
+
+**Implementasi:**
+- `index.html`: kontrol `narrativeToolsTitle`, `narrativeCodePicker`, `narrativeCodeList`, `clearNarrativeExclusions`, `hidePolsekNarrative`.
+- `app.js`: membangkitkan grup 41 kode QW berurutan, menyimpan preferensi dalam `Set` in-memory, memperbarui pratinjau serta teks salin/unduh. Tidak tersimpan antarsesi. Label kegiatan hanya ditambahkan ketika informasi tersedia; kode utuh selalu ditampilkan.
+- `core.mjs`: opsi tambahan non-breaking `generatePolda(result,{excludedCodes})` dan `generatePolres(result,selectedPolres,{excludedCodes,hidePolsek})`. Default tanpa opsi harus menghasilkan teks sama seperti sebelumnya. Hanya keluaran narasi yang difilter, bukan data analisis.
+- `style.css`: panel ringkas, details scrollable, centang responsif mobile dan dark mode.
+- `sw.js`: revisi versi cache serta asset query untuk memastikan pengguna PWA mendapatkan bundle baru.
+- `tests/narrative-options.test.mjs`: regresi filter dan Polres-only menggunakan data sintetis.
+
+**JANGAN** mengubah ekspor status CSV, daftar unit, kode teramati dan data sumber sebagai efek opsi ini. **JANGAN** menganggap centang pengecualian sebagai bukti sebuah kegiatan tidak wajib. Opsi ini adalah editor keluaran pengingat saja.
