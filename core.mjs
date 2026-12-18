@@ -148,8 +148,7 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",compar
   // Pembanding jadwal di bawah adalah daftar pengecekan, bukan kewajiban satuan.
   const levelCodes = {};
   for(const level of ["polda","polres","polsek"]){
-    const source = level==="polda" ? [...polda,...polres,...polsek] :
-      level==="polres" ? polres : polsek;
+    const source = level==="polda" ? polda : level==="polres" ? polres : polsek;
     levelCodes[level]=[...new Set(source.flatMap(u=>u.reported))].sort(compareCode);
   }
   const all=[...units.values()];
@@ -246,7 +245,7 @@ function pembuka(result,type,options={}){
   const start="Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:"
+    ?(result.comparison==="observed"&&result.polda.length===1?"berikut hasil pemeriksaan tingkat Polda Jawa Timur:":"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:")
     :options.hidePolsek
       ?"berikut rincian Polres jajaran Polda Jawa Timur yang belum tercatat:"
       :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:")+(result.comparison==="schedule"?" Mohon pengecekan sesuai kewenangan masing-masing satuan.":"");
@@ -283,8 +282,9 @@ export function generatePolda(result,options={}){
     return pembuka(result,"polda",options)+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
   const relevant=result.polda.filter(u=>narrativeRelevant(u,result,options));
   const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result,options));
-  const body=lines.length?lines.join("\n"):
-    "Tidak ada rincian lain yang belum tercatat.";
+  const singlePolda=result.comparison==="observed"&&result.polda.length===1;
+  const body=(lines.length?lines.join("\n"):singlePolda?"":"Tidak ada rincian lain yang belum tercatat.")
+    +(singlePolda?(lines.length?"\n\n":"")+"Rincian kode yang belum dilaporkan pada tingkat Polda belum dapat dipastikan.":"");
   return pembuka(result,"polda",options)+"\n\n"+body+"\n\n"+penutup;
 }
 export function generatePolres(result,selectedPolres="",options={}){

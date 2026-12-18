@@ -263,3 +263,7 @@ Operator reported that daily codes disappeared and zero-report Polsek displayed 
 ## 18 Dec 2026 — Excel-only unit narratives (operator correction)
 
 Supersedes the prior default schedule checklist for unit narratives. User requested "sesuaikan dengan excel aja". The web now always selects observed-only comparison for Polda/Polres/Polsek and status exports; the schedule tab remains independent and unchanged. Polda compares codes observed across the selected Excel date scope, Polres/Polsek compare codes observed at their own levels. No schedule-only codes are added. Removed mode selector so the unit mechanism cannot accidentally switch to the schedule checklist. The source workbook remains unchanged, and no source data is committed.
+
+## 18 Dec 2026 — Independent reporting levels (operator correction)
+
+The observed-only comparison now uses Polda own-level codes only, not the union with Polres/Polsek. All levels have independent comparison sets. In a workbook with only one Polda aggregate entity, its own observed codes cannot establish unreported Polda obligations; the Polda narrative and status show that an unreported-code list cannot be determined rather than infer it from subordinate reports or claim completeness. Polda summary counts observed distinct codes. Branch counts remain informational and do not populate own-code comparison. Schedule tab is unchanged.

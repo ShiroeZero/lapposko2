@@ -114,3 +114,7 @@ The web defaults to the verified schedule catalogue as a **verification checklis
 ## 13. Excel-only unit comparison (operator correction, 18 Dec 2026)
 
 Supersedes section 12 for web unit reminders and status output. The schedule tab remains based on the official catalogue; Polda/Polres/Polsek comparison is explicitly observed-only in the UI. The Polda reference set is the union of observed codes across the uploaded selected date scope, Polres and Polsek use their respective levels. Codes not observed in the comparator are not classified as missing. Keep the report counts, actual dates and user narrative exclusions intact. The internal schedule checklist is retained for testing but is not a selectable unit status mode in the web. No per-unit obligations or periodic compliance inferred.
+
+## 14. Strict level isolation (operator correction, 18 Dec 2026)
+
+Supersedes the Polda union rule in section 13. Comparator for each level must derive from its own level only. Never use a Polres or Polsek report to infer a missing Polda code. A single Polda aggregate entity in the workbook does not establish its complete obligation set: report observed codes and explicitly flag unknown missing-code coverage; do not infer compliance. A verified Polda/role-specific obligation register or historical scope is necessary for definitive missing-code identification.

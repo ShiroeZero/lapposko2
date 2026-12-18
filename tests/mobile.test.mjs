@@ -40,7 +40,7 @@ test("dense data tables become labeled cards and are paged without truncating CS
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
   assert.match(html,/style\.css\?v=global-tabs-20261218/);
-  assert.match(html,/app\.js\?v=excel-only-20261218/);
+  assert.match(html,/app\.js\?v=level-separated-20261218/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
@@ -63,9 +63,9 @@ test("complete units are filtered out by default, missing codes shown in table a
   assert.match(html,/<option value="incomplete" selected>Belum lengkap saja<\/option>/);
   assert.match(html,/<th>Kode belum tercatat<\/th>/);
   assert.match(app,/function needsAttention\(unit\)/);
-  assert.match(app,/if\(!needsAttention\(u\) && !\(u\.level==="polres"&&incompletePolsek\(u\)\.length\)\)return false/);
+  assert.match(app,/if\(u\.level!=="polda"&&!needsAttention\(u\) && !\(u\.level==="polres"&&incompletePolsek\(u\)\.length\)\)return false/);
   assert.match(app,/state!=="incomplete"\|\|needsAttention\(u\)/);
-  assert.match(app,/u\.notObserved\.join\(" "\)\|\|"Lengkap"/);
+  assert.match(app,/u\.notObserved\.join\(" "\)\|\|\(u\.level==="polda"\?"Belum dapat dipastikan":"Lengkap"\)/);
   assert.match(app,/u\.reported\.join\(" "\),u\.notObserved\.join\(" "\)/);
 });
 

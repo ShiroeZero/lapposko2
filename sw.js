@@ -1,14 +1,14 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v17-excel-only-20261218";
+const SHELL_CACHE="laphar-shell-v18-level-separated-20261218";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
   "./index.html",
   "./manifest.webmanifest?v=brand-20261212",
   "./style.css?v=global-tabs-20261218",
-  "./app.js?v=excel-only-20261218",
-  "./core.mjs?v=unit-checklist-20261218",
+  "./app.js?v=level-separated-20261218",
+  "./core.mjs?v=level-separated-20261218",
   "./schedule.mjs?v=unit-checklist-20261218",
   "./icons/favicon.svg?v=brand-20261212",
   "./icons/favicon-32.png?v=brand-20261212",

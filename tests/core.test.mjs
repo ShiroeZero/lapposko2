@@ -88,19 +88,19 @@ test("unknown roster counts are not accused as definitely absent",()=>{
 test("observed-only codes come from exactly the selected Excel dates",()=>{
   const all=evaluate("all");
   const day=evaluate("2026-12-12");
-  assert.deepEqual(all.observedCodes.polda,["1.5","1.7","2.2","3.1","5.4","6.3","7.1"]);
-  assert.deepEqual(day.observedCodes.polda,["1.5","1.7","3.1","5.4","6.3","7.1"]);
+  assert.deepEqual(all.observedCodes.polda,["1.7","6.3"]);
+  assert.deepEqual(day.observedCodes.polda,["1.7","6.3"]);
   assert.deepEqual(day.observedCodes.polres,["1.5"]);
   assert.deepEqual(day.observedCodes.polsek,["3.1","5.4","7.1"]);
   assert.ok(!day.polda[0].notObserved.includes("2.2"));
   assert.ok(!day.polda[0].notObserved.includes("8.4"));
-  assert.deepEqual(day.polda[0].notObserved,["1.5","3.1","5.4","7.1"]);
+  assert.deepEqual(day.polda[0].notObserved,[]);
 });
 test("Polda narration lists only absent codes, never reported codes",()=>{
   const r=evaluate("2026-12-12");
   const nar=generatePolda(r);
   assert.match(nar,/^Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins \(QW 1 s\.d\. QW 8\) hari Sabtu, 12\/12\/2026, hingga pukul 09\.12 WIB,/);
-  assert.match(nar,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
+  assert.match(nar,/Rincian kode yang belum dilaporkan pada tingkat Polda belum dapat dipastikan/);
   assert.doesNotMatch(nar,/Polda Jawa Timur \(1\.7|Polda Jawa Timur \(6\.3/);
   assert.doesNotMatch(nar,/subkode wajib|pembanding sementara/i);
   const closing="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
@@ -118,8 +118,9 @@ test("Polda with no records still has a source-derived missing-code narrative",(
   const withoutPolda=rows.filter(r=>r.Tingkat!=="Polda");
   const changed=roster.map(r=>r.Satuan==="Polda Jawa Timur"?{...r,"Laporan sendiri":0,"Laporan jajaran":4}:r);
   const r=analyze({dataRows:withoutPolda,rosterRows:changed,summaryRows:[],date:"2026-12-12"});
-  assert.deepEqual(r.polda[0].notObserved,["1.5","3.1","5.4","7.1"]);
-  assert.match(generatePolda(r),/Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\) — belum ada laporan sendiri/);
+  assert.deepEqual(r.polda[0].notObserved,[]);
+  assert.match(generatePolda(r),/Polda Jawa Timur — belum ada laporan sendiri/);
+  assert.match(generatePolda(r),/belum dapat dipastikan/);
 });
 test("no roster -> no unjustified claims about absent Polres",()=>{
   const r=analyze({dataRows:rows,rosterRows:[],summaryRows:[],date:"all"});
@@ -160,7 +161,7 @@ test("narasi WhatsApp murni, tanpa istilah teknis atau kalimat buatan",()=>{
     assert.match(narrative,/hingga pukul 09\.12 WIB,/);
     assert.ok(narrative.endsWith("Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan."));
   }
-  assert.match(polda,/\n\n1\. Polda Jawa Timur \(1\.5 3\.1 5\.4 7\.1\)\n\n/);
+  assert.match(polda,/Rincian kode yang belum dilaporkan pada tingkat Polda belum dapat dipastikan/);
   assert.match(polres,/\n- Polsek Gondang \(7\.1\)/);
 });
 
@@ -221,7 +222,8 @@ test("QW 1.9–1.14 are not excluded from unit narratives",()=>{
  const r=analyze({dataRows:data,rosterRows,date:"2026-12-12"});
  assert.match(generatePolres(r),/1\.14/);
  assert.match(generatePolres(r),/1\.9/);
- assert.match(generatePolda(r),/1\.14/);
+ assert.doesNotMatch(generatePolda(r),/1\.14/);
+ assert.deepEqual(r.observedCodes.polda,["1.9"]);
  assert.deepEqual(r.observedCodes.polres,["1.9","1.14"]);
 });
 
@@ -256,4 +258,20 @@ test("schedule comparison changes by weekday and retains observed-only mode for 
   assert.equal(r.selectedRows,saturday.selectedRows);
   const observed=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12",comparison:"observed"});
   assert.deepEqual(observed.polsek[0].notObserved,saturday.polsek[0].notObserved);
+});
+
+test("all three reporting levels keep independent code sets, even with completely different codes",()=>{
+ const date="2026-12-18";
+ const data=[report(date,"Polda","Polda Jawa Timur","","1.11","p1"),
+   report(date,"Polres","Polres Alfa","Polres Alfa","6.1","r1"),
+   report(date,"Polsek","Polsek Gondang","Polres Alfa","7.3","s1")];
+ const r=analyze({dataRows:data,rosterRows:roster,date,comparison:"observed"});
+ assert.deepEqual(r.observedCodes,{polda:["1.11"],polres:["6.1"],polsek:["7.3"]});
+ assert.deepEqual(r.polda[0].notObserved,[]);
+ assert.deepEqual(r.polres.find(u=>u.name==="Polres Beta").notObserved,["6.1"]);
+ assert.deepEqual(r.polsek.find(u=>u.name==="Polsek Kosong").notObserved,["7.3"]);
+ assert.doesNotMatch(generatePolda(r),/6\.1|7\.3|lengkap semua/);
+ assert.match(generatePolda(r),/belum dapat dipastikan/);
+ assert.match(generatePolres(r),/Polsek Kosong \(7\.3\)/);
+ assert.doesNotMatch(generatePolres(r),/Polsek Kosong \(6\.1/);
 });
