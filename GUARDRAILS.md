@@ -110,3 +110,7 @@ QW2–QW8 are event-driven as activities, but daily reporting reminders include 
 ## 12. Full schedule checklist (operator request, 18 Dec 2026)
 
 The web defaults to the verified schedule catalogue as a **verification checklist**, including codes not observed anywhere in the uploaded data. Fixed weekdays appear only for the selected activity date(s); daily reporting and flexible/monthly reminders appear in the checklist. Each unit is compared against its own observed codes. This is NOT a verified per-unit obligation register or periodic fulfilment assessment; the UI and narrative explicitly call for verification according to unit authority, source coverage and reporting period. The observed-only comparison remains selectable for filtered exports. Actual report counts, dates, source rows, roster, and observed code sets remain unchanged.
+
+## 13. Excel-only unit comparison (operator correction, 18 Dec 2026)
+
+Supersedes section 12 for web unit reminders and status output. The schedule tab remains based on the official catalogue; Polda/Polres/Polsek comparison is explicitly observed-only in the UI. The Polda reference set is the union of observed codes across the uploaded selected date scope, Polres and Polsek use their respective levels. Codes not observed in the comparator are not classified as missing. Keep the report counts, actual dates and user narrative exclusions intact. The internal schedule checklist is retained for testing but is not a selectable unit status mode in the web. No per-unit obligations or periodic compliance inferred.
