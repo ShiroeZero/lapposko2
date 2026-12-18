@@ -1,5 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narrative-options-20261215";
-import {getScheduleFromExcel} from "./schedule.mjs?v=global-tabs-20261218";
+import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=valid-qw-20261218";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -45,32 +45,7 @@ let statusVisibleLimit=40;
 const excludedNarrativeCodes=new Set();
 let hidePolsekInNarrative=false;
 const QW_GROUP_COUNTS=[14,4,4,4,4,3,4,4];
-const QW_ACTIVITY_LABELS={
- "1.1":"Pengaturan lalu lintas Senin pagi","1.2":"Polisi peduli pendidikan",
- "1.3":"Polisi peduli pengangguran","1.4":"Kumpul bersama masyarakat",
- "1.5":"Green Policing","1.6":"Jumat Keliling","1.7":"Subuh Keliling",
- "1.8":"Minggu Kasih","1.9":"Patroli Siaga Reserse","1.10":"Patroli Sabhara",
- "1.11":"Patroli Polisi Perairan","1.12":"Pencegahan ekstremisme pada anak",
- "1.13":"Polisi peduli pangan","1.14":"DIMTAQ",
- "2.1":"Pemberantasan dan pemulihan kawasan narkoba",
- "2.2":"Pembinaan kawasan bersama BNN dan Pemda",
- "2.3":"Rujukan rehabilitasi pengguna","2.4":"Penyuluhan bahaya narkoba",
- "3.1":"Penegakan hukum judi dan penipuan digital",
- "3.2":"Layanan aduan korban penipuan daring",
- "3.3":"Edukasi anti judi daring dan penipuan",
- "3.4":"Patroli siber",
- "4.1":"Pamapta hadir dan penanganan ke TKP",
- "4.2":"Petugas Yanmas menerima laporan dan aduan di SPKT",
- "4.3":"Respons cepat panggilan 110",
- "4.4":"Layanan ramah perempuan dan anak",
- "5.1":"SP2HP berkala kepada pelapor",
- "5.2":"Layanan informasi perkara",
- "5.3":"Gelar perkara atas pengaduan masyarakat",
- "5.4":"Keadilan restoratif untuk perkara ringan",
- "8.1":"Penanganan BBM ilegal dan kejahatan ekonomi",
- "8.2":"Penanganan TPPO, korupsi dan kejahatan lainnya",
- "8.4":"Olah TKP ilmiah dan identifikasi korban"
-};
+const QW_ACTIVITY_LABELS=Object.fromEntries(SCHEDULE_RULES.map(x=>[x.code,x.activity]));
 function setupNarrativeOptions(){
   const list=$("narrativeCodeList");
   for(let group=1;group<=QW_GROUP_COUNTS.length;group++){
@@ -250,7 +225,7 @@ function renderSchedule(){
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
   $("scheduleScope").textContent=schedule.supported
     ? schedule.weeklyCount+" kegiatan mingguan untuk hari "+schedule.day+" · "+
-      schedule.dailyCount+" kegiatan pengingat harian · "+schedule.monthlyCount+" bulanan teridentifikasi · "+schedule.unmarkedCount+" kode perlu verifikasi. Bulanan tidak masuk pengingat harian."
+      schedule.dailyCount+" harian · "+schedule.monthlyCount+" bulanan · "+schedule.eventCount+" setiap ada kegiatan · Batas H+1: "+schedule.deadline
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;

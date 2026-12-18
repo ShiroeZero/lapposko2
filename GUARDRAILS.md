@@ -96,3 +96,8 @@ If any required item is NO/UNKNOWN, the release must preserve an explicit limita
 ## 9. Posko schedule correction (18 Dec 2026)
 
 Operator screenshot shows QW4 on agenda for 15–17 Dec and lists QW4.1–4.4 under Ka SPKT Polda. Operator confirms daily operational reminders: use Posko for QW 4.1–4.4 in the schedule narrative, while preserving historical ANEV slot conflict in the UI/evidence notes. This decision is scoped to reminders and does not infer mandatory frequency or eligibility for every unit, nor change compliance calculations.
+
+
+## 10. Operator-supplied schedule reference (18 Dec 2026; supersedes earlier reminder classification)
+
+Use the 41-code rule catalogue in schedule.mjs; QW4.1–4.4 and QW6.1–6.3 are event-driven, as are all QW2–QW8. Only QW1.9–1.11 daily; QW1.1–1.8 fixed weekly, QW1.12–1.13 flexible weekly, QW1.14 monthly. H+1 from activity date; don't invent cut-off clock or interpret thematic weeks as exclusive windows. Schedule rules do not establish unit eligibility or accepted-report compliance. No raw source PDF in public repo.
