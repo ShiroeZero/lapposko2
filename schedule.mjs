@@ -148,9 +148,7 @@ export function getScheduleFromExcel(dateISO,dataRows){
       " yang dijadwalkan pada hari "+day+", "+
       new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(date)+".");
   }
-  sections.push("Kegiatan mingguan dengan jadwal fleksibel berlaku dalam pekan berjalan. Daftar harian merupakan pengingat operasional sesuai ketentuan masing-masing satuan.");
-  sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku.");
-  sections.push("Terima kasih, Komandan");
+  sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku. Terima kasih, Komandan.");
   return {
     text:sections.join("\n\n"),supported:true,
     warning:"Jadwal mingguan mengikuti Excel ANEV/Posko; QW 6.1–6.3 harian sesuai konfirmasi operator. Daftar harian tambahan mengacu pengingat Kelompok 3 dan masih perlu verifikasi ketentuan per satuan: "+daily.filter(x=>x.provisional).map(x=>x.code).join(" ")+". "+(unresolved.length?"Kode teramati dengan kelas belum terverifikasi: "+unresolved.join(" ")+".":""),

@@ -114,3 +114,12 @@ test("Friday has one weekly heading and restores all three Propam daily reminder
  assert.ok(r.groups.daily.some(x=>x.code==="2.2"&&x.provisional));
  assert.equal(new Set([...r.groups.weekly,...r.groups.daily].map(x=>x.code)).size,r.weeklyCount+r.dailyCount);
 });
+
+
+test("schedule copy omits explanatory paragraph and keeps thanks in closing paragraph",()=>{
+ const r=getScheduleFromExcel("2026-12-18",[report("2026-12-18","07:00","QW1.9","Patroli")]);
+ assert.doesNotMatch(r.text,/Kegiatan mingguan dengan jadwal fleksibel|Daftar harian merupakan pengingat operasional/);
+ assert.ok(r.text.endsWith("ketentuan yang berlaku. Terima kasih, Komandan."));
+ assert.doesNotMatch(r.text,/\n\nTerima kasih, Komandan/);
+ assert.match(r.warning,/masih perlu verifikasi/);
+});

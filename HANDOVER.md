@@ -225,3 +225,8 @@ Operator memberi dua narasi untuk 15 Desember 2026 dan workbook `report-2026-12-
 - QW 6.1–6.3 masuk harian sesuai konfirmasi operator. Daftar pengingat operasional lama Kelompok 3 dipulihkan tanpa 2.1 (bulanan), 4.1–4.3 (konflik, tetap mingguan), dan 4.4 (konflik tahap). 8.4 tetap belum terklasifikasi dan tidak ditambahkan.
 - Kode harian tambahan yang belum terverifikasi ditandai provisional di record jadwal dan ditampilkan pada peringatan UI; bukan kewajiban resmi atau dasar menilai keterlambatan. Tidak mengubah core, narasi Polda/Polres/Polsek, atau workbook.
 - Cache PWA dan tes regresi diselaraskan.
+
+
+## 18. Redaksi penutup narasi jadwal — 18 Desember 2026
+
+Atas permintaan operator, hapus paragraf penjelasan jadwal fleksibel dan pengingat operasional dari narasi WhatsApp; penjelasan verifikasi tetap tersedia pada UI. Gabungkan ucapan terima kasih pada akhir paragraf penutup. Tidak mengubah daftar, klasifikasi, data, atau dua narasi satuan.
