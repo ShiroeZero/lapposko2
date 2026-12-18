@@ -47,15 +47,15 @@ test("weekly schedule covers all seven weekdays",()=>{
 test("only daily and weekly sections; monthly remains separate",()=>{
  const r=getScheduleFromExcel("2026-12-13",fixture);
  assert.equal(r.weeklyCount,6);
- assert.equal(r.dailyCount,4);
+ assert.equal(r.dailyCount,22);
  assert.equal(r.monthlyCount,1);
  assert.equal(r.unmarkedCount,1);
  assert.match(r.text,/PROGRAM MINGGUAN/);
  assert.match(r.text,/PROGRAM HARIAN/);
  assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
  assert.doesNotMatch(r.text,/QW 1\.14|QW 8\.4/);
- assert.doesNotMatch(r.text,/QW 8\.3/);
- assert.match(r.warning,/Kelas jadwal berdasarkan Excel ANEV/);
+ assert.match(r.text,/QW 8\.3/);
+ assert.match(r.warning,/Jadwal mingguan mengikuti Excel ANEV/);
  assert.doesNotMatch(r.text,/batas waktu pukul 20\.00 WIB/);
 });
 test("last report time is read from file but never guessed as a closing time",()=>{
@@ -70,7 +70,7 @@ test("all QW 1.9–1.13 remain in their Excel ANEV cadence groups",()=>{
  assert.deepEqual(r.groups.weekly.map(x=>x.code),["1.8","1.12","1.13","4.1","4.2","4.3"]);
  assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
  assert.doesNotMatch(r.text,/QW 1\.14/);
- assert.match(r.warning,/bulanan terkonfirmasi/);
+ assert.match(r.warning,/masih perlu verifikasi/);
 });
 test("does not create a dated report without source rows",()=>{
  assert.equal(getScheduleFromExcel("2026-02-30",fixture).supported,false);
@@ -85,16 +85,32 @@ test("schedule keeps position above two existing unit narratives",()=>{
  assert.match(html,/Kegiatan Mingguan dan Harian/);
 });
 
-test("verified Excel ANEV cadence excludes unknowns from daily",()=>{
+test("operational reminders include provisional codes without upgrading their cadence",()=>{
  assert.equal(classifyCadence("4.2").type,"flexible_weekly");
  assert.equal(classifyCadence("1.7").type,"fixed_weekly");
  assert.equal(classifyCadence("1.10").type,"daily");
  assert.equal(classifyCadence("1.14").type,"monthly");
  assert.equal(classifyCadence("4.4").type,"unconfirmed_stage");
  assert.equal(classifyCadence("2.1").type,"unknown");
+ assert.equal(classifyCadence("6.1").type,"daily");
+ assert.equal(classifyCadence("6.2").type,"daily");
+ assert.equal(classifyCadence("6.3").type,"daily");
+ assert.equal(classifyCadence("2.2").type,"unknown");
  const r=getScheduleFromExcel("2026-12-13",fixture);
- assert.deepEqual(r.groups.daily.map(x=>x.code),["1.9","1.10","1.11","8.2"]);
+ assert.deepEqual(r.groups.daily.map(x=>x.code),["1.9","1.10","1.11","2.2","2.3","2.4","3.1","3.2","3.3","5.1","5.2","5.3","5.4","6.1","6.2","6.3","7.1","7.2","7.3","7.4","8.2","8.3"]);
  assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
  assert.ok(r.groups.unresolved.includes("2.1"));
  assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
+});
+
+test("Friday has one weekly heading and restores all three Propam daily reminders even if unreported",()=>{
+ const r=getScheduleFromExcel("2026-12-18",[report("2026-12-18","07:00","QW1.9","Patroli")]);
+ assert.equal((r.text.match(/\*\*PROGRAM MINGGUAN\*\*/g)||[]).length,1);
+ assert.doesNotMatch(r.text,/PROGRAM MINGGUAN ·|QW 2\.1 |QW 4\.4 |QW 8\.4 /);
+ for(const code of ["6.1","6.2","6.3"]){
+  assert.ok(r.groups.daily.some(x=>x.code===code&&!x.provisional));
+  assert.ok(r.text.includes("QW "+code+" "));
+ }
+ assert.ok(r.groups.daily.some(x=>x.code==="2.2"&&x.provisional));
+ assert.equal(new Set([...r.groups.weekly,...r.groups.daily].map(x=>x.code)).size,r.weeklyCount+r.dailyCount);
 });

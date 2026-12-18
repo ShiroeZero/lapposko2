@@ -217,3 +217,11 @@ Operator memberi dua narasi untuk 15 Desember 2026 dan workbook `report-2026-12-
 - `tests/narrative-options.test.mjs`: regresi filter dan Polres-only menggunakan data sintetis.
 
 **JANGAN** mengubah ekspor status CSV, daftar unit, kode teramati dan data sumber sebagai efek opsi ini. **JANGAN** menganggap centang pengecualian sebagai bukti sebuah kegiatan tidak wajib. Opsi ini adalah editor keluaran pengingat saja.
+
+
+## 17. Koreksi narasi jadwal — 18 Desember 2026
+
+- Satu judul PROGRAM MINGGUAN; pemilihan hari khusus tetap berlaku secara internal.
+- QW 6.1–6.3 masuk harian sesuai konfirmasi operator. Daftar pengingat operasional lama Kelompok 3 dipulihkan tanpa 2.1 (bulanan), 4.1–4.3 (konflik, tetap mingguan), dan 4.4 (konflik tahap). 8.4 tetap belum terklasifikasi dan tidak ditambahkan.
+- Kode harian tambahan yang belum terverifikasi ditandai provisional di record jadwal dan ditampilkan pada peringatan UI; bukan kewajiban resmi atau dasar menilai keterlambatan. Tidak mengubah core, narasi Polda/Polres/Polsek, atau workbook.
+- Cache PWA dan tes regresi diselaraskan.
