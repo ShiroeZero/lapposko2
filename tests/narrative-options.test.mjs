@@ -97,7 +97,7 @@ test("three tabs and a single filter before them; schedule and unit outputs are 
 test("unit reminders always use Excel observations, separate from the schedule generator",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.match(app,/analyze\(\{dataRows,rosterRows,summaryRows,date,comparison:"observed"\}\)/);
+ assert.match(app,/analyze\(\{dataRows,rosterRows,summaryRows,date,comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES\}\)/);
  assert.doesNotMatch(html,/id="comparisonMode"/);
  assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludedCodes:excludedNarrativeCodes\}\)/);
 });

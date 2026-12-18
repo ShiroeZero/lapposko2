@@ -275,3 +275,25 @@ test("all three reporting levels keep independent code sets, even with completel
  assert.match(generatePolres(r),/Polsek Kosong \(7\.3\)/);
  assert.doesNotMatch(generatePolres(r),/Polsek Kosong \(6\.1/);
 });
+
+test("Polda historical reference is scheduled and isolated from other levels",async()=>{
+ const {POLDA_HISTORY_CODES}=await import("../core.mjs");
+ const date="2026-12-18";
+ const data=[report(date,"Polda","Polda Jawa Timur","","1.11","p1"),
+   report(date,"Polda","Polda Jawa Timur","","6.3","p2"),
+   report(date,"Polres","Polres Alfa","Polres Alfa","7.1","r1"),
+   report(date,"Polsek","Polsek Gondang","Polres Alfa","7.3","s1")];
+ const r=analyze({dataRows:data,rosterRows:roster,date,poldaReferenceCodes:POLDA_HISTORY_CODES});
+ assert.deepEqual(r.observedCodes.polda,["1.11","6.3"]);
+ assert.equal(r.comparisonCodes.polda.length,18);
+ assert.equal(r.polda[0].notObserved.length,16);
+ assert.ok(r.polda[0].notObserved.includes("4.1"));
+ assert.ok(r.polda[0].notObserved.includes("8.4"));
+ assert.ok(!r.polda[0].notObserved.includes("1.7"));
+ assert.ok(!r.polda[0].notObserved.some(code=>code.startsWith("7.")));
+ assert.match(generatePolda(r),/Polda Jawa Timur \(1\.9 1\.10/);
+ assert.doesNotMatch(generatePolda(r),/belum dapat dipastikan|7\.1|7\.3/);
+ assert.doesNotMatch(generatePolda(r,{excludedCodes:["4.1","8.4"]}),/\b4\.1\b|\b8\.4\b/);
+ assert.deepEqual(r.comparisonCodes.polres,["7.1"]);
+ assert.deepEqual(r.comparisonCodes.polsek,["7.3"]);
+});

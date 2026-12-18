@@ -118,3 +118,7 @@ Supersedes section 12 for web unit reminders and status output. The schedule tab
 ## 14. Strict level isolation (operator correction, 18 Dec 2026)
 
 Supersedes the Polda union rule in section 13. Comparator for each level must derive from its own level only. Never use a Polres or Polsek report to infer a missing Polda code. A single Polda aggregate entity in the workbook does not establish its complete obligation set: report observed codes and explicitly flag unknown missing-code coverage; do not infer compliance. A verified Polda/role-specific obligation register or historical scope is necessary for definitive missing-code identification.
+
+## 15. Provisional Polda historical comparison (18 Dec 2026)
+
+Operator requests useful Polda reminders despite only one aggregate Polda entity in current data. Use the independently observed Polda-level program codes from the operator's 12, 13 and 15 December Excel exports as a provisional reference, filtered by the schedule for the selected activity date; add Polda codes directly observed in the current upload. No Polres/Polsek codes are copied into the reference. This is not an official obligation matrix. The older Excel rows are not imported into current report counts, and only the aggregate activity-code catalogue is stored. Current missing lists are date-scope observations, not periodic fulfilment or overdue claims. Do not treat absent QW7 records as an official exemption. No historical source workbook, roles, names or raw rows are committed.

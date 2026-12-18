@@ -1,4 +1,4 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=level-separated-20261218";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=polda-historical-20261218";
 import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
 
 const $=id=>document.getElementById(id);
@@ -310,7 +310,7 @@ function exportStatuses(){
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
   const rows=[["Cakupan tanggal","Pembanding kode","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Kode sudah tercatat","Kode belum tercatat"].map(esc).join(";")];
   const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
-  collectStatusUnits().forEach(u=>rows.push([scope,"Kode teramati di Excel",u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" "),u.notObserved.join(" ")||(u.level==="polda"?"Belum dapat dipastikan":"")].map(esc).join(";")));
+  collectStatusUnits().forEach(u=>rows.push([scope,u.level==="polda"?"Riwayat Polda dan Excel terpilih":"Kode teramati di Excel",u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" "),u.notObserved.join(" ")||(u.level==="polda"?"Belum dapat dipastikan":"")].map(esc).join(";")));
   const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
@@ -359,8 +359,8 @@ function renderSummary(){
 function refresh(date="all"){
   if(!dataRows.length)return;
   try{
-    result=analyze({dataRows,rosterRows,summaryRows,date,comparison:"observed"});
-    $("comparisonHint").textContent="Pembanding pelaporan: "+result.observedCodes.polda.length+" kode tingkat Polda, "+result.observedCodes.polres.length+" kode tingkat Polres, "+result.observedCodes.polsek.length+" kode tingkat Polsek. Setiap jenjang dibandingkan hanya dengan kode pada jenjangnya sendiri. Daftar kewajiban Polda tidak tersedia dalam Excel ini. Kode yang tidak muncul tidak otomatis dianggap belum dilaporkan.";
+    result=analyze({dataRows,rosterRows,summaryRows,date,comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES});
+    $("comparisonHint").textContent="Pembanding Polda: "+result.comparisonCodes.polda.length+" kode sesuai riwayat Polda sendiri (12, 13, 15 Desember) dan data terpilih. Polres: "+result.observedCodes.polres.length+" kode; Polsek: "+result.observedCodes.polsek.length+" kode, masing-masing dari jenjang sendiri. Acuan Polda masih sementara, bukan daftar kewajiban resmi. Mingguan fleksibel dan bulanan belum dinilai berdasarkan periode penuh.";
     $("results").hidden=false;$("emptyState").hidden=true;
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
     $("statPolda").textContent=result.observedCodes.polda.length.toLocaleString("id-ID");

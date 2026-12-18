@@ -2,6 +2,12 @@
 // This module does not mutate source rows or infer mandatory QW codes.
 import {rulesForDates} from "./schedule.mjs?v=unit-checklist-20261218";
 
+// Provisional Polda-only catalogue: activity codes actually observed in operator's
+// Polda-level Excel exports for 12, 13 and 15 Dec 2026. No source rows or
+// personnel details are persisted. This is not an official obligation matrix.
+export const POLDA_HISTORY_CODES=Object.freeze([
+  "1.7","1.9","1.10","1.11","1.13","1.14","2.1","3.2","4.1","4.2","4.3","4.4","5.1","5.2","6.1","6.2","6.3","8.3","8.4"
+]);
 export function compareCode(a,b) {
   const [x,y]=String(a).split(".").map(Number);
   const [z,w]=String(b).split(".").map(Number);
@@ -69,7 +75,7 @@ const ownPresent=u=>u.rowCount>0;
 const countBy=(arr,test)=>arr.filter(test).length;
 const totalBy=(arr,key)=>arr.reduce((sum,u)=>sum+(u[key]||0),0);
 
-export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",comparison="observed"}){
+export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",comparison="observed",poldaReferenceCodes=[]}){
   if(!Array.isArray(dataRows)||!dataRows.length)throw Error("Sheet Data kosong atau tidak tersedia.");
   const sourceDates=[...new Set(dataRows.map(r=>normalizeDate(get(r,["Tanggal kegiatan","Tanggal"]))).filter(Boolean))].sort();
   if(!sourceDates.length)throw Error("Tanggal kegiatan tidak ditemukan di sheet Data.");
@@ -155,6 +161,14 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",compar
   const checklist=comparison==="schedule";
   const scheduleCodes=checklist?rulesForDates(selected==="all"?sourceDates:[selected]).map(x=>x.code).sort(compareCode):[];
   const comparisonCodes=Object.fromEntries(["polda","polres","polsek"].map(level=>[level,checklist?scheduleCodes:levelCodes[level]]));
+  // Historical evidence is a comparator only: do not import its report rows
+  // into the selected day's status, and never share it with Polres/Polsek.
+  const eligible=new Set(rulesForDates(selected==="all"?sourceDates:[selected]).map(x=>x.code));
+  const poldaReferenceActive=!checklist&&poldaReferenceCodes.length>0;
+  if(poldaReferenceActive){
+    const historical=poldaReferenceCodes.filter(c=>eligible.has(c));
+    comparisonCodes.polda=[...new Set([...levelCodes.polda,...historical])].sort(compareCode);
+  }
   for(const unit of all){
     unit.notObserved = comparisonCodes[unit.level].filter(code=>!unit.codes.has(code));
   }
@@ -210,7 +224,7 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",compar
     }
   }
   return{
-    date:selected,dates:sourceDates,latest,selectedRows:filtered.length,comparison:checklist?"schedule":"observed",comparisonCodes,
+    date:selected,dates:sourceDates,latest,selectedRows:filtered.length,comparison:checklist?"schedule":"observed",comparisonCodes,poldaReferenceActive,
     hasRoster,hasSummary:summary.some(x=>!!x.excelSummary),warnings,
     polda,polres,polsek,children,summary,observedCodes:levelCodes,
     stats:{
@@ -245,7 +259,7 @@ function pembuka(result,type,options={}){
   const start="Mohon izin mengingatkan Komandan, terkait pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+
     tanggalCakupan(result)+", hingga pukul "+jam(result)+" WIB, ";
   return start+(type==="polda"
-    ?(result.comparison==="observed"&&result.polda.length===1?"berikut hasil pemeriksaan tingkat Polda Jawa Timur:":"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:")
+    ?(result.comparison==="observed"&&!result.poldaReferenceActive&&result.polda.length===1?"berikut hasil pemeriksaan tingkat Polda Jawa Timur:":"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:")
     :options.hidePolsek
       ?"berikut rincian Polres jajaran Polda Jawa Timur yang belum tercatat:"
       :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:")+(result.comparison==="schedule"?" Mohon pengecekan sesuai kewenangan masing-masing satuan.":"");
@@ -282,8 +296,8 @@ export function generatePolda(result,options={}){
     return pembuka(result,"polda",options)+"\n\nRincian Polda Jawa Timur belum tersedia.\n\n"+penutup;
   const relevant=result.polda.filter(u=>narrativeRelevant(u,result,options));
   const lines=relevant.map((u,i)=>(i+1)+". "+u.name+codeSuffix(u,result,options));
-  const singlePolda=result.comparison==="observed"&&result.polda.length===1;
-  const body=(lines.length?lines.join("\n"):singlePolda?"":"Tidak ada rincian lain yang belum tercatat.")
+  const singlePolda=result.comparison==="observed"&&!result.poldaReferenceActive&&result.polda.length===1;
+  const body=(lines.length?lines.join("\n"):singlePolda?"":result.poldaReferenceActive?"Tidak ada kode pembanding tingkat Polda yang belum tercatat pada tanggal tersebut.":"Tidak ada rincian lain yang belum tercatat.")
     +(singlePolda?(lines.length?"\n\n":"")+"Rincian kode yang belum dilaporkan pada tingkat Polda belum dapat dipastikan.":"");
   return pembuka(result,"polda",options)+"\n\n"+body+"\n\n"+penutup;
 }
