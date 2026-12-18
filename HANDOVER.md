@@ -255,3 +255,7 @@ Operator menegaskan kegiatan QW2–QW8 tetap dilaporkan harian dengan NIHIL apab
 ## 23. Redaksi narasi — 18 Desember 2026
 
 Atas permintaan operator, hapus kalimat penjelasan input NIHIL dari narasi WhatsApp. Kebijakan pengingat harian 30 subkode, filter, kategori mingguan otomatis per hari, bulanan, dan informasi pada UI tetap dipertahankan.
+
+## 18 Dec 2026 — Complete missing-code checklist on Polda and Polres/Polsek
+
+Operator reported that daily codes disappeared and zero-report Polsek displayed no subcodes. Cause: the old comparison set was populated only by observed codes at the same level. The web now defaults to "Jadwal Quick Wins", derived from the shared schedule rules, with a switch back to "Kode teramati di Excel". On Friday, the set contains 35 codes (30 daily-reporting, four weekly, one monthly). All three levels compare that set to their own recorded codes; zero-report units receive the complete list. The existing exclusion filters and Polres-only option remain effective. "Semua tanggal" uses the union of schedules for activity dates represented by the workbook. This checklist is not evidence of specific unit obligations or monthly/weekly noncompliance; the period and authority still need verification. Raw Excel and true report counts remain untouched.

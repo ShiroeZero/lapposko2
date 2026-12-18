@@ -1,5 +1,6 @@
 // LAPHAR Monitoring Quick Wins — Excel Posko as the only source of truth.
-// This module DOES NOT mutate source rows, assume mandatory QW codes, or compare previous reports.
+// This module does not mutate source rows or infer mandatory QW codes.
+import {rulesForDates} from "./schedule.mjs?v=unit-checklist-20261218";
 
 export function compareCode(a,b) {
   const [x,y]=String(a).split(".").map(Number);
@@ -68,7 +69,7 @@ const ownPresent=u=>u.rowCount>0;
 const countBy=(arr,test)=>arr.filter(test).length;
 const totalBy=(arr,key)=>arr.reduce((sum,u)=>sum+(u[key]||0),0);
 
-export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
+export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all",comparison="observed"}){
   if(!Array.isArray(dataRows)||!dataRows.length)throw Error("Sheet Data kosong atau tidak tersedia.");
   const sourceDates=[...new Set(dataRows.map(r=>normalizeDate(get(r,["Tanggal kegiatan","Tanggal"]))).filter(Boolean))].sort();
   if(!sourceDates.length)throw Error("Tanggal kegiatan tidak ditemukan di sheet Data.");
@@ -143,9 +144,8 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
     u.branchRowCount=u.rowCount+totalBy(own,"branchRowCount")+totalBy(extras,"rowCount");
   }
 
-  // Satu-satunya himpunan kode pembanding berasal dari baris Data pada tanggal
-  // yang sedang dipilih; tidak berasal dari jukrah, template, atau hari lain.
-  // Ini adalah status KEHADIRAN KODE, bukan penilaian kewajiban tiap satuan.
+  // Simpan himpunan kode teramati dari Data terpilih secara independen.
+  // Pembanding jadwal di bawah adalah daftar pengecekan, bukan kewajiban satuan.
   const levelCodes = {};
   for(const level of ["polda","polres","polsek"]){
     const source = level==="polda" ? [...polda,...polres,...polsek] :
@@ -153,8 +153,11 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
     levelCodes[level]=[...new Set(source.flatMap(u=>u.reported))].sort(compareCode);
   }
   const all=[...units.values()];
+  const checklist=comparison==="schedule";
+  const scheduleCodes=checklist?rulesForDates(selected==="all"?sourceDates:[selected]).map(x=>x.code).sort(compareCode):[];
+  const comparisonCodes=Object.fromEntries(["polda","polres","polsek"].map(level=>[level,checklist?scheduleCodes:levelCodes[level]]));
   for(const unit of all){
-    unit.notObserved = levelCodes[unit.level].filter(code=>!unit.codes.has(code));
+    unit.notObserved = comparisonCodes[unit.level].filter(code=>!unit.codes.has(code));
   }
   const unknownUnits=all.filter(u=>!u.registered);
   if(!hasRoster)warnings.push("Sheet 'Satuan tanpa laporan' tidak tersedia atau tidak memiliki satuan. Satuan yang belum pernah melapor tidak dapat diidentifikasi lengkap.");
@@ -208,7 +211,7 @@ export function analyze({dataRows,rosterRows=[],summaryRows=[],date="all"}){
     }
   }
   return{
-    date:selected,dates:sourceDates,latest,selectedRows:filtered.length,
+    date:selected,dates:sourceDates,latest,selectedRows:filtered.length,comparison:checklist?"schedule":"observed",comparisonCodes,
     hasRoster,hasSummary:summary.some(x=>!!x.excelSummary),warnings,
     polda,polres,polsek,children,summary,observedCodes:levelCodes,
     stats:{
@@ -246,7 +249,7 @@ function pembuka(result,type,options={}){
     ?"berikut rincian tingkat Polda Jawa Timur yang belum tercatat:"
     :options.hidePolsek
       ?"berikut rincian Polres jajaran Polda Jawa Timur yang belum tercatat:"
-      :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:");
+      :"berikut rincian Polres dan Polsek jajaran Polda Jawa Timur yang belum tercatat:")+(result.comparison==="schedule"?" Mohon pengecekan sesuai kewenangan masing-masing satuan.":"");
 }
 
 const penutup="Mohon kiranya dilakukan pengecekan dan konfirmasi kepada masing-masing satuan serta melengkapi pelaporan sesuai ketentuan yang berlaku. Terima kasih, Komandan.";
@@ -262,12 +265,12 @@ function visibleCodes(u,options={}){
   return (u.notObserved||[]).filter(code=>!excluded.has(code));
 }
 function narrativeRelevant(u,result,options={}){
-  return visibleCodes(u,options).length>0||confirmedMissingOwn(u,result);
+  return visibleCodes(u,options).length>0||(result.comparison!=="schedule"&&confirmedMissingOwn(u,result));
 }
 function codeSuffix(u,result,options={}){
   const absent = visibleCodes(u,options);
   return (absent.length ? " ("+absent.join(" ")+")" : "")+
-    (confirmedMissingOwn(u,result)
+    (confirmedMissingOwn(u,result)&&(result.comparison!=="schedule"||absent.length>0)
       ? (u.level==="polsek" || u.branchRowCount===0
           ? " — belum ada laporan sama sekali"
           : " — belum ada laporan sendiri")

@@ -26,7 +26,7 @@
   </script>
   <link rel="stylesheet" href="./style.css?v=global-tabs-20261218">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=schedule-clean-20261218"></script>
+  <script type="module" src="./app.js?v=unit-checklist-20261218"></script>
 </head>
 <body>
 <div class="shell">
@@ -62,10 +62,12 @@
       <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
       <div class="stats">
         <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
-        <article><span>Subkode Polda belum tercatat</span><strong id="statPolda">—</strong><small>Terhadap subkode yang muncul pada Excel</small></article>
+        <article><span>Subkode Polda belum tercatat</span><strong id="statPolda">—</strong><small id="statPoldaScope">Terhadap jadwal tanggal terpilih</small></article>
         <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
         <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Berdasarkan daftar satuan Excel</small></article>
       </div>
+      <div class="filter-row"><label for="comparisonMode">Pembanding kode</label><select id="comparisonMode"><option value="schedule">Jadwal Quick Wins</option><option value="observed">Kode teramati di Excel</option></select></div>
+      <p class="caption" id="comparisonHint"></p>
       <div id="warnings"></div>
       <section class="posko-summary">
         <div class="report-head"><div><div class="eyebrow">VERIFIKASI DARI EXCEL POSKO</div><h2>Ringkasan satuan</h2></div><p>Status jajaran mencakup laporan sendiri dan laporan satuan di bawahnya.</p></div>
@@ -122,7 +124,7 @@
           
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
           <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
-          <p class="caption">Kode dalam kurung belum tercatat pada satuan terkait. Pastikan kembali kewajiban pelaporannya sebelum dikirim.</p>
+          <p class="caption">Kode dalam kurung belum tercatat pada satuan terkait dalam cakupan data dan pembanding terpilih. Pastikan kembali kewenangan satuan, kelengkapan file dan periode pelaporan sebelum dikirim.</p>
         </article>
         <button id="mobileUnitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel" class="mobile-units-toggle"><span>Daftar satuan</span><span class="mobile-units-arrow" aria-hidden="true">⌄</span></button>
       </div>
@@ -141,7 +143,7 @@
         <div id="statusCount" class="caption" aria-live="polite"></div>
         <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status sendiri</th><th>Laporan sendiri (Data)</th><th>Nilai Excel sendiri</th><th>Status jajaran</th><th>Laporan jajaran (Data)</th><th>Nilai Excel jajaran</th><th>Kode belum tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
         <button type="button" id="statusShowMore" class="secondary status-show-more" hidden>Tampilkan satuan berikutnya</button>
-        <p class="caption">Kode belum tercatat ditampilkan dari laporan tingkat satuan pada Excel yang diunggah. Satuan yang lengkap disembunyikan secara default. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya. Kolom Nilai Excel bersumber dari seluruh file, sedangkan hitungan Data mengikuti tanggal yang dipilih. Nol, Kosong, dan Tidak tersedia adalah keadaan berbeda.</p>
+        <p class="caption">Kode belum tercatat dibandingkan dengan pembanding terpilih dan laporan sendiri pada Excel yang diunggah. Satuan yang lengkap disembunyikan secara default. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya. Kolom Nilai Excel bersumber dari seluruh file, sedangkan hitungan Data mengikuti tanggal yang dipilih. Nol, Kosong, dan Tidak tersedia adalah keadaan berbeda.</p>
       </section>
     </section>
 </main>

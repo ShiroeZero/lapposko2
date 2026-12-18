@@ -68,6 +68,12 @@ function isoDate(value){
   return /^\d{4}-\d{2}-\d{2}$/.test(String(value??""))&&validDate(value)===value
     ?new Date(value+"T00:00:00Z"):null;
 }
+// Shared catalogue for schedule and unit verification; fixed weekly only on its day.
+export function rulesForDates(dates){
+  const weekdays=new Set(dates.map(isoDate).filter(Boolean).map(d=>d.getUTCDay()));
+  if(!weekdays.size)return [];
+  return SCHEDULE_RULES.filter(item=>item.type!=="fixed_weekly"||weekdays.has(item.weekday));
+}
 function field(row,names){
   if(!row||typeof row!=="object")return "";
   const keys=Object.keys(row);
@@ -107,7 +113,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const rows=dataRows.filter(row=>validDate(field(row,["Tanggal kegiatan","Tanggal"]))===dateISO);
   if(!rows.length)return {supported:false,warning:"Tidak ada laporan kegiatan pada tanggal ini. Jadwal tidak dapat diberi waktu pembanding.",groups:null,text:"",date:dateISO};
   const excluded=new Set(options.excludedCodes||[]);
-  const rules=SCHEDULE_RULES.filter(item=>!excluded.has(item.code));
+  const rules=rulesForDates([dateISO]).filter(item=>!excluded.has(item.code));
   const weekly=rules.filter(x=>x.type==="flexible_weekly"||x.type==="fixed_weekly"&&x.weekday===date.getUTCDay());
   const daily=rules.filter(x=>x.type==="daily");
   const monthly=rules.filter(x=>x.type==="monthly");

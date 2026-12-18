@@ -106,3 +106,7 @@ Use the 41-code rule catalogue in schedule.mjs; QW4.1–4.4 and QW6.1–6.3 are 
 ## 11. Daily reporting versus activity cadence (operator clarification, 18 Dec 2026)
 
 QW2–QW8 are event-driven as activities, but daily reporting reminders include them; operator confirms NIHIL may be submitted if no activity occurred. This does not infer that a missing row is a NIHIL submission, that a unit performed or failed to perform an activity, or that a specific NIHIL cutoff applies. Preserve PDF H+1 for actual activities and the existing unit status analysis.
+
+## 12. Full schedule checklist (operator request, 18 Dec 2026)
+
+The web defaults to the verified schedule catalogue as a **verification checklist**, including codes not observed anywhere in the uploaded data. Fixed weekdays appear only for the selected activity date(s); daily reporting and flexible/monthly reminders appear in the checklist. Each unit is compared against its own observed codes. This is NOT a verified per-unit obligation register or periodic fulfilment assessment; the UI and narrative explicitly call for verification according to unit authority, source coverage and reporting period. The observed-only comparison remains selectable for filtered exports. Actual report counts, dates, source rows, roster, and observed code sets remain unchanged.

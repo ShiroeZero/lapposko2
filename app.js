@@ -1,5 +1,5 @@
-import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narrative-options-20261215";
-import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=schedule-clean-20261218";
+import {analyze,generatePolda,generatePolres} from "./core.mjs?v=unit-checklist-20261218";
+import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -123,8 +123,7 @@ function renderPolresOptions(){
   select.value=selectedPolres;
 }
 function needsAttention(unit){
-  // Lengkap = seluruh kode pembanding yang muncul pada tingkat satuan
-  // tersebut di file Excel terpilih sudah muncul pada laporan sendiri.
+  // Lengkap = seluruh kode pembanding terpilih muncul pada laporan sendiri.
   // Jangan mengubah data asli maupun menganggap nol sebagai kegagalan.
   return (unit.notObserved||[]).length>0 || hasProofOfAbsence(unit);
 }
@@ -309,9 +308,9 @@ function renderStatuses(){
 function exportStatuses(){
   if(!result)return;
   const esc=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
-  const rows=[["Cakupan tanggal","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Kode sudah tercatat","Kode belum tercatat"].map(esc).join(";")];
+  const rows=[["Cakupan tanggal","Pembanding kode","Tingkat","Satuan","Polres induk","Status sendiri","Laporan sendiri (hitung Data)","Laporan sendiri (Excel utuh)","Status jajaran","Laporan jajaran (hitung Data)","Laporan jajaran (Excel utuh)","Baris sendiri","Baris jajaran","Kode sudah tercatat","Kode belum tercatat"].map(esc).join(";")];
   const scope=result.date==="all"?"Semua tanggal dalam Excel":result.date;
-  collectStatusUnits().forEach(u=>rows.push([scope,u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" "),u.notObserved.join(" ")].map(esc).join(";")));
+  collectStatusUnits().forEach(u=>rows.push([scope,result.comparison==="schedule"?"Jadwal Quick Wins":"Kode teramati di Excel",u.level,u.name,u.polres||"",u.rowCount>0?"SUDAH":hasProofOfAbsence(u)?"BELUM":"TIDAK TERSEDIA",u.reportCount,excelDisplay(u.excelOwn),u.branchRowCount>0?"ADA":"TIDAK ADA",u.branchCount,excelDisplay(u.excelBranch),u.rowCount,u.branchRowCount,u.reported.join(" "),u.notObserved.join(" ")].map(esc).join(";")));
   const blob=new Blob(["\ufeff",rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   download(blob,"Status-Satuan-QW-"+$("statusLevel").value+"-"+result.date+".csv");
 }
@@ -360,7 +359,11 @@ function renderSummary(){
 function refresh(date="all"){
   if(!dataRows.length)return;
   try{
-    result=analyze({dataRows,rosterRows,summaryRows,date});
+    result=analyze({dataRows,rosterRows,summaryRows,date,comparison:$("comparisonMode").value});
+    $("comparisonHint").textContent=result.comparison==="schedule"
+      ? "Pembanding: "+result.comparisonCodes.polda.length+" kode sesuai "+(result.date==="all"&&result.dates.length>1?"gabungan jadwal tanggal dalam Excel":"jadwal tanggal terpilih")+". Mingguan fleksibel dan bulanan hanya diperiksa dalam cakupan Excel, bukan status pemenuhan satu pekan/bulan. Jika Excel difilter atau kode bukan kewenangan satuan, gunakan pembanding Excel atau kecualikan kode."
+      : "Pembanding: kode yang muncul di Excel pada jenjang dan tanggal terpilih. Kode yang belum muncul di seluruh jenjang tidak termasuk.";
+    $("statPoldaScope").textContent=result.comparison==="schedule"?"Terhadap jadwal tanggal terpilih":"Terhadap subkode yang muncul pada Excel";
     $("results").hidden=false;$("emptyState").hidden=true;
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
     $("statPolda").textContent=result.polda.reduce((n,u)=>n+u.notObserved.length,0).toLocaleString("id-ID");
@@ -411,6 +414,7 @@ for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event
 for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
 $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
+$("comparisonMode").addEventListener("change",()=>{if(result)refresh(result.date);});
 const narrativeTabs=[["schedule","tabSchedule"],["polda","tabPolda"],["polres","tabPolres"]];
 function selectNarrativeTab(tab){
   activeTab=tab;

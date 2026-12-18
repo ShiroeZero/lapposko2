@@ -224,3 +224,36 @@ test("QW 1.9–1.14 are not excluded from unit narratives",()=>{
  assert.match(generatePolda(r),/1\.14/);
  assert.deepEqual(r.observedCodes.polres,["1.9","1.14"]);
 });
+
+
+test("Friday checklist lists all 35 scheduled codes even if the file only contains Propam codes",()=>{
+  const date="2026-12-18";
+  const input=[report(date,"Polres","Polres Alfa","Polres Alfa","6.1","R1")];
+  const r=analyze({dataRows:input,rosterRows:roster,date,comparison:"schedule"});
+  const expected=["1.5","1.6","1.9","1.10","1.11","1.12","1.13","1.14","2.1","2.2","2.3","2.4","3.1","3.2","3.3","3.4","4.1","4.2","4.3","4.4","5.1","5.2","5.3","5.4","6.1","6.2","6.3","7.1","7.2","7.3","7.4","8.1","8.2","8.3","8.4"];
+  assert.deepEqual(r.comparisonCodes.polda,expected);
+  assert.deepEqual(r.comparisonCodes.polres,expected);
+  assert.deepEqual(r.comparisonCodes.polsek,expected);
+  assert.deepEqual(r.observedCodes.polsek,[]);
+  assert.deepEqual(r.polda[0].notObserved,expected);
+  assert.deepEqual(r.polsek[0].notObserved,expected);
+  assert.deepEqual(r.polres[0].notObserved,expected.filter(c=>c!=="6.1"));
+  assert.ok(generatePolda(r).includes("("+expected.join(" ")+")"));
+  assert.ok(generatePolres(r).includes("- Polsek Kosong ("+expected.join(" ")+")"));
+  assert.ok(!generatePolres(r,"Polres Alfa",{hidePolsek:true}).includes("6.1"));
+  const options={excludedCodes:expected};
+  assert.doesNotMatch(generatePolda(r,options),/Polda Jawa Timur \(/);
+  assert.doesNotMatch(generatePolres(r,"",options),/Polsek Kosong/);
+});
+test("schedule comparison changes by weekday and retains observed-only mode for filtered Excel",()=>{
+  const saturday=evaluate("2026-12-12");
+  const r=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12",comparison:"schedule"});
+  assert.ok(r.comparisonCodes.polsek.includes("1.7"));
+  assert.ok(!r.comparisonCodes.polsek.includes("1.5"));
+  assert.ok(r.comparisonCodes.polsek.includes("4.4"));
+  assert.ok(r.comparisonCodes.polsek.includes("8.4"));
+  assert.deepEqual(r.observedCodes,saturday.observedCodes);
+  assert.equal(r.selectedRows,saturday.selectedRows);
+  const observed=analyze({dataRows:rows,rosterRows:roster,date:"2026-12-12",comparison:"observed"});
+  assert.deepEqual(observed.polsek[0].notObserved,saturday.polsek[0].notObserved);
+});
