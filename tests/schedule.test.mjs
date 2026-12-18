@@ -31,7 +31,7 @@ test("weekly schedule and deadline correct for each of seven weekdays; non-fixed
   assert.equal(new Set([...codes(r.groups.weekly),...codes(r.groups.daily),...codes(r.groups.monthly),...codes(r.groups.event)]).size,r.total);
  }
 });
-test("Friday reporting groups include incident-driven activities and NIHIL without asserting daily execution",()=>{
+test("Friday reporting groups include incident-driven activities without extra NIHIL paragraph",()=>{
  const r=generate("2026-12-18");
  assert.equal(r.deadline,"Sabtu, 19 Desember 2026");
  assert.match(r.text,/H\+1 \(Sabtu, 19 Desember 2026\)/);
@@ -39,7 +39,7 @@ test("Friday reporting groups include incident-driven activities and NIHIL witho
  assert.match(r.text,/Patroli Sabhara \(2 laporan \(pagi dan malam\)\)/);
  assert.match(r.text,/DIMTAQ.*1 kali sebulan.*Propam.*Samapta.*1 × 24 jam/);
  assert.doesNotMatch(r.text,/PROGRAM SETIAP ADA KEGIATAN/);
- assert.match(r.text,/apabila tidak ada kegiatan, isi laporan NIHIL/);
+ assert.doesNotMatch(r.text,/NIHIL/);
  assert.doesNotMatch(r.text,/pukul 20\.00|pukul 08\.00|wajib setiap hari|telah terlewati/);
  const event=r.text.split("**PROGRAM HARIAN**")[1].split("**PROGRAM BULANAN**")[0];
  for(const code of expectedEvents)assert.ok(event.includes("QW "+code+" "));

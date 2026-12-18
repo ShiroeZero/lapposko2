@@ -1,5 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narrative-options-20261215";
-import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=nihil-qw-20261218";
+import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=schedule-clean-20261218";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){

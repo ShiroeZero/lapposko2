@@ -40,7 +40,7 @@ test("dense data tables become labeled cards and are paged without truncating CS
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
   assert.match(html,/style\.css\?v=global-tabs-20261218/);
-  assert.match(html,/app\.js\?v=nihil-qw-20261218/);
+  assert.match(html,/app\.js\?v=schedule-clean-20261218/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{

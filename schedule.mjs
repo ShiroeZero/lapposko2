@@ -122,8 +122,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const sections=[
     "Mohon izin mengingatkan Komandan, berikut jadwal dan ketentuan pelaporan Quick Wins untuk hari "+dayLabel(date)+". "+
       (reported?"Laporan terakhir untuk tanggal kegiatan tersebut tercatat "+dayLabel(isoDate(reported.date))+" pukul "+reported.time+" WIB. ":"")+
-      "Kegiatan yang dilaksanakan pada tanggal tersebut dilaporkan paling lambat H+1 ("+deadline+"), dengan tanggal yang diisi sesuai tanggal pelaksanaan kegiatan." +
-      (event.length?" Untuk program harian dengan pelaksanaan menyesuaikan kegiatan, apabila tidak ada kegiatan, isi laporan NIHIL sesuai ketentuan masing-masing satuan.":""),
+      "Kegiatan yang dilaksanakan pada tanggal tersebut dilaporkan paling lambat H+1 ("+deadline+"), dengan tanggal yang diisi sesuai tanggal pelaksanaan kegiatan.",
     formatGroup(weekly,"PROGRAM MINGGUAN"),
     formatGroup([...daily,...event],"PROGRAM HARIAN"),
     formatGroup(monthly,"PROGRAM BULANAN")

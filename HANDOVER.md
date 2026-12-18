@@ -250,3 +250,8 @@ Dokumen operator BATAS LAPORAN GIAT QW (merujuk dashboard Posko tanggal 10 Desem
 ## 22. Laporan harian NIHIL — 18 Desember 2026
 
 Operator menegaskan kegiatan QW2–QW8 tetap dilaporkan harian dengan NIHIL apabila tidak ada kegiatan. Dalam narasi, gabungkan 27 kode event-driven dengan tiga kegiatan harian terjadwal ke PROGRAM HARIAN (30 subkode sebelum filter). Klasifikasi pelaksanaan dari PDF tetap terpisah/utuh (event bukan pelaksanaan wajib harian). QW1.14 tetap bulanan. NIHIL bukan asumsi otomatis dari ketiadaan data; tidak membuat laporan palsu atau menghitung status dari absensi. Dokumen hanya menetapkan H+1 untuk kegiatan; tidak menetapkan jam/tenggat khusus NIHIL. Tidak mengubah perhitungan unit.
+
+
+## 23. Redaksi narasi — 18 Desember 2026
+
+Atas permintaan operator, hapus kalimat penjelasan input NIHIL dari narasi WhatsApp. Kebijakan pengingat harian 30 subkode, filter, kategori mingguan otomatis per hari, bulanan, dan informasi pada UI tetap dipertahankan.
