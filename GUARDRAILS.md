@@ -91,3 +91,8 @@ Before release answer YES with evidence to each applicable item:
 - [ ] Documentation and handover reflect real implemented state.
 
 If any required item is NO/UNKNOWN, the release must preserve an explicit limitation rather than assert compliance.
+
+
+## 9. Posko schedule correction (18 Dec 2026)
+
+Operator screenshot shows QW4 on agenda for 15–17 Dec and lists QW4.1–4.4 under Ka SPKT Polda. Operator confirms daily operational reminders: use Posko for QW 4.1–4.4 in the schedule narrative, while preserving historical ANEV slot conflict in the UI/evidence notes. This decision is scoped to reminders and does not infer mandatory frequency or eligibility for every unit, nor change compliance calculations.

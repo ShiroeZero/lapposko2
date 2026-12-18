@@ -8,13 +8,14 @@
 // pelaporannya bulanan dan modul bulanan belum diaktifkan.
 // Data Excel hanya memasok waktu laporan terkini dan variasi nama kegiatan.
 
-// Klasifikasi diverifikasi terhadap sheet "Slot per satuan" Excel ANEV 13/12/2026.
+// Klasifikasi pengingat operasional: ANEV 13/12, Posko dan konfirmasi operator 18/12.
+// QW 4.1–4.4 mengikuti agenda Posko, bukan slot agregasi ANEV.
 const SLOT_CLASS={
   "1.1":"weekday","1.2":"weekday","1.3":"weekday","1.4":"weekday",
   "1.5":"weekday","1.6":"weekday","1.7":"weekday","1.8":"weekday",
   "1.9":"day","1.10":"day","1.11":"day","1.12":"week","1.13":"week",
-  "1.14":"stage","4.1":"week","4.2":"week","4.3":"week",
-  "4.4":"stage","8.1":"stage","8.2":"day",
+  "1.14":"stage","4.1":"day","4.2":"day","4.3":"day",
+  "4.4":"day","8.1":"stage","8.2":"day",
   "6.1":"day","6.2":"day","6.3":"day"
 };
 export function classifyCadence(code){
@@ -39,14 +40,11 @@ const WEEKLY=[
 // Kelas mingguan ANEV dan jadwal Posko dipertahankan.
 const FLEXIBLE_WEEKLY=[
  ["1.12","Pencegahan Ekstremisme pada Anak"],
- ["1.13","Polisi Peduli Pangan"],
- ["4.1","Pamapta Hadir dan Penanganan ke TKP"],
- ["4.2","Petugas Yanmas Menerima Laporan dan Aduan di SPKT"],
- ["4.3","Respons Cepat Panggilan 110"]
+ ["1.13","Polisi Peduli Pangan"]
 ];
 // Daftar pengingat operasional Kelompok 3 (13/12), dikoreksi agar tidak
-// menduplikasi kelas mingguan/bulanan dan konflik 4.4. QW 6.1–6.3 harian
-// sesuai konfirmasi operator 18/12. Kode lainnya tetap tentatif.
+// menduplikasi kelas mingguan/bulanan. QW 4.1–4.4 dan 6.1–6.3 harian
+// mengikuti agenda Posko dan konfirmasi operator 18/12. Kode lainnya tetap tentatif.
 const DAILY=[
   ["1.9","Patroli Siaga Reserse (Pagar)"],
   ["1.10","Patroli Sabhara"],
@@ -57,6 +55,10 @@ const DAILY=[
   ["3.1","Penegakan Hukum Judi dan Penipuan di Ruang Digital"],
   ["3.2","Layanan Aduan Korban Penipuan Daring"],
   ["3.3","Edukasi Anti Judi Daring dan Penipuan"],
+  ["4.1","Pamapta Hadir dan Penanganan ke TKP"],
+  ["4.2","Petugas Yanmas Menerima Laporan dan Aduan di SPKT"],
+  ["4.3","Respons Cepat Panggilan 110"],
+  ["4.4","Layanan Ramah Perempuan dan Anak"],
   ["5.1","SP2HP Berkala kepada Pelapor"],
   ["5.2","Layanan Informasi Perkara"],
   ["5.3","Gelar Perkara atas Pengaduan Masyarakat"],
@@ -72,7 +74,7 @@ const DAILY=[
   ["8.3","Penyuluhan KUHP Baru kepada Masyarakat"]
 ];
 const MONTHLY=[["1.14","DIMTAQ"]];
-const UNCONFIRMED_STAGE=["4.4","8.1"];
+const UNCONFIRMED_STAGE=["8.1"];
 function validDate(value){
   const str=clean(value);
   const iso=str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\D|$)/);
@@ -151,7 +153,7 @@ export function getScheduleFromExcel(dateISO,dataRows){
   sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku. Terima kasih, Komandan.");
   return {
     text:sections.join("\n\n"),supported:true,
-    warning:"Jadwal mingguan mengikuti Excel ANEV/Posko; QW 6.1–6.3 harian sesuai konfirmasi operator. Daftar harian tambahan mengacu pengingat Kelompok 3 dan masih perlu verifikasi ketentuan per satuan: "+daily.filter(x=>x.provisional).map(x=>x.code).join(" ")+". "+(unresolved.length?"Kode teramati dengan kelas belum terverifikasi: "+unresolved.join(" ")+".":""),
+    warning:"Jadwal mingguan mengikuti Excel ANEV/Posko; QW 4.1–4.4 harian mengikuti agenda Posko (slot ANEV berbeda); QW 6.1–6.3 harian sesuai konfirmasi operator. Daftar harian tambahan mengacu pengingat Kelompok 3 dan masih perlu verifikasi ketentuan per satuan: "+daily.filter(x=>x.provisional).map(x=>x.code).join(" ")+". "+(unresolved.length?"Kode teramati dengan kelas belum terverifikasi: "+unresolved.join(" ")+".":""),
     day,date:dateISO,groups,latest:reported,
     weeklyCount:weekly.length,dailyCount:daily.length,
     monthlyCount:monthly.length,unmarkedCount:unresolved.length,total:weekly.length+daily.length+monthly.length

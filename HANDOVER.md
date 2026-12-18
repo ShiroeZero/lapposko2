@@ -230,3 +230,8 @@ Operator memberi dua narasi untuk 15 Desember 2026 dan workbook `report-2026-12-
 ## 18. Redaksi penutup narasi jadwal — 18 Desember 2026
 
 Atas permintaan operator, hapus paragraf penjelasan jadwal fleksibel dan pengingat operasional dari narasi WhatsApp; penjelasan verifikasi tetap tersedia pada UI. Gabungkan ucapan terima kasih pada akhir paragraf penutup. Tidak mengubah daftar, klasifikasi, data, atau dua narasi satuan.
+
+
+## 19. Koreksi QW 4 — 18 Desember 2026
+
+Screenshot Posko dari operator memperlihatkan kelompok QW 4 pada agenda tanggal 15, 16, 17 Desember dan empat jenis kegiatan dengan pelaksana Ka SPKT Polda. Untuk narasi jadwal operasional, QW 4.1–4.4 dipindah/ditambahkan ke PROGRAM HARIAN sesuai konfirmasi operator. Slot ANEV sebelumnya (4.1–4.3 week, 4.4 stage) tetap menjadi catatan konflik bukti, bukan dasar narasi jadwal Posko. Tidak menyatakan seluruh satuan wajib melapor setiap hari atau mengubah analisis status. Jumlah pengingat harian 26.

@@ -23,20 +23,20 @@ test("weekly agenda follows fixed weekday, not only codes already reported",()=>
  const sunday=getScheduleFromExcel("2026-12-13",fixture);
  const monday=getScheduleFromExcel("2026-12-14",fixture);
  const tuesday=getScheduleFromExcel("2026-12-15",fixture);
- assert.deepEqual(saturday.groups.weekly.map(x=>x.code),["1.7","1.12","1.13","4.1","4.2","4.3"]);
- assert.deepEqual(sunday.groups.weekly.map(x=>x.code),["1.8","1.12","1.13","4.1","4.2","4.3"]);
- assert.deepEqual(monday.groups.weekly.map(x=>x.code),["1.1","1.2","1.12","1.13","4.1","4.2","4.3"]);
- assert.deepEqual(tuesday.groups.weekly.map(x=>x.code),["1.12","1.13","4.1","4.2","4.3"]);
+ assert.deepEqual(saturday.groups.weekly.map(x=>x.code),["1.7","1.12","1.13"]);
+ assert.deepEqual(sunday.groups.weekly.map(x=>x.code),["1.8","1.12","1.13"]);
+ assert.deepEqual(monday.groups.weekly.map(x=>x.code),["1.1","1.2","1.12","1.13"]);
+ assert.deepEqual(tuesday.groups.weekly.map(x=>x.code),["1.12","1.13"]);
  assert.match(saturday.text,/PROGRAM MINGGUAN[\s\S]*QW 1\.7/);
  assert.match(sunday.text,/QW 1\.8 Minggu Kasih/);
  assert.match(tuesday.text,/PROGRAM MINGGUAN/);
 });
 test("weekly schedule covers all seven weekdays",()=>{
  const inputDays=[
-  ["2026-12-13",["1.8","1.12","1.13","4.1","4.2","4.3"]],["2026-12-14",["1.1","1.2","1.12","1.13","4.1","4.2","4.3"]],
-  ["2026-12-15",["1.12","1.13","4.1","4.2","4.3"]],["2026-12-16",["1.4","1.12","1.13","4.1","4.2","4.3"]],
-  ["2026-12-17",["1.3","1.12","1.13","4.1","4.2","4.3"]],["2026-12-18",["1.5","1.6","1.12","1.13","4.1","4.2","4.3"]],
-  ["2026-12-19",["1.7","1.12","1.13","4.1","4.2","4.3"]]
+  ["2026-12-13",["1.8","1.12","1.13"]],["2026-12-14",["1.1","1.2","1.12","1.13"]],
+  ["2026-12-15",["1.12","1.13"]],["2026-12-16",["1.4","1.12","1.13"]],
+  ["2026-12-17",["1.3","1.12","1.13"]],["2026-12-18",["1.5","1.6","1.12","1.13"]],
+  ["2026-12-19",["1.7","1.12","1.13"]]
  ];
  for(const [day,codes] of inputDays){
   const r=getScheduleFromExcel(day,[report(day,"07:00","QW2.1","Pencegahan Narkoba")]);
@@ -46,8 +46,8 @@ test("weekly schedule covers all seven weekdays",()=>{
 });
 test("only daily and weekly sections; monthly remains separate",()=>{
  const r=getScheduleFromExcel("2026-12-13",fixture);
- assert.equal(r.weeklyCount,6);
- assert.equal(r.dailyCount,22);
+ assert.equal(r.weeklyCount,3);
+ assert.equal(r.dailyCount,26);
  assert.equal(r.monthlyCount,1);
  assert.equal(r.unmarkedCount,1);
  assert.match(r.text,/PROGRAM MINGGUAN/);
@@ -67,7 +67,7 @@ test("last report time is read from file but never guessed as a closing time",()
 test("all QW 1.9–1.13 remain in their Excel ANEV cadence groups",()=>{
  const r=getScheduleFromExcel("2026-12-13",fixture);
  assert.deepEqual(r.groups.daily.slice(0,3).map(x=>x.code),["1.9","1.10","1.11"]);
- assert.deepEqual(r.groups.weekly.map(x=>x.code),["1.8","1.12","1.13","4.1","4.2","4.3"]);
+ assert.deepEqual(r.groups.weekly.map(x=>x.code),["1.8","1.12","1.13"]);
  assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
  assert.doesNotMatch(r.text,/QW 1\.14/);
  assert.match(r.warning,/masih perlu verifikasi/);
@@ -86,18 +86,18 @@ test("schedule keeps position above two existing unit narratives",()=>{
 });
 
 test("operational reminders include provisional codes without upgrading their cadence",()=>{
- assert.equal(classifyCadence("4.2").type,"flexible_weekly");
+ assert.equal(classifyCadence("4.2").type,"daily");
  assert.equal(classifyCadence("1.7").type,"fixed_weekly");
  assert.equal(classifyCadence("1.10").type,"daily");
  assert.equal(classifyCadence("1.14").type,"monthly");
- assert.equal(classifyCadence("4.4").type,"unconfirmed_stage");
+ assert.equal(classifyCadence("4.4").type,"daily");
  assert.equal(classifyCadence("2.1").type,"unknown");
  assert.equal(classifyCadence("6.1").type,"daily");
  assert.equal(classifyCadence("6.2").type,"daily");
  assert.equal(classifyCadence("6.3").type,"daily");
  assert.equal(classifyCadence("2.2").type,"unknown");
  const r=getScheduleFromExcel("2026-12-13",fixture);
- assert.deepEqual(r.groups.daily.map(x=>x.code),["1.9","1.10","1.11","2.2","2.3","2.4","3.1","3.2","3.3","5.1","5.2","5.3","5.4","6.1","6.2","6.3","7.1","7.2","7.3","7.4","8.2","8.3"]);
+ assert.deepEqual(r.groups.daily.map(x=>x.code),["1.9","1.10","1.11","2.2","2.3","2.4","3.1","3.2","3.3","4.1","4.2","4.3","4.4","5.1","5.2","5.3","5.4","6.1","6.2","6.3","7.1","7.2","7.3","7.4","8.2","8.3"]);
  assert.deepEqual(r.groups.monthly.map(x=>x.code),["1.14"]);
  assert.ok(r.groups.unresolved.includes("2.1"));
  assert.doesNotMatch(r.text,/KEGIATAN LAINNYA|PROGRAM BULANAN/);
@@ -106,7 +106,7 @@ test("operational reminders include provisional codes without upgrading their ca
 test("Friday has one weekly heading and restores all three Propam daily reminders even if unreported",()=>{
  const r=getScheduleFromExcel("2026-12-18",[report("2026-12-18","07:00","QW1.9","Patroli")]);
  assert.equal((r.text.match(/\*\*PROGRAM MINGGUAN\*\*/g)||[]).length,1);
- assert.doesNotMatch(r.text,/PROGRAM MINGGUAN ·|QW 2\.1 |QW 4\.4 |QW 8\.4 /);
+ assert.doesNotMatch(r.text,/PROGRAM MINGGUAN ·|QW 2\.1 |QW 8\.4 /);
  for(const code of ["6.1","6.2","6.3"]){
   assert.ok(r.groups.daily.some(x=>x.code===code&&!x.provisional));
   assert.ok(r.text.includes("QW "+code+" "));
@@ -122,4 +122,19 @@ test("schedule copy omits explanatory paragraph and keeps thanks in closing para
  assert.ok(r.text.endsWith("ketentuan yang berlaku. Terima kasih, Komandan."));
  assert.doesNotMatch(r.text,/\n\nTerima kasih, Komandan/);
  assert.match(r.warning,/masih perlu verifikasi/);
+});
+
+
+test("all QW4 activities appear exclusively in daily reminders every weekday",()=>{
+ for(let n=13;n<=19;n++){
+  const day="2026-12-"+n;
+  const r=getScheduleFromExcel(day,[report(day,"07:00","QW1.9","Patroli")]);
+  const codes=["4.1","4.2","4.3","4.4"];
+  assert.deepEqual(r.groups.daily.filter(x=>x.code.startsWith("4.")).map(x=>x.code),codes);
+  assert.ok(r.groups.weekly.every(x=>!codes.includes(x.code)));
+  assert.ok(r.groups.daily.filter(x=>codes.includes(x.code)).every(x=>!x.provisional));
+  for(const code of codes) assert.equal(classifyCadence(code).type,"daily");
+  assert.equal(r.groups.unconfirmedStage.includes("4.4"),false);
+  assert.match(r.warning,/slot ANEV berbeda/);
+ }
 });
