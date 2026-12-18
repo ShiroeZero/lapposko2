@@ -77,12 +77,14 @@ test("does not create a dated report without source rows",()=>{
  assert.equal(getScheduleFromExcel("2026-12-16",fixture).supported,false);
  assert.equal(getScheduleFromExcel("2026-12-13",[]).supported,false);
 });
-test("schedule keeps position above two existing unit narratives",()=>{
- assert.ok(html.indexOf('class="schedule-section"')<html.indexOf('id="tabPolda"'));
- assert.match(app,/getScheduleFromExcel\(day,dataRows\)/);
+test("schedule is part of the three-tab narrative workspace",()=>{
+ assert.ok(html.indexOf('id="tabSchedule"')<html.indexOf('class="schedule-section"'));
+ assert.match(html,/id="scheduleTabPanel"/);
+ assert.match(html,/id="unitTabPanel"/);
+ assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludedCodes:excludedNarrativeCodes\}\)/);
  assert.match(app,/renderSummary\(\);renderSchedule\(\);renderList\(\);renderNarrative\(\)/);
  assert.match(html,/id="scheduleNarrative"/);
- assert.match(html,/Kegiatan Mingguan dan Harian/);
+ assert.match(html,/Narasi Quick Wins/);
 });
 
 test("operational reminders include provisional codes without upgrading their cadence",()=>{
@@ -137,4 +139,19 @@ test("all QW4 activities appear exclusively in daily reminders every weekday",()
   assert.equal(r.groups.unconfirmedStage.includes("4.4"),false);
   assert.match(r.warning,/slot ANEV berbeda/);
  }
+});
+
+
+test("schedule exclusions apply to all groups including special weekday emphasis without modifying default",()=>{
+ const day="2026-12-18",rows=[report(day,"07:00","QW1.9","Patroli")];
+ const baseline=getScheduleFromExcel(day,rows);
+ const excluded=new Set(["1.5","1.6","4.1","6.1","1.12"]);
+ const r=getScheduleFromExcel(day,rows,{excludedCodes:excluded});
+ for(const code of excluded){assert.ok(!r.text.includes("QW "+code+" "));assert.ok(![...r.groups.weekly,...r.groups.daily].some(x=>x.code===code));}
+ assert.doesNotMatch(r.text,/Mohon perhatian khusus/);
+ assert.equal(r.weeklyCount,baseline.weeklyCount-3);
+ assert.equal(r.dailyCount,baseline.dailyCount-2);
+ assert.equal(getScheduleFromExcel(day,rows).text,baseline.text);
+ const all=getScheduleFromExcel(day,rows,{excludedCodes:[...baseline.groups.weekly,...baseline.groups.daily].map(x=>x.code)});
+ assert.equal(all.text,"");assert.match(all.warning,/Semua kegiatan/);
 });

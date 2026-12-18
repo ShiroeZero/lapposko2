@@ -12,7 +12,7 @@ test("small-screen viewport and 320–760px responsive rules exist",()=>{
   assert.match(css,/@media\s*\(max-width:390px\)/);
   assert.match(css,/\.report-layout\{display:flex;flex-direction:column/);
   assert.match(css,/\.narrative-panel\{order:1/);
-  assert.match(css,/\.tabs\{display:grid;grid-template-columns:repeat\(2/);
+  assert.match(css,/\.narrative-tabs\{display:grid;grid-template-columns:repeat\(3/);
 });
 test("mobile list toggle has an accessible disclosure and real click handler",()=>{
   assert.match(html,/id="mobileUnitsToggle"[^>]*aria-expanded="false"[^>]*aria-controls="unitsPanel"/);
@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=narrative-options-20261215/);
-  assert.match(html,/app\.js\?v=schedule-qw4-20261218/);
+  assert.match(html,/style\.css\?v=global-tabs-20261218/);
+  assert.match(html,/app\.js\?v=global-tabs-20261218/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{

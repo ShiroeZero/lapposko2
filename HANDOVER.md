@@ -235,3 +235,8 @@ Atas permintaan operator, hapus paragraf penjelasan jadwal fleksibel dan penging
 ## 19. Koreksi QW 4 — 18 Desember 2026
 
 Screenshot Posko dari operator memperlihatkan kelompok QW 4 pada agenda tanggal 15, 16, 17 Desember dan empat jenis kegiatan dengan pelaksana Ka SPKT Polda. Untuk narasi jadwal operasional, QW 4.1–4.4 dipindah/ditambahkan ke PROGRAM HARIAN sesuai konfirmasi operator. Slot ANEV sebelumnya (4.1–4.3 week, 4.4 stage) tetap menjadi catatan konflik bukti, bukan dasar narasi jadwal Posko. Tidak menyatakan seluruh satuan wajib melapor setiap hari atau mengubah analisis status. Jumlah pengingat harian 26.
+
+
+## 20. Panel narasi terpadu dan filter global — 18 Desember 2026
+
+Satu section Narasi Quick Wins, tiga tab Jadwal (default), Satker Polda, Polres/Polsek, satu picker 41 kode sebelum tab. Set pengecualian yang sama dipakai tiga generator dan hasil salin/unduh; tidak memengaruhi data, tabel, daftar satuan, atau CSV. Opsi hanya Polres tetap berlaku hanya pada tab Polres/Polsek. Filter jadwal diterapkan pada daftar dan kalimat perhatian khusus; semua dikecualikan menghasilkan teks kosong dan tombol tidak aktif. Kelas QW 1.14 bulanan tetap sama, tidak menambah verifikasi bulanan.

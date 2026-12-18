@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {generatePolda,generatePolres} from "../core.mjs";
+import {getScheduleFromExcel} from "../schedule.mjs";
 
 const unit=(name,level,codes)=>({
  name,level,notObserved:codes,registered:true,rowCount:1,
@@ -69,4 +70,25 @@ test("UI contains all 41 subcodes with live controls and no data mutation",()=>{
  assert.match(app,/hidePolsekInNarrative=event\.target\.checked/);
  assert.match(app,/generatePolres\(result,selectedPolres,options\)/);
  assert.doesNotMatch(app,/dataRows\s*=\s*dataRows\.filter\(/);
+});
+
+
+test("one shared filter affects all three narratives and can reset without modifying source",()=>{
+ const rows=[{"Tanggal kegiatan":"2026-12-15","Tanggal lapor (WIB)":"2026-12-15 07:00","Kode":"1.9"}];
+ const options={excludedCodes:new Set(["1.9","5.1"])};
+ const defaultSchedule=getScheduleFromExcel(data.date,rows).text;
+ assert.match(defaultSchedule,/QW 1\.9 /);
+ for(const output of [getScheduleFromExcel(data.date,rows,options).text,generatePolda(data,options),generatePolres(data,"",options)])assert.doesNotMatch(output,/\b1\.9\b|\b5\.1\b/);
+ options.excludedCodes.clear();assert.equal(getScheduleFromExcel(data.date,rows,options).text,defaultSchedule);
+ assert.deepEqual(polresA.notObserved,["1.9","5.1","5.4"]);
+});
+test("three tabs and a single filter before them; schedule and unit outputs are exclusive",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.equal((html.match(/id="narrativeCodePicker"/g)||[]).length,1);
+ assert.ok(html.indexOf('id="narrativeCodePicker"')<html.indexOf('id="tabSchedule"'));
+ assert.equal((html.match(/role="tab"/g)||[]).length,3);
+ assert.match(app,/\$\("scheduleTabPanel"\)\.hidden=!isSchedule/);
+ assert.match(app,/\$\("unitTabPanel"\)\.hidden=isSchedule/);
+ assert.match(app,/renderSchedule\(\);renderNarrative\(\)/);
 });

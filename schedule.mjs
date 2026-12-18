@@ -122,14 +122,15 @@ function formatGroup(list,heading){
     (i===list.length-1?".":";")).join("\n");
 }
 
-export function getScheduleFromExcel(dateISO,dataRows){
+export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const date=isoDate(dateISO);
   if(!date)return {supported:false,warning:"Tanggal kegiatan tidak valid.",groups:null,text:"",date:dateISO};
   if(!Array.isArray(dataRows))return {supported:false,warning:"Sheet Data tidak tersedia.",groups:null,text:"",date:dateISO};
   const rows=dataRows.filter(row=>validDate(field(row,["Tanggal kegiatan","Tanggal"]))===dateISO);
   if(!rows.length)return {supported:false,warning:"Tidak ada laporan kegiatan pada tanggal ini. Jadwal tidak dapat diberi waktu pembanding.",groups:null,text:"",date:dateISO};
-  const weekly=[...allWeekly.filter(item=>item.weekday===date.getUTCDay()),...flexibleWeekly];
-  const daily=allDaily;
+  const excluded=options.excludedCodes instanceof Set?options.excludedCodes:new Set(options.excludedCodes||[]);
+  const weekly=[...allWeekly.filter(item=>item.weekday===date.getUTCDay()),...flexibleWeekly].filter(item=>!excluded.has(item.code));
+  const daily=allDaily.filter(item=>!excluded.has(item.code));
   const observed=new Set(rows.map(row=>codeOf(field(row,["Kode","Subkode","Sub Kode"]))).filter(Boolean));
   const unresolved=[...observed].filter(code=>classifyCadence(code).type==="unknown");
   const groups={weekly,daily,monthly,unconfirmedStage:UNCONFIRMED_STAGE,unresolved};
@@ -152,8 +153,8 @@ export function getScheduleFromExcel(dateISO,dataRows){
   }
   sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku. Terima kasih, Komandan.");
   return {
-    text:sections.join("\n\n"),supported:true,
-    warning:"Jadwal mingguan mengikuti Excel ANEV/Posko; QW 4.1–4.4 harian mengikuti agenda Posko (slot ANEV berbeda); QW 6.1–6.3 harian sesuai konfirmasi operator. Daftar harian tambahan mengacu pengingat Kelompok 3 dan masih perlu verifikasi ketentuan per satuan: "+daily.filter(x=>x.provisional).map(x=>x.code).join(" ")+". "+(unresolved.length?"Kode teramati dengan kelas belum terverifikasi: "+unresolved.join(" ")+".":""),
+    text:weekly.length||daily.length?sections.join("\n\n"):"",supported:true,
+    warning:(!weekly.length&&!daily.length?"Semua kegiatan dalam narasi dikecualikan. ":"")+"Jadwal mingguan mengikuti Excel ANEV/Posko; QW 4.1–4.4 harian mengikuti agenda Posko (slot ANEV berbeda); QW 6.1–6.3 harian sesuai konfirmasi operator. Daftar harian tambahan mengacu pengingat Kelompok 3 dan masih perlu verifikasi ketentuan per satuan: "+allDaily.filter(x=>x.provisional).map(x=>x.code).join(" ")+". "+(unresolved.length?"Kode teramati dengan kelas belum terverifikasi: "+unresolved.join(" ")+".":""),
     day,date:dateISO,groups,latest:reported,
     weeklyCount:weekly.length,dailyCount:daily.length,
     monthlyCount:monthly.length,unmarkedCount:unresolved.length,total:weekly.length+daily.length+monthly.length

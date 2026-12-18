@@ -24,9 +24,9 @@
       document.documentElement.dataset.theme=dark?"dark":"light";
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=narrative-options-20261215">
+  <link rel="stylesheet" href="./style.css?v=global-tabs-20261218">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=schedule-qw4-20261218"></script>
+  <script type="module" src="./app.js?v=global-tabs-20261218"></script>
 </head>
 <body>
 <div class="shell">
@@ -74,8 +74,29 @@
       </section>
 
 
-      <section class="schedule-section" aria-labelledby="scheduleTitle">
-        <div class="report-head"><div><div class="eyebrow">JADWAL QUICK WINS</div><h2 id="scheduleTitle">Kegiatan Mingguan dan Harian</h2></div><p>Jadwal mingguan disesuaikan dengan hari yang dipilih.</p></div>
+      <section class="narrative-workspace" aria-labelledby="narrativeWorkspaceTitle">
+        <div class="report-head"><div><h2 id="narrativeWorkspaceTitle">Narasi Quick Wins</h2></div></div>
+          <section class="narrative-tools" aria-labelledby="narrativeToolsTitle">
+            <div class="narrative-tools-heading">
+              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Berlaku untuk ketiga narasi; data dan status asli tetap utuh.</small></div>
+            </div>
+            <div id="hidePolsekRow" class="narrative-polsek-toggle" hidden>
+              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat.</small></span></label>
+            </div>
+            <details class="narrative-code-picker" id="narrativeCodePicker">
+              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang untuk menyembunyikan subkode dari semua narasi.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
+              <div class="narrative-code-content">
+                <div class="narrative-code-head"><span>41 subkode · disusun dari QW 1.1 hingga QW 8.4</span><button id="clearNarrativeExclusions" type="button" class="narrative-reset">Hapus semua centang</button></div>
+                <div id="narrativeCodeList" class="narrative-code-list"></div>
+              </div>
+            </details>
+          </section>
+        <div class="tabs narrative-tabs" role="tablist" aria-label="Jenis narasi">
+          <button id="tabSchedule" type="button" class="tab active" role="tab" aria-selected="true" aria-controls="scheduleTabPanel" tabindex="0">Jadwal</button>
+          <button id="tabPolda" type="button" class="tab" role="tab" aria-selected="false" aria-controls="unitTabPanel" tabindex="-1">Satker Polda</button>
+          <button id="tabPolres" type="button" class="tab" role="tab" aria-selected="false" aria-controls="unitTabPanel" tabindex="-1">Polres / Polsek</button>
+        </div>
+      <section id="scheduleTabPanel" class="schedule-section" role="tabpanel" aria-labelledby="tabSchedule">
         <article class="narrative-panel schedule-panel">
           <div class="panel-title">
             <div><h3>Narasi kegiatan</h3><small id="scheduleMeta">Menunggu hasil pemeriksaan tanggal kegiatan</small></div>
@@ -91,31 +112,12 @@
         </article>
       </section>
 
-      <div class="report-head"><div><div class="eyebrow">DUA LAPORAN TERPISAH</div><h2>Narasi pengingat</h2></div><p>Data laporan sendiri tidak digabung dengan laporan jajaran.</p></div>
-      <div class="tabs" role="tablist" aria-label="Jenis narasi">
-        <button id="tabPolda" type="button" class="tab active" role="tab" aria-selected="true">01 · Satker Polda</button>
-        <button id="tabPolres" type="button" class="tab" role="tab" aria-selected="false">02 · Polres &amp; Polsek jajaran</button>
-      </div>
-      <div class="report-layout">
+      <div id="unitTabPanel" class="report-layout" role="tabpanel" aria-labelledby="tabPolda" hidden>
         <aside class="units-panel is-collapsed" id="unitsPanel"><div class="panel-title"><h3>Daftar satuan</h3><span id="unitCount"></span></div><input id="searchUnits" type="search" placeholder="Cari Polres / Polsek..." aria-label="Cari satuan"><div id="unitList" class="unit-list"></div></aside>
         <article class="narrative-panel">
           <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
           <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
-          <section class="narrative-tools" aria-labelledby="narrativeToolsTitle">
-            <div class="narrative-tools-heading">
-              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Penyesuaian untuk teks pengingat saja. Data dan status asli tetap utuh.</small></div>
-            </div>
-            <div id="hidePolsekRow" class="narrative-polsek-toggle" hidden>
-              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat.</small></span></label>
-            </div>
-            <details class="narrative-code-picker" id="narrativeCodePicker">
-              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang subkode yang tidak ingin dimunculkan dalam narasi.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
-              <div class="narrative-code-content">
-                <div class="narrative-code-head"><span>41 subkode · disusun dari QW 1.1 hingga QW 8.4</span><button id="clearNarrativeExclusions" type="button" class="narrative-reset">Hapus semua centang</button></div>
-                <div id="narrativeCodeList" class="narrative-code-list"></div>
-              </div>
-            </details>
-          </section>
+
 
           
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
@@ -124,6 +126,9 @@
         </article>
         <button id="mobileUnitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel" class="mobile-units-toggle"><span>Daftar satuan</span><span class="mobile-units-arrow" aria-hidden="true">⌄</span></button>
       </div>
+
+
+      </section>
 
       <section class="status-card" aria-labelledby="statusTitle">
         <div class="report-head"><div><div class="eyebrow">DAFTAR LENGKAP SATUAN</div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div><p>Hanya satuan yang belum lengkap ditampilkan secara default.</p></div>

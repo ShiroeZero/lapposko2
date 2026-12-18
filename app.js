@@ -1,5 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narrative-options-20261215";
-import {getScheduleFromExcel} from "./schedule.mjs?v=schedule-qw4-20261218";
+import {getScheduleFromExcel} from "./schedule.mjs?v=global-tabs-20261218";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -39,7 +39,7 @@ function setupTheme(){
 }
 setupTheme();
 
-let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="polda",selectedPolres="",result=null;
+let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="schedule",selectedPolres="",result=null;
 let statusVisibleLimit=40;
 // Opsi bersifat lokal untuk teks narasi; hasil analisis dan data Excel tidak berubah.
 const excludedNarrativeCodes=new Set();
@@ -98,12 +98,12 @@ function setupNarrativeOptions(){
     if(!(input instanceof HTMLInputElement)||input.type!=="checkbox")return;
     if(input.checked)excludedNarrativeCodes.add(input.value);
     else excludedNarrativeCodes.delete(input.value);
-    updateNarrativeOptionCount();if(result)renderNarrative();
+    updateNarrativeOptionCount();if(result){renderSchedule();renderNarrative();}
   });
   $("clearNarrativeExclusions").addEventListener("click",()=>{
     excludedNarrativeCodes.clear();
     list.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=false;});
-    updateNarrativeOptionCount();if(result)renderNarrative();
+    updateNarrativeOptionCount();if(result){renderSchedule();renderNarrative();}
   });
   $("hidePolsekNarrative").addEventListener("change",event=>{
     hidePolsekInNarrative=event.target.checked;
@@ -224,6 +224,7 @@ function makeUnitItem(unit){
   return btn;
 }
 function renderList(){
+  if(!result||activeTab==="schedule")return;
   const list=$("unitList");list.replaceChildren();
   const units=activeTab==="polda"?result.polda:result.polres;
   const q=$("searchUnits").value.trim().toLocaleLowerCase("id");
@@ -244,7 +245,7 @@ function renderSchedule(){
   // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
-  const schedule=getScheduleFromExcel(day,dataRows);
+  const schedule=getScheduleFromExcel(day,dataRows,{excludedCodes:excludedNarrativeCodes});
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
   $("scheduleScope").textContent=schedule.supported
@@ -255,18 +256,26 @@ function renderSchedule(){
   $("scheduleNarrative").scrollTop=0;
   $("scheduleWarning").hidden=!schedule.warning;
   $("scheduleWarning").textContent=schedule.warning;
-  $("scheduleNarrative").hidden=!schedule.supported;
-  $("copyScheduleBtn").disabled=!schedule.supported;
-  $("downloadScheduleBtn").disabled=!schedule.supported;
+  $("scheduleNarrative").hidden=!schedule.supported||!schedule.text;
+  $("copyScheduleBtn").disabled=!schedule.supported||!schedule.text;
+  $("downloadScheduleBtn").disabled=!schedule.supported||!schedule.text;
   $("copyScheduleBtn").textContent="Salin Narasi Jadwal";
 }
 
 function renderNarrative(){
-  const isPolres=activeTab==="polres";
-  $("tabPolda").classList.toggle("active",!isPolres);
-  $("tabPolres").classList.toggle("active",isPolres);
-  $("tabPolda").setAttribute("aria-selected",String(!isPolres));
-  $("tabPolres").setAttribute("aria-selected",String(isPolres));
+  if(!result)return;
+  const isSchedule=activeTab==="schedule",isPolres=activeTab==="polres";
+  for(const [tab,id] of [["schedule","tabSchedule"],["polda","tabPolda"],["polres","tabPolres"]]){
+    const selected=activeTab===tab;
+    $(id).classList.toggle("active",selected);
+    $(id).setAttribute("aria-selected",String(selected));
+    $(id).tabIndex=selected?0:-1;
+  }
+  $("scheduleTabPanel").hidden=!isSchedule;
+  $("unitTabPanel").hidden=isSchedule;
+  $("unitTabPanel").setAttribute("aria-labelledby",isPolres?"tabPolres":"tabPolda");
+  $("hidePolsekRow").hidden=!isPolres;
+  if(isSchedule)return;
   $("reportTitle").textContent=isPolres?(hidePolsekInNarrative?"Pengingat Polres jajaran":"Pengingat Polres dan Polsek jajaran"):"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
   $("hidePolsekRow").hidden=!isPolres;
@@ -427,8 +436,23 @@ for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event
 for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
 $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
-$("tabPolda").addEventListener("click",()=>{activeTab="polda";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
-$("tabPolres").addEventListener("click",()=>{activeTab="polres";$("searchUnits").value="";resetMobileUnits();renderList();renderNarrative();});
+const narrativeTabs=[["schedule","tabSchedule"],["polda","tabPolda"],["polres","tabPolres"]];
+function selectNarrativeTab(tab){
+  activeTab=tab;
+  $("searchUnits").value="";
+  resetMobileUnits();
+  renderList();
+  renderNarrative();
+}
+for(const [tab,id] of narrativeTabs){
+  $(id).addEventListener("click",()=>selectNarrativeTab(tab));
+  $(id).addEventListener("keydown",event=>{
+    const index=narrativeTabs.findIndex(x=>x[0]===tab);
+    const next=({ArrowRight:(index+1)%3,ArrowLeft:(index+2)%3,Home:0,End:2})[event.key];
+    if(next===undefined)return;
+    event.preventDefault();selectNarrativeTab(narrativeTabs[next][0]);$(narrativeTabs[next][1]).focus();
+  });
+}
 $("polresFilter").addEventListener("change",e=>{selectedPolres=e.target.value;renderList();renderNarrative();});
 $("searchUnits").addEventListener("input",renderList);
 for(const id of ["statusLevel","statusFilter","statusSearch"])$(id).addEventListener(id==="statusSearch"?"input":"change",()=>{statusVisibleLimit=40;renderStatuses();});
