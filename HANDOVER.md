@@ -245,3 +245,8 @@ Satu section Narasi Quick Wins, tiga tab Jadwal (default), Satker Polda, Polres/
 ## 21. Acuan jadwal valid — 18 Desember 2026
 
 Dokumen operator BATAS LAPORAN GIAT QW (merujuk dashboard Posko tanggal 10 Desember 2026) menggantikan klasifikasi pengingat terdahulu: 8 mingguan hari tetap, 2 mingguan fleksibel, 3 harian (1.9–1.11), 1 bulanan (1.14), 27 setiap ada kegiatan (QW2–QW8 seluruhnya). Tema pekan 2.1/1.9/8.1/3.4 tidak membatasi hari pelaksanaan. H+1 atas tanggal kegiatan, tidak ada jam cut-off dalam dokumen. 1.10 dua laporan pagi/malam; 1.14 internal Propam/eksternal Samapta, eksternal paling lama 1x24 jam setelah diamankan. Generator menampilkan empat kelompok, bukan klaim seluruhnya wajib hari ini; filter global tetap berlaku ke semua. Tidak mengubah core/status, karena cakupan per satuan, pemenuhan periodik, status diterima, dan periode yang tepat tidak ditetapkan oleh dokumen. Raw PDF tidak dimasukkan ke repo.
+
+
+## 22. Laporan harian NIHIL — 18 Desember 2026
+
+Operator menegaskan kegiatan QW2–QW8 tetap dilaporkan harian dengan NIHIL apabila tidak ada kegiatan. Dalam narasi, gabungkan 27 kode event-driven dengan tiga kegiatan harian terjadwal ke PROGRAM HARIAN (30 subkode sebelum filter). Klasifikasi pelaksanaan dari PDF tetap terpisah/utuh (event bukan pelaksanaan wajib harian). QW1.14 tetap bulanan. NIHIL bukan asumsi otomatis dari ketiadaan data; tidak membuat laporan palsu atau menghitung status dari absensi. Dokumen hanya menetapkan H+1 untuk kegiatan; tidak menetapkan jam/tenggat khusus NIHIL. Tidak mengubah perhitungan unit.

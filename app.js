@@ -1,5 +1,5 @@
 import {analyze,generatePolda,generatePolres} from "./core.mjs?v=narrative-options-20261215";
-import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=valid-qw-20261218";
+import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=nihil-qw-20261218";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -225,7 +225,7 @@ function renderSchedule(){
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
   $("scheduleScope").textContent=schedule.supported
     ? schedule.weeklyCount+" kegiatan mingguan untuk hari "+schedule.day+" · "+
-      schedule.dailyCount+" harian · "+schedule.monthlyCount+" bulanan · "+schedule.eventCount+" setiap ada kegiatan · Batas H+1: "+schedule.deadline
+      schedule.dailyReportingCount+" pengingat harian ("+schedule.dailyCount+" terjadwal, "+schedule.eventCount+" sesuai kegiatan/NIHIL) · "+schedule.monthlyCount+" bulanan · Batas H+1 kegiatan: "+schedule.deadline
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;

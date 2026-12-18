@@ -31,18 +31,19 @@ test("weekly schedule and deadline correct for each of seven weekdays; non-fixed
   assert.equal(new Set([...codes(r.groups.weekly),...codes(r.groups.daily),...codes(r.groups.monthly),...codes(r.groups.event)]).size,r.total);
  }
 });
-test("Friday headings and limits are accurate; no invented clock, no daily obligations for event codes",()=>{
+test("Friday reporting groups include incident-driven activities and NIHIL without asserting daily execution",()=>{
  const r=generate("2026-12-18");
  assert.equal(r.deadline,"Sabtu, 19 Desember 2026");
  assert.match(r.text,/H\+1 \(Sabtu, 19 Desember 2026\)/);
  assert.match(r.text,/Green Policing \(Jumat pagi\)/);
  assert.match(r.text,/Patroli Sabhara \(2 laporan \(pagi dan malam\)\)/);
  assert.match(r.text,/DIMTAQ.*1 kali sebulan.*Propam.*Samapta.*1 × 24 jam/);
- assert.match(r.text,/PROGRAM SETIAP ADA KEGIATAN/);
+ assert.doesNotMatch(r.text,/PROGRAM SETIAP ADA KEGIATAN/);
+ assert.match(r.text,/apabila tidak ada kegiatan, isi laporan NIHIL/);
  assert.doesNotMatch(r.text,/pukul 20\.00|pukul 08\.00|wajib setiap hari|telah terlewati/);
- const event=r.text.split("**PROGRAM SETIAP ADA KEGIATAN**")[1];
+ const event=r.text.split("**PROGRAM HARIAN**")[1].split("**PROGRAM BULANAN**")[0];
  for(const code of expectedEvents)assert.ok(event.includes("QW "+code+" "));
- assert.equal(r.dailyCount,3);assert.equal(r.weeklyCount,4);assert.equal(r.monthlyCount,1);assert.equal(r.eventCount,27);
+ assert.equal(r.dailyCount,3);assert.equal(r.dailyReportingCount,30);assert.equal(r.weeklyCount,4);assert.equal(r.monthlyCount,1);assert.equal(r.eventCount,27);
  assert.ok(r.text.endsWith("ketentuan yang berlaku. Terima kasih, Komandan."));
 });
 test("weekly themes are not exclusive calendar constraints",()=>{
@@ -85,6 +86,17 @@ test("schedule remains integrated with three tabs and shared filter",()=>{
  const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.match(html,/id="scheduleTabPanel"/);assert.match(html,/id="unitTabPanel"/);assert.match(html,/Narasi Quick Wins/);
  assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludedCodes:excludedNarrativeCodes\}\)/);
- assert.match(app,/schedule.eventCount/);
+ assert.match(app,/schedule.dailyReportingCount/);
  assert.match(app,/renderSummary\(\);renderSchedule\(\);renderList\(\);renderNarrative\(\)/);
+});
+
+
+test("daily reporting includes all 27 insidental activities on all seven days",()=>{
+ for(let i=13;i<=19;i++){
+ const r=generate("2026-12-"+i);assert.equal(r.dailyReportingCount,30);
+ const daily=r.text.split("**PROGRAM HARIAN**")[1].split("**PROGRAM BULANAN**")[0];
+ for(const code of ["1.9","1.10","1.11",...expectedEvents])assert.ok(daily.includes("QW "+code+" "));
+ }
+ const r=generate("2026-12-18",{excludedCodes:expectedEvents});
+ assert.equal(r.dailyReportingCount,3);assert.doesNotMatch(r.text,/NIHIL/);
 });

@@ -2,7 +2,7 @@
 // dokumen merujuk jadwal Posko 10/12/2026. Jadwal berbeda dari status realisasi.
 // H+1 tanggal kegiatan, jam batas tidak tercantum; tema pekan bukan jadwal eksklusif.
 // Tidak menyimpulkan kewajiban/kelengkapan satuan dari kode yang tidak muncul.
-// Empat kelas: mingguan (tetap/fleksibel), harian, bulanan, setiap ada kegiatan.
+// Kelas pelaksanaan tetap 4; QW2–8 masuk pengingat PELAPORAN harian dengan NIHIL bila tidak ada kegiatan, sesuai arahan operator 18/12.
 const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const clean=value=>String(value??"").trim().replace(/\s+/g," ");
 export const SCHEDULE_RULES=Object.freeze([
@@ -122,17 +122,17 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const sections=[
     "Mohon izin mengingatkan Komandan, berikut jadwal dan ketentuan pelaporan Quick Wins untuk hari "+dayLabel(date)+". "+
       (reported?"Laporan terakhir untuk tanggal kegiatan tersebut tercatat "+dayLabel(isoDate(reported.date))+" pukul "+reported.time+" WIB. ":"")+
-      "Kegiatan yang dilaksanakan pada tanggal tersebut dilaporkan paling lambat H+1 ("+deadline+"), dengan tanggal yang diisi sesuai tanggal pelaksanaan kegiatan.",
+      "Kegiatan yang dilaksanakan pada tanggal tersebut dilaporkan paling lambat H+1 ("+deadline+"), dengan tanggal yang diisi sesuai tanggal pelaksanaan kegiatan." +
+      (event.length?" Untuk program harian dengan pelaksanaan menyesuaikan kegiatan, apabila tidak ada kegiatan, isi laporan NIHIL sesuai ketentuan masing-masing satuan.":""),
     formatGroup(weekly,"PROGRAM MINGGUAN"),
-    formatGroup(daily,"PROGRAM HARIAN"),
-    formatGroup(monthly,"PROGRAM BULANAN"),
-    formatGroup(event,"PROGRAM SETIAP ADA KEGIATAN")
+    formatGroup([...daily,...event],"PROGRAM HARIAN"),
+    formatGroup(monthly,"PROGRAM BULANAN")
   ].filter(Boolean);
   sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku. Terima kasih, Komandan.");
   return {
     text:total?sections.join("\n\n"):"",supported:true,
-    warning:(!total?"Semua kegiatan dalam narasi dikecualikan. ":"")+"Acuan jadwal Posko 10 Desember 2026 dari dokumen operator. Batas laporan H+1 tanpa jam tertentu dalam dokumen. Jadwal bukan bukti kewajiban atau keterlambatan tiap satuan."+(unresolved.length?" Kode teramati di luar katalog: "+unresolved.join(" ")+".":""),
+    warning:(!total?"Semua kegiatan dalam narasi dikecualikan. ":"")+"Acuan jadwal Posko 10 Desember 2026 dari dokumen operator. Batas laporan H+1 tanpa jam tertentu dalam dokumen. QW2–8: pelaporan harian, NIHIL bila tidak ada kegiatan (arahan operator). Jadwal bukan bukti kewajiban atau keterlambatan tiap satuan."+(unresolved.length?" Kode teramati di luar katalog: "+unresolved.join(" ")+".":""),
     day,date:dateISO,groups,latest:reported?.time||"",deadline,
-    weeklyCount:weekly.length,dailyCount:daily.length,monthlyCount:monthly.length,eventCount:event.length,unmarkedCount:unresolved.length,total
+    weeklyCount:weekly.length,dailyCount:daily.length,dailyReportingCount:daily.length+event.length,monthlyCount:monthly.length,eventCount:event.length,unmarkedCount:unresolved.length,total
   };
 }

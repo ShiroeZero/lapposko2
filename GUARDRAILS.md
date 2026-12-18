@@ -101,3 +101,8 @@ Operator screenshot shows QW4 on agenda for 15–17 Dec and lists QW4.1–4.4 un
 ## 10. Operator-supplied schedule reference (18 Dec 2026; supersedes earlier reminder classification)
 
 Use the 41-code rule catalogue in schedule.mjs; QW4.1–4.4 and QW6.1–6.3 are event-driven, as are all QW2–QW8. Only QW1.9–1.11 daily; QW1.1–1.8 fixed weekly, QW1.12–1.13 flexible weekly, QW1.14 monthly. H+1 from activity date; don't invent cut-off clock or interpret thematic weeks as exclusive windows. Schedule rules do not establish unit eligibility or accepted-report compliance. No raw source PDF in public repo.
+
+
+## 11. Daily reporting versus activity cadence (operator clarification, 18 Dec 2026)
+
+QW2–QW8 are event-driven as activities, but daily reporting reminders include them; operator confirms NIHIL may be submitted if no activity occurred. This does not infer that a missing row is a NIHIL submission, that a unit performed or failed to perform an activity, or that a specific NIHIL cutoff applies. Preserve PDF H+1 for actual activities and the existing unit status analysis.
