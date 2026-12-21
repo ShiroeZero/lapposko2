@@ -51,7 +51,7 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=polda-historical-20261218/);
+ assert.match(sw,/\.\/app\.js\?v=pdf-20261221/);
  assert.match(sw,/\.\/style\.css\?v=global-tabs-20261218/);
 });
 
@@ -77,7 +77,7 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v19-polda-historical-20261218/);
+ assert.match(sw,/laphar-shell-v20-pdf-20261221/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });

@@ -1,13 +1,15 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v19-polda-historical-20261218";
+const SHELL_CACHE="laphar-shell-v20-pdf-20261221";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
   "./index.html",
   "./manifest.webmanifest?v=brand-20261212",
   "./style.css?v=global-tabs-20261218",
-  "./app.js?v=polda-historical-20261218",
+  "./app.js?v=pdf-20261221",
+  "./pdf-report.mjs?v=pdf-20261221",
+  "./pdf-fonts.mjs?v=pdf-20261221",
   "./core.mjs?v=polda-historical-20261218",
   "./schedule.mjs?v=unit-checklist-20261218",
   "./icons/favicon.svg?v=brand-20261212",

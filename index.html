@@ -26,7 +26,7 @@
   </script>
   <link rel="stylesheet" href="./style.css?v=global-tabs-20261218">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=polda-historical-20261218"></script>
+  <script type="module" src="./app.js?v=pdf-20261221"></script>
 </head>
 <body>
 <div class="shell">
@@ -79,19 +79,21 @@
         <div class="report-head"><div><h2 id="narrativeWorkspaceTitle">Narasi Quick Wins</h2></div></div>
           <section class="narrative-tools" aria-labelledby="narrativeToolsTitle">
             <div class="narrative-tools-heading">
-              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Berlaku untuk ketiga narasi; data dan status asli tetap utuh.</small></div>
+              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Berlaku untuk ketiga narasi dan laporan PDF; data dan status asli tetap utuh.</small></div>
             </div>
-            <div id="hidePolsekRow" class="narrative-polsek-toggle" hidden>
-              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat.</small></span></label>
+            <div id="hidePolsekRow" class="narrative-polsek-toggle">
+              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat dan PDF.</small></span></label>
             </div>
             <details class="narrative-code-picker" id="narrativeCodePicker">
-              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang untuk menyembunyikan subkode dari semua narasi.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
+              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang untuk menyembunyikan subkode dari semua narasi dan PDF.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
               <div class="narrative-code-content">
                 <div class="narrative-code-head"><span>41 subkode · disusun dari QW 1.1 hingga QW 8.4</span><button id="clearNarrativeExclusions" type="button" class="narrative-reset">Hapus semua centang</button></div>
                 <div id="narrativeCodeList" class="narrative-code-list"></div>
               </div>
             </details>
           </section>
+        <div class="actions"><button id="downloadPdfBtn" class="primary" type="button">Unduh Laporan PDF</button></div>
+        <p class="caption">PDF mencakup tingkat Polda dan seluruh Polres jajaran pada tanggal terpilih, mengikuti pengaturan pengecualian dan Polsek.</p>
         <div class="tabs narrative-tabs" role="tablist" aria-label="Jenis narasi">
           <button id="tabSchedule" type="button" class="tab active" role="tab" aria-selected="true" aria-controls="scheduleTabPanel" tabindex="0">Jadwal</button>
           <button id="tabPolda" type="button" class="tab" role="tab" aria-selected="false" aria-controls="unitTabPanel" tabindex="-1">Satker Polda</button>

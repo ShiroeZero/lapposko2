@@ -1,3 +1,4 @@
+import {createPdfReport} from "./pdf-report.mjs?v=pdf-20261221";
 import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=polda-historical-20261218";
 import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
 
@@ -248,11 +249,9 @@ function renderNarrative(){
   $("scheduleTabPanel").hidden=!isSchedule;
   $("unitTabPanel").hidden=isSchedule;
   $("unitTabPanel").setAttribute("aria-labelledby",isPolres?"tabPolres":"tabPolda");
-  $("hidePolsekRow").hidden=!isPolres;
   if(isSchedule)return;
   $("reportTitle").textContent=isPolres?(hidePolsekInNarrative?"Pengingat Polres jajaran":"Pengingat Polres dan Polsek jajaran"):"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
-  $("hidePolsekRow").hidden=!isPolres;
   const options={excludedCodes:excludedNarrativeCodes,hidePolsek:hidePolsekInNarrative};
   const narrative=isPolres?generatePolres(result,selectedPolres,options):generatePolda(result,options);
   $("narrative").hidden=false;
@@ -469,4 +468,13 @@ $("downloadBtn").addEventListener("click",()=>{
   if(!result)return;
   const selected=selectedPolres?("-"+selectedPolres.replace(/[^a-z0-9]+/gi,"-")):"";
   download(new Blob(["\ufeff",$("narrative").value],{type:"text/plain;charset=utf-8"}),"Narasi-QW-"+activeTab+"-"+result.date+selected+".txt");
+});
+
+$("downloadPdfBtn").addEventListener("click",()=>{
+  if(!result)return;
+  try{
+    const pdf=createPdfReport(result,{excludedCodes:excludedNarrativeCodes,hidePolsek:hidePolsekInNarrative});
+    download(new Blob([pdf.bytes],{type:"application/pdf"}),pdf.filename);
+    notice("Laporan PDF ("+pdf.pages+" halaman) siap diunduh.","success");
+  }catch(error){notice("PDF tidak dapat dibuat: "+error.message,"error");}
 });
