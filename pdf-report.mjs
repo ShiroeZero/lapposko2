@@ -124,7 +124,7 @@ function render(model){
   if(!model.polda.length)para("Rincian Polda Jawa Timur belum tersedia.");
   for(const p of model.polda)paintRow(rowLayout(p.name,p.status,true,p.absenceNote),true);
   y+=12;heading("POLRES TELAH LENGKAP");
-  para(model.completePolres.length?model.completePolres.join("; ")+". (Berdasarkan subkode pembanding laporan sendiri.)":"Belum terdapat Polres yang seluruh subkodenya sudah dilaporkan.");
+  para(model.completePolres.length?model.completePolres.join("; ")+". (Berdasarkan Data Website Posko PBM"+(model.time?" pukul "+model.time:"")+")":"Belum terdapat Polres yang seluruh subkodenya sudah dilaporkan.");
   for(const note of model.notes)para(note,9);
   y+=6;heading("RINCIAN SATUAN DAN SUBKODE BELUM TERCATAT");
   if(!model.groups.length)para("Tidak terdapat rincian subkode pembanding lain yang belum tercatat.");
