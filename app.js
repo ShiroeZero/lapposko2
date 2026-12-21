@@ -28,7 +28,7 @@ function setupTheme(){
 
     button.querySelector(".theme-label").textContent=dark?"Mode terang":"Mode malam";
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute("content",dark?"#0b1424":"#0d2142");
+    if(meta)meta.setAttribute("content",dark?"#101c30":"#ffffff");
   }
   button.addEventListener("click",()=>{
     const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
@@ -39,6 +39,42 @@ function setupTheme(){
   sync();
 }
 setupTheme();
+
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+function enter(el){
+  if(!reduceMotion.matches && el.animate)el.animate(
+    [{opacity:.3,transform:"translateY(7px)"},{opacity:1,transform:"none"}],
+    {duration:260,easing:"cubic-bezier(.18,.8,.22,1)"}
+  );
+}
+function openGuide(formatOnly){
+  $("guideTitle").textContent=formatOnly?"Format Excel":"Panduan";
+  $("guideSteps").hidden=formatOnly;
+  $("formatGuide").querySelector("h3").hidden=formatOnly;
+  $("guide").showModal();
+  $("guide").scrollTop=0;
+}
+$("helpBtn").addEventListener("click",()=>openGuide(false));
+$("formatBtn").addEventListener("click",()=>openGuide(true));
+$("closeGuide").addEventListener("click",()=>$("guide").close());
+$("guide").addEventListener("click",e=>{
+  const r=$("guide").getBoundingClientRect();
+  if(e.target===$("guide")&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$("guide").close();
+});
+const views=[...document.querySelectorAll(".views button")];
+function showView(view){
+  for(const button of views){
+    const id=button.getAttribute("aria-controls");
+    button.setAttribute("aria-pressed",String(id===view));
+    $(id).hidden=id!==view;
+  }
+}
+for(const button of views)button.addEventListener("click",()=>showView(button.getAttribute("aria-controls")));
+$("optionsToggle").addEventListener("click",()=>{
+  const open=$("optionsPanel").hidden;
+  $("optionsPanel").hidden=!open;
+  $("optionsToggle").setAttribute("aria-expanded",String(open));
+});
 
 let dataRows=[],rosterRows=[],summaryRows=[],fileName="",activeTab="schedule",selectedPolres="",result=null;
 let statusVisibleLimit=40;
@@ -83,6 +119,7 @@ function setupNarrativeOptions(){
   });
   $("hidePolsekNarrative").addEventListener("change",event=>{
     hidePolsekInNarrative=event.target.checked;
+    updateNarrativeOptionCount();
     if(result)renderNarrative();
   });
   updateNarrativeOptionCount();
@@ -91,6 +128,14 @@ function updateNarrativeOptionCount(){
   const count=excludedNarrativeCodes.size;
   $("narrativeFilterCount").textContent=count+" dari 41 dikecualikan";
   $("clearNarrativeExclusions").disabled=count===0;
+  const options=[count?count+" subkode dikecualikan":"",hidePolsekInNarrative?"Polsek disembunyikan":""].filter(Boolean);
+  $("optionCount").hidden=!options.length;
+  $("optionCount").textContent=options.length?"Aktif":"";
+  $("pdfScope").querySelector("span").textContent="PDF mencakup Polda dan seluruh wilayah. "+
+    (options.length?options.join(" · ")+". Ubah di Narasi → Atur isi.":"Pengaturan di menu Narasi berlaku untuk PDF.");
+  $("pdfScope").classList.toggle("filtered",options.length>0);
+  if(options.length)document.querySelector(".workspace-bar").after($("pdfScope"));
+  else $("results").append($("pdfScope"));
 }
 setupNarrativeOptions();
 function resetMobileUnits(){
@@ -103,8 +148,14 @@ function toggleMobileUnits(){
   const open=panel.classList.toggle("is-collapsed")===false;
   toggle.setAttribute("aria-expanded",String(open));
 }
+let noticeTimer;
 function notice(message,type="success"){
+  clearTimeout(noticeTimer);
   const el=$("notice");el.hidden=!message;el.className="notice "+type;el.textContent=message||"";
+  if(message){
+    enter(el);
+    if(type==="success")noticeTimer=setTimeout(()=>{el.hidden=true;},3800);
+  }
 }
 function showWarnings(){
   const el=$("warnings");el.replaceChildren();
@@ -184,6 +235,7 @@ function makeUnitItem(unit){
   sub.textContent=details;
   if(unit.rowCount===0)sub.classList.add("alert-count");
   btn.append(strong,sub);
+  if(unit.level!=="polres")btn.disabled=true;
   if(unit.level==="polres")btn.addEventListener("click",()=>{
     selectedPolres=selectedPolres===unit.name?"":unit.name;
     $("polresFilter").value=selectedPolres;
@@ -246,6 +298,7 @@ function renderNarrative(){
     $(id).setAttribute("aria-selected",String(selected));
     $(id).tabIndex=selected?0:-1;
   }
+  $("narrativeTabs").style.setProperty("--active",isSchedule?0:isPolres?2:1);
   $("scheduleTabPanel").hidden=!isSchedule;
   $("unitTabPanel").hidden=isSchedule;
   $("unitTabPanel").setAttribute("aria-labelledby",isPolres?"tabPolres":"tabPolda");
@@ -285,7 +338,7 @@ function renderStatuses(){
   if(!result)return;
   const units=collectStatusUnits(),total=result[$("statusLevel").value].length;
   const visible=units.slice(0,statusVisibleLimit);
-  $("statusCount").textContent=units.length+" dari "+total+" satuan cocok · "+visible.length+" ditampilkan · "+units.filter(u=>u.rowCount>0).length+" laporan sendiri ada · "+units.filter(u=>u.branchRowCount>0).length+" laporan jajaran ada";
+  $("statusCount").textContent="Menampilkan "+visible.length+" dari "+units.length+" hasil ("+total+" satuan) · "+units.filter(u=>u.rowCount>0).length+" dengan laporan sendiri · "+units.filter(u=>u.branchRowCount>0).length+" dengan laporan jajaran";
   const columns=["Satuan","Polres induk","Status sendiri","Laporan sendiri (Data)","Nilai Excel sendiri","Status jajaran","Laporan jajaran (Data)","Nilai Excel jajaran","Kode belum tercatat"];
   const frag=document.createDocumentFragment();
   for(const u of visible){
@@ -300,6 +353,7 @@ function renderStatuses(){
     frag.appendChild(tr);
   }
   body.appendChild(frag);
+  $("noMatches").hidden=units.length>0;
   const more=$("statusShowMore");
   more.hidden=units.length<=visible.length;
   if(!more.hidden)more.textContent="Tampilkan "+Math.min(40,units.length-visible.length)+" satuan berikutnya";
@@ -361,24 +415,43 @@ function refresh(date="all"){
     result=analyze({dataRows,rosterRows,summaryRows,date,comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES});
     $("comparisonHint").textContent="Pembanding Polda: "+result.comparisonCodes.polda.length+" kode sesuai riwayat Polda sendiri (12, 13, 15 Desember) dan data terpilih. Polres: "+result.observedCodes.polres.length+" kode; Polsek: "+result.observedCodes.polsek.length+" kode, masing-masing dari jenjang sendiri. Acuan Polda masih sementara, bukan daftar kewajiban resmi. Mingguan fleksibel dan bulanan belum dinilai berdasarkan periode penuh.";
     $("results").hidden=false;$("emptyState").hidden=true;
+    document.body.classList.add("loaded");
     $("statRows").textContent=result.selectedRows.toLocaleString("id-ID");
     $("statPolda").textContent=result.observedCodes.polda.length.toLocaleString("id-ID");
     $("statPolres").textContent=result.stats.polresOwnMissing.toLocaleString("id-ID");
     $("statPolsek").textContent=result.stats.polsekOwnMissing.toLocaleString("id-ID");
     const latest=result.latest.match(/\d{2}:\d{2}/)?.[0]||"tidak tersedia";
-    $("fileMeta").textContent=fileName+" · waktu laporan terakhir tercatat "+latest+" WIB · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek terdaftar";
+    $("fileMeta").textContent=(latest==="tidak tersedia"?"Waktu laporan tidak tersedia":"Laporan terakhir pukul "+latest.replace(":",".")+" WIB")+" · "+result.polres.length+" Polres · "+result.polsek.length+" Polsek";
+    enter(document.querySelector(".view:not([hidden])"));
     statusVisibleLimit=40;
     resetMobileUnits();
     renderDateOptions();renderPolresOptions();showWarnings();renderSummary();renderSchedule();renderList();renderNarrative();renderStatuses();
-  }catch(e){result=null;$("results").hidden=true;$("emptyState").hidden=false;notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
+  }catch(e){resetReport();notice("Tidak dapat memeriksa Excel: "+e.message,"error");}
+}
+const originalTitle=$("fileTitle").textContent;
+function resetReport(){
+  dataRows=[];rosterRows=[];summaryRows=[];result=null;fileName="";
+  document.body.classList.remove("loaded");
+  $("results").hidden=true;$("emptyState").hidden=false;
+  $("fileTitle").textContent=originalTitle;
+  $("fileBadge").hidden=true;
+  $("chooseLabel").textContent="Pilih file Excel";
+}
+function busy(reading){
+  $("dropzone").setAttribute("aria-busy",String(reading));
+  $("dropzone").setAttribute("aria-disabled",String(reading));
+  $("fileInput").disabled=reading;
+  $("readProgress").hidden=!reading;
+  $("results").inert=reading;
+  document.body.classList.toggle("reading",reading);
 }
 async function parseFile(file){
-  if(!file)return;
+  if(!file||$("fileInput").disabled)return;
   if(!/\.xlsx?$/i.test(file.name)){notice("Gunakan file .xlsx atau .xls.","error");return;}
-  try{await ensureExcelReader();}catch(e){notice("Pembaca Excel tidak dapat dimuat: "+e.message,"error");return;}
-  notice("Sedang memeriksa laporan Excel...","success");
-  await new Promise(resolve=>setTimeout(resolve,15));
+  notice("");busy(true);
   try{
+    await ensureExcelReader();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const workbook=window.XLSX.read(await file.arrayBuffer(),{type:"array",dense:true});
     const findSheet=name=>workbook.SheetNames.find(x=>x.toLocaleLowerCase("id").trim()===name.toLocaleLowerCase("id"));
     const dataSheet=findSheet("Data");
@@ -393,18 +466,29 @@ async function parseFile(file){
     dataRows=rows;rosterRows=inventory;summaryRows=summarySheet?window.XLSX.utils.sheet_to_json(workbook.Sheets[summarySheet],{defval:"",raw:false,blankrows:false}):[];fileName=file.name;selectedPolres="";
     $("searchUnits").value="";
     $("fileTitle").textContent=file.name;
-    $("fileSubtitle").textContent="File berhasil dibaca. Pilih file lain jika ingin memperbarui hasil.";
-    $("fileBadge").textContent=(file.size/1024/1024).toFixed(2)+" MB";
+    const size=file.size<1048576?Math.ceil(file.size/1024)+" KB":(file.size/1048576).toLocaleString("id-ID",{maximumFractionDigits:2})+" MB";
+    $("fileBadge").textContent=size+" · "+rows.length.toLocaleString("id-ID")+" baris kegiatan";
+    $("fileBadge").hidden=false;
+    $("chooseLabel").textContent="Ganti file";
+    showView("overview");
     refresh("all");
-    if(result)notice("Excel Posko berhasil dibaca: "+rows.length+" baris Data, "+inventory.length+" satuan, "+summaryRows.length+" baris ringkasan. Data asli tidak diubah.","success");
+    if(result){
+      $("results").inert=false;
+      $("workspaceTitle").focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:"instant"});
+      notice("Excel berhasil dibaca. "+rows.length.toLocaleString("id-ID")+" baris kegiatan diproses.");
+    }
   }catch(e){
-    dataRows=[];rosterRows=[];summaryRows=[];result=null;
-    $("results").hidden=true;$("emptyState").hidden=false;
-    notice("Tidak dapat membaca Excel: "+e.message,"error");
-  }
+    resetReport();
+    notice("Tidak dapat membaca Excel. "+e.message,"error");
+  }finally{busy(false);}
 }
-$("fileInput").addEventListener("change",e=>parseFile(e.target.files?.[0]));
-$("dropzone").addEventListener("click",e=>{if(e.target===$("fileInput")||e.target.closest("label"))return;$("fileInput").click();});
+$("fileInput").addEventListener("change",e=>{
+  const file=e.target.files?.[0];
+  e.target.value="";
+  parseFile(file);
+});
+$("dropzone").addEventListener("click",e=>{if(e.target===$("fileInput")||$("fileInput").disabled)return;$("fileInput").click();});
 $("dropzone").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
 for(const event of ["dragenter","dragover"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.add("drag");});
 for(const event of ["dragleave","drop"])$("dropzone").addEventListener(event,e=>{e.preventDefault();$("dropzone").classList.remove("drag");});
@@ -412,11 +496,13 @@ $("dropzone").addEventListener("drop",e=>parseFile(e.dataTransfer.files?.[0]));
 $("dateSelect").addEventListener("change",e=>refresh(e.target.value));
 const narrativeTabs=[["schedule","tabSchedule"],["polda","tabPolda"],["polres","tabPolres"]];
 function selectNarrativeTab(tab){
+  const changed=activeTab!==tab;
   activeTab=tab;
   $("searchUnits").value="";
   resetMobileUnits();
   renderList();
   renderNarrative();
+  if(changed)enter($(tab==="schedule"?"scheduleTabPanel":"unitTabPanel"));
 }
 for(const [tab,id] of narrativeTabs){
   $(id).addEventListener("click",()=>selectNarrativeTab(tab));

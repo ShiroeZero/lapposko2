@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0d2142">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="LAPHAR Quick Wins — monitoring pelaporan dan penyusunan narasi pengingat Polda Jawa Timur.">
   <meta name="application-name" content="LAPHAR QW">
   <meta name="mobile-web-app-capable" content="yes">
@@ -24,77 +24,109 @@
       document.documentElement.dataset.theme=dark?"dark":"light";
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=global-tabs-20261218">
+  <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./assets/suramadu.webp" as="image">
+  <link rel="stylesheet" href="./style.css?v=suramadu-20261221">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=pdf-20261221"></script>
+  <script type="module" src="./app.js?v=suramadu-20261221"></script>
 </head>
 <body>
 <div class="shell">
-  <header class="topbar">
-    <div class="brand"><div class="brand-icon"><img src="./icons/favicon.svg?v=brand-20261212" alt="" width="40" height="40"></div><div><strong>LAPHAR <span>QW</span></strong><small>PEMERIKSA LAPORAN · POLDA JATIM</small></div></div>
+  <header class="topbar"><div class="bar-inner wrap">
+    <div class="brand"><div class="brand-icon"><img src="./icons/favicon.svg?v=brand-20261212" alt="" width="40" height="40"></div><div><strong>LAPHAR <span>QW</span></strong><small>Polda Jawa Timur</small></div></div>
     <div class="header-actions">
+      <button id="helpBtn" class="help" type="button" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.8C9 3.9 5 3.9 2 4.9v14c3-1 7-1 10 .9 3-1.9 7-1.9 10-.9v-14c-3-1-7-1-10 .9Zm0 0v14"/></svg>Panduan</button>
+      <span class="divider" aria-hidden="true"></span>
       <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Aktifkan mode malam" title="Aktifkan mode malam"><span class="theme-symbol" aria-hidden="true"><svg class="theme-glyph" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z"/></svg></span><span class="theme-label">Mode malam</span></button>
+    </div>
     </div>
   </header>
   <main>
-    <div class="intro">
-      <div><div class="eyebrow">MONITORING QUICK WINS 1–8</div><h1>Pantau pelaporan.<br><em>Siapkan pengingat.</em></h1><p>Unggah rekap Quick Wins untuk memantau laporan Polda, Polres, dan Polsek serta menyiapkan tiga narasi WhatsApp.</p></div>
-      <div class="steps"><span><b>01</b> Unggah Excel</span><span class="chevron">→</span><span><b>02</b> Hitung status satuan</span><span class="chevron">→</span><span><b>03</b> Salin narasi</span></div>
+    <div class="intro" id="intro">
+      <div class="panorama" aria-hidden="true"><div class="scene"></div><div class="sunlight"></div></div>
+      <div class="wrap intro-inner">
+        <div class="eyebrow">Quick Wins 1–8</div>
+        <h1>Pantau pelaporan.<br><em>Siapkan pengingat.</em></h1>
+        <p>Olah rekap Polda, Polres, dan Polsek menjadi narasi WhatsApp dan laporan PDF.</p>
+      </div>
     </div>
-    <section class="upload-card">
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
-        <div class="upload-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-        <div><h2 id="fileTitle">Masukkan file Excel laporan</h2><p id="fileSubtitle">Klik untuk memilih, atau jatuhkan file .xlsx / .xls di area ini.</p></div>
-        <label class="upload-btn" for="fileInput">Pilih File Excel</label>
-        <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
-      </div>
-      <div class="upload-foot"><span id="fileBadge">Belum ada file</span></div>
-    </section>
+    <div class="wrap content">
+      <section class="upload-card" aria-labelledby="fileTitle">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
+          <div class="upload-icon" aria-hidden="true">
+            <div class="folder-art">
+              <span class="glint"></span><span class="glint"></span><span class="glint"></span>
+              <div class="folder-back"></div>
+              <div class="paper"></div><div class="paper sheet"><b></b></div>
+              <div class="folder-face"></div>
+              <div class="xls-mark">X</div>
+            </div>
+            <div class="loaded-icon"><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 14l3 3 5-5"/></svg></div>
+          </div>
+          <div class="file-info"><h2 id="fileTitle">Unggah laporan Excel</h2>
+            <p id="fileSubtitle">Seret dan lepas file <strong>.xlsx</strong> atau <strong>.xls</strong> di sini</p>
+            <span id="fileBadge" hidden></span>
+          </div>
+          <span class="upload-btn"><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="chooseLabel">Pilih file Excel</span></span>
+          <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
+        </div>
+        <div id="emptyState" class="upload-foot">
+          <span><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3 8.3 8 11 5-2.7 8-6 8-11V5l-8-3Zm-3.4 9.9 2.4 2.4 4.8-5"/></svg>File diproses di perangkat Anda</span>
+          <button id="formatBtn" type="button" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>Format Excel<svg aria-hidden="true" class="glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div id="readProgress" role="status" hidden>Memeriksa laporan Excel…</div>
+      </section>
+      <div id="notice" class="notice" role="status" hidden></div>
 
-    <div id="notice" class="notice" role="status" hidden></div>
-
-    <section id="emptyState" class="empty-state">
-      <div class="empty-symbol" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div><h3>Siap memeriksa laporan</h3>
-      <p>Gunakan Excel dengan lembar <b>Data</b> dan, untuk mengetahui satuan tanpa laporan, <b>Satuan tanpa laporan</b>. Narasi jadwal kegiatan dan dua narasi satuan tersedia setelah file diproses.</p>
-    </section>
-
-    <section id="results" hidden>
-      <div class="section-heading"><div><div class="eyebrow">HASIL PEMERIKSAAN</div><h2>Ringkasan pelaporan</h2><p id="fileMeta"></p></div><div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div></div>
+      <section id="results" aria-labelledby="workspaceTitle" hidden>
+        <div class="section-heading">
+          <div><h2 id="workspaceTitle" tabindex="-1">Hasil pemeriksaan</h2><p id="fileMeta"></p></div>
+          <div class="date-box"><label for="dateSelect">Tanggal kegiatan</label><select id="dateSelect" aria-label="Pilih tanggal kegiatan"></select></div>
+        </div>
+        <div id="warnings"></div>
+        <div class="workspace-bar">
+          <nav class="views" aria-label="Hasil pemeriksaan">
+            <button type="button" aria-controls="overview" aria-pressed="true"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 15V9m5 6V5m5 10v-4"/></svg>Ringkasan</button>
+            <button type="button" aria-controls="narratives" aria-pressed="false"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 3 21V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6Zm3-10h8m-8 4h5"/></svg>Narasi</button>
+            <button type="button" aria-controls="status" aria-pressed="false"><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>Status satuan</button>
+          </nav>
+          <button id="downloadPdfBtn" class="primary" type="button" aria-describedby="pdfScope"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Unduh laporan PDF</button>
+        </div>
+        <div class="view" id="overview" aria-label="Ringkasan">
       <div class="stats">
-        <article><span>Laporan pada tanggal terpilih</span><strong id="statRows">—</strong><small>Baris kegiatan dalam Excel</small></article>
-        <article><span>Subkode Polda tercatat</span><strong id="statPolda">—</strong><small>Laporan sendiri tingkat Polda</small></article>
-        <article><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
-        <article><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Berdasarkan daftar satuan Excel</small></article>
+        <article><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg><span>Baris kegiatan</span><strong id="statRows">—</strong><small>Sesuai tanggal terpilih</small></article>
+        <article><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 14l3 3 5-5"/></svg><span>Subkode Polda</span><strong id="statPolda">—</strong><small>Laporan sendiri tingkat Polda</small></article>
+        <article><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 18V9h16v9M3 9V6l9-4 9 4v3M8 12v6m4-6v6m4-6v6"/></svg><span>Polres tanpa laporan sendiri</span><strong id="statPolres">—</strong><small>Tidak termasuk kiriman Polsek</small></article>
+        <article><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20M4 18V9h16v9M3 9V6l9-4 9 4v3M8 12v6m4-6v6m4-6v6"/></svg><span>Polsek tanpa laporan sendiri</span><strong id="statPolsek">—</strong><small>Berdasarkan daftar satuan Excel</small></article>
       </div>
-      <p class="caption" id="comparisonHint"></p>
-      <div id="warnings"></div>
+
       <section class="posko-summary">
-        <div class="report-head"><div><div class="eyebrow">VERIFIKASI DARI EXCEL POSKO</div><h2>Ringkasan satuan</h2></div><p>Status jajaran mencakup laporan sendiri dan laporan satuan di bawahnya.</p></div>
+        <div class="report-head"><div><h2>Ringkasan satuan</h2></div><p>Status jajaran mencakup laporan sendiri dan laporan satuan di bawahnya.</p></div>
         <div class="table-scroll"><table class="status-table"><thead><tr><th>Jenjang</th><th>Satuan aktif</th><th>Dengan laporan (jajaran)</th><th>Tanpa laporan (jajaran)</th><th>Dengan laporan sendiri</th><th>Tanpa laporan sendiri</th></tr></thead><tbody id="poskoSummaryBody"></tbody></table></div>
         <p class="caption" id="sourceScope"></p>
       </section>
 
 
-      <section class="narrative-workspace" aria-labelledby="narrativeWorkspaceTitle">
-        <div class="report-head"><div><h2 id="narrativeWorkspaceTitle">Narasi Quick Wins</h2></div></div>
-          <section class="narrative-tools" aria-labelledby="narrativeToolsTitle">
-            <div class="narrative-tools-heading">
-              <div><strong id="narrativeToolsTitle">Atur isi narasi</strong><small>Berlaku untuk ketiga narasi dan laporan PDF; data dan status asli tetap utuh.</small></div>
-            </div>
+        <p id="comparisonHint" class="caption"></p>
+        </div>
+
+        <section id="narratives" class="narrative-workspace view" aria-labelledby="narrativeWorkspaceTitle" hidden>
+          <div class="report-head"><h2 id="narrativeWorkspaceTitle">Narasi Quick Wins</h2>
+            <button id="optionsToggle" type="button" class="secondary" aria-expanded="false" aria-controls="optionsPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg>Atur isi<span id="optionCount" hidden></span></button>
+          </div>
+          <section class="narrative-tools" id="optionsPanel" aria-label="Pengaturan narasi dan PDF" hidden>
             <div id="hidePolsekRow" class="narrative-polsek-toggle">
-              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Hanya tampilkan Polres</strong><small>Sembunyikan seluruh Polsek dari narasi pengingat dan PDF.</small></span></label>
+              <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Sembunyikan Polsek</strong><small>Pengingat wilayah dan PDF tetap memuat Polres.</small></span></label>
             </div>
             <details class="narrative-code-picker" id="narrativeCodePicker">
-              <summary><span><strong>Kecualikan program Quick Wins</strong><small>Centang untuk menyembunyikan subkode dari semua narasi dan PDF.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
+              <summary><span><strong>Kecualikan subkode</strong><small>Berlaku untuk semua narasi dan laporan PDF.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
               <div class="narrative-code-content">
                 <div class="narrative-code-head"><span>41 subkode · disusun dari QW 1.1 hingga QW 8.4</span><button id="clearNarrativeExclusions" type="button" class="narrative-reset">Hapus semua centang</button></div>
                 <div id="narrativeCodeList" class="narrative-code-list"></div>
               </div>
             </details>
           </section>
-        <div class="actions"><button id="downloadPdfBtn" class="primary" type="button">Unduh Laporan PDF</button></div>
-        <p class="caption">PDF mencakup tingkat Polda dan seluruh Polres jajaran pada tanggal terpilih, mengikuti pengaturan pengecualian dan Polsek.</p>
-        <div class="tabs narrative-tabs" role="tablist" aria-label="Jenis narasi">
+        <div class="tabs narrative-tabs" id="narrativeTabs" role="tablist" aria-label="Jenis narasi">
           <button id="tabSchedule" type="button" class="tab active" role="tab" aria-selected="true" aria-controls="scheduleTabPanel" tabindex="0">Jadwal</button>
           <button id="tabPolda" type="button" class="tab" role="tab" aria-selected="false" aria-controls="unitTabPanel" tabindex="-1">Satker Polda</button>
           <button id="tabPolres" type="button" class="tab" role="tab" aria-selected="false" aria-controls="unitTabPanel" tabindex="-1">Polres / Polsek</button>
@@ -103,7 +135,7 @@
         <article class="narrative-panel schedule-panel">
           <div class="panel-title">
             <div><h3>Narasi kegiatan</h3><small id="scheduleMeta">Menunggu hasil pemeriksaan tanggal kegiatan</small></div>
-            <span class="source-mark">JADWAL</span>
+            <span class="source-mark">Jadwal</span>
           </div>
           <div id="scheduleWarning" class="warning" role="status" hidden></div>
           <textarea id="scheduleNarrative" readonly spellcheck="false" aria-label="Narasi jadwal kegiatan Quick Wins"></textarea>
@@ -118,7 +150,7 @@
       <div id="unitTabPanel" class="report-layout" role="tabpanel" aria-labelledby="tabPolda" hidden>
         <aside class="units-panel is-collapsed" id="unitsPanel"><div class="panel-title"><h3>Daftar satuan</h3><span id="unitCount"></span></div><input id="searchUnits" type="search" placeholder="Cari Polres / Polsek..." aria-label="Cari satuan"><div id="unitList" class="unit-list"></div></aside>
         <article class="narrative-panel">
-          <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">DATA EXCEL</span></div>
+          <div class="panel-title"><div><h3 id="reportTitle">Pengingat Satker Polda</h3><small>Siap dikirim via WhatsApp</small></div><span class="source-mark">Data Excel</span></div>
           <div id="polresFilterRow" class="filter-row" hidden><label for="polresFilter">Pilih wilayah</label><select id="polresFilter"></select></div>
 
 
@@ -133,8 +165,8 @@
 
       </section>
 
-      <section class="status-card" aria-labelledby="statusTitle">
-        <div class="report-head"><div><div class="eyebrow">DAFTAR LENGKAP SATUAN</div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div><p>Hanya satuan yang belum lengkap ditampilkan secara default.</p></div>
+      <section class="status-card view" id="status" aria-labelledby="statusTitle" hidden>
+        <div class="report-head"><div><h2 id="statusTitle">Status pelaporan setiap satuan</h2></div></div>
         <div class="status-controls">
           <label>Jenjang<select id="statusLevel"><option value="polsek">Polsek</option><option value="polres">Polres jajaran</option><option value="polda">Polda</option></select></label>
           <label>Status<select id="statusFilter"><option value="incomplete" selected>Belum lengkap saja</option><option value="all">Semua satuan</option><option value="reported">Ada laporan sendiri</option><option value="absent">Belum laporan sendiri</option><option value="branchReported">Ada laporan jajaran</option><option value="branchAbsent">Tanpa laporan jajaran</option></select></label>
@@ -144,11 +176,34 @@
         <div id="statusCount" class="caption" aria-live="polite"></div>
         <div class="table-scroll"><table class="status-table"><thead><tr><th>Satuan</th><th>Polres induk</th><th>Status sendiri</th><th>Laporan sendiri (Data)</th><th>Nilai Excel sendiri</th><th>Status jajaran</th><th>Laporan jajaran (Data)</th><th>Nilai Excel jajaran</th><th>Kode belum tercatat</th></tr></thead><tbody id="statusBody"></tbody></table></div>
         <button type="button" id="statusShowMore" class="secondary status-show-more" hidden>Tampilkan satuan berikutnya</button>
+        <p class="caption" id="noMatches" hidden>Tidak ada satuan yang sesuai dengan filter ini.</p>
         <p class="caption">Kode belum tercatat dibandingkan dengan kode yang teramati di Excel dan laporan sendiri satuan terkait. Satuan yang lengkap disembunyikan secara default. Kolom <b>Laporan sendiri</b> dan <b>Laporan jajaran</b> dibedakan persis seperti pada Excel Posko. Laporan jajaran mencakup laporan satuan sendiri dan seluruh satuan bawahannya. Kolom Nilai Excel bersumber dari seluruh file, sedangkan hitungan Data mengikuti tanggal yang dipilih. Nol, Kosong, dan Tidak tersedia adalah keadaan berbeda.</p>
       </section>
-    </section>
-</main>
-  <footer>© LAPHAR MONITORING QW · POLDA JAWA TIMUR</footer>
+        <div id="pdfScope" class="scope" aria-live="polite"><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span>PDF mencakup Polda dan seluruh wilayah. Pengaturan di menu Narasi berlaku untuk PDF.</span></div>
+      </section>
+    </div>
+  </main>
+  <footer>© LAPHAR Quick Wins <span>·</span> Polda Jawa Timur</footer>
 </div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="guide-heading"><h2 id="guideTitle">Panduan</h2>
+    <button type="button" id="closeGuide" aria-label="Tutup panduan" autofocus><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div id="guideSteps">
+    <h3><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Unggah rekap</h3>
+    <p>Pilih file Excel dari Posko. Untuk melihat hasil terbaru, pilih kembali file yang sudah diperbarui.</p>
+    <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 15V9m5 6V5m5 10v-4"/></svg>Periksa hasil</h3>
+    <p>Pilih tanggal kegiatan. Buka Ringkasan untuk melihat jumlah laporan atau Status satuan untuk mencari satuan dan mengunduh CSV.</p>
+    <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 3 21V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6Zm3-10h8m-8 4h5"/></svg>Siapkan pengingat</h3>
+    <p>Di menu Narasi, pilih Jadwal, Satker Polda, atau Polres / Polsek. Gunakan Atur isi untuk mengecualikan subkode atau menyembunyikan Polsek. Salin teks atau unduh laporan PDF untuk seluruh wilayah.</p>
+  </div>
+  <div id="formatGuide">
+    <h3><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>Format Excel</h3>
+    <p>Gunakan file <b>.xlsx</b> atau <b>.xls</b> dengan lembar berikut.</p>
+    <ul><li><b>Data</b> wajib memuat kolom Tanggal kegiatan, Satuan, Tingkat, dan Kode.</li>
+    <li><b>Satuan tanpa laporan</b> diperlukan untuk mengenali satuan yang belum mengirim laporan.</li>
+    <li><b>Ringkasan satuan</b> digunakan untuk mencocokkan jumlah laporan jika tersedia.</li></ul>
+  </div>
+</dialog>
 </body>
 </html>

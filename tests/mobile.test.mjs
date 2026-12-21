@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=global-tabs-20261218/);
-  assert.match(html,/app\.js\?v=pdf-20261221/);
+  assert.match(html,/style\.css\?v=suramadu-20261221/);
+  assert.match(html,/app\.js\?v=suramadu-20261221/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
@@ -98,7 +98,7 @@ function contrast(a,b){
  return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
 }
 test("dark upload button remains legible against its actual dark CTA background",()=>{
- assert.match(css,/:root\[data-theme="dark"\] \.dropzone \.upload-btn\{\s*background:#2869d9;color:#fff/);
+ assert.match(css,/:root\[data-theme="dark"\]\{[^}]*--cta:#2869d9;--cta-text:#ffffff/);
  assert.match(css,/--cta:#2869d9;[\s\S]*?--cta-text:#ffffff/);
  assert.ok(contrast("#2869d9","#ffffff")>=4.5);
  assert.match(css,/\.dropzone \.upload-btn\{[\s\S]*?background:var\(--cta\);color:var\(--cta-text\)/);
@@ -109,16 +109,16 @@ test("dark control, table, textarea and empty state use contrasting surfaces",()
  assert.match(css,/:root\[data-theme="dark"\] \.status-table th/);
  assert.match(css,/:root\[data-theme="dark"\] \.notice\.success/);
  assert.match(css,/:root\[data-theme="dark"\] \.theme-toggle/);
- assert.match(css,/:root\[data-theme="dark"\] \.empty-symbol/);
+ assert.match(css,/:root\[data-theme="dark"\] \.panorama::after/);
  assert.ok(contrast("#101e32","#f0f5fd")>10);
 });
 test("mobile polish reduces wasted hero space and retains touch targets",()=>{
  assert.match(html,/Pantau pelaporan\.<br><em>Siapkan pengingat\.<\/em>/);
- assert.match(css,/@media\(max-width:760px\)\{\s*\.shell\{padding-left:max\(16px/);
- assert.match(css,/\.intro h1\{font-size:clamp\(26px,7\.7vw,33px\)/);
- assert.match(css,/\.dropzone \.upload-btn\{grid-column:1\/-1;width:100%;min-height:48px/);
- assert.match(css,/\.empty-state\{padding:35px 14px 44px\}/);
- assert.match(html,/class="upload-icon" aria-hidden="true"><svg/);
+ assert.match(css,/@media\(max-width:760px\)\{\s*\.shell\{padding-left:env\(safe-area-inset-left\)/);
+ assert.match(css,/\.intro h1\{font-size:clamp\(27px,8vw,31px\)/);
+ assert.match(css,/\.dropzone \.upload-btn\{min-height:48px;min-width:180px/);
+ assert.match(css,/\.loaded \.intro,[^{]*\{display:none\}/);
+ assert.match(html,/class="upload-icon" aria-hidden="true">\s*<div class="folder-art"/);
 });
 
 test("QW 1.9–1.14 exclusion control removed without altering unit reports",()=>{
@@ -127,3 +127,24 @@ test("QW 1.9–1.14 exclusion control removed without altering unit reports",()=
  assert.match(app,/generatePolres\(result,selectedPolres,options\):generatePolda\(result,options\)/);
 });
 
+
+test("Workspace controls map to real result panels, preserving the reminder tabs and PDF",()=>{
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(ids).size,ids.length);
+ for (const [,id] of html.matchAll(/aria-controls="([^"]+)"/g))assert.ok(ids.includes(id),id);
+ for (const [,id] of app.matchAll(/\$\("([^"]+)"\)/g))assert.ok(ids.includes(id),id);
+ for(const view of ["overview","narratives","status"])assert.ok(html.includes('aria-controls="'+view+'"'));
+ assert.match(app,/\$\(id\)\.hidden=id!==view/);
+ assert.match(app,/\$\("optionsPanel"\)\.hidden=!open/);
+ assert.match(app,/\$\("pdfScope"\)\.classList\.toggle\("filtered"/);
+ assert.match(html,/id="readProgress" role="status" hidden/);
+ assert.match(app,/finally\{busy\(false\);\}/);
+ assert.match(app,/\$\("fileInput"\)\.disabled=reading/);
+});
+
+test("Animations respect the device preference, including JS transitions",()=>{
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)[^]*?animation:none!important;transition:none!important/);
+ assert.match(app,/!reduceMotion\.matches && el\.animate/);
+ assert.match(css,/\.narrative-tabs::before\{[^}]*translateX/);
+ assert.match(app,/style\.setProperty\("--active",isSchedule\?0:isPolres\?2:1\)/);
+});

@@ -51,8 +51,8 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=pdf-20261221/);
- assert.match(sw,/\.\/style\.css\?v=global-tabs-20261218/);
+ assert.match(sw,/\.\/app\.js\?v=suramadu-20261221/);
+ assert.match(sw,/\.\/style\.css\?v=suramadu-20261221/);
 });
 
 test("mobile header retains theme toggle without install button",()=>{
@@ -62,12 +62,12 @@ test("mobile header retains theme toggle without install button",()=>{
  assert.doesNotMatch(html,/id="installAppBtn"/);
 });
 
-test("header uses icon-only controls and an accessible desktop hover reveal",()=>{
+test("header includes a guide and icon-only theme toggle with desktop hover reveal",()=>{
  assert.doesNotMatch(html,/id="installAppBtn"/);
  assert.match(html,/id="themeToggle"[^>]*aria-label="Aktifkan mode malam"/);
  assert.doesNotMatch(html,/<\/svg>Instal App<\/button>/);
  assert.match(app,/button\.title=dark\?"Aktifkan mode terang":"Aktifkan mode malam"/);
- assert.match(file("style.css").toString("utf8"),/\.header-actions \.install-app-btn\[hidden\]\{display:none!important\}/);
+ assert.match(html,/id="helpBtn"[^>]*aria-controls="guide"/);
  assert.match(file("style.css").toString("utf8"),/@media \(hover:hover\) and \(pointer:fine\)/);
  assert.match(file("style.css").toString("utf8"),/\.theme-toggle:is\(:hover,:focus-visible\) \.theme-label/);
  assert.match(file("style.css").toString("utf8"),/@media \(hover:none\),\(pointer:coarse\)/);
@@ -77,7 +77,17 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v20-pdf-20261221/);
+ assert.match(sw,/laphar-shell-v21-suramadu-20261221/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
+});
+
+test("Panorama and type assets are local, decodable formats in the app cache",()=>{
+ const css=file("style.css").toString("utf8");
+ for(const [path,header] of [["assets/suramadu.webp","RIFF"],["assets/manrope-400.woff","wOFF"],["assets/manrope-700.woff","wOFF"]]){
+  assert.equal(file(path).toString("ascii",0,4),header);
+  assert.ok(sw.includes('"./'+path+'"'));
+  assert.ok(css.includes('url("./'+path+'")'));
+ }
+ assert.ok(file("assets/OFL.txt").toString().includes("SIL OPEN FONT LICENSE"));
 });
