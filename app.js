@@ -1,4 +1,4 @@
-import {createPdfReport} from "./pdf-report.mjs?v=pdf-20261221";
+import {createPdfReport} from "./pdf-report.mjs?v=pdf-status-20261221";
 import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=polda-historical-20261218";
 import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
 

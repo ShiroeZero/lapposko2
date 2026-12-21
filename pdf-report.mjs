@@ -19,8 +19,13 @@ export function buildPdfReportModel(result,{excludedCodes=[],hidePolsek=false}={
   const ownAbsent=u=>u.registered&&u.rowCount===0&&(result.date!=="all"||(u.excelOwn?.state==="number"&&u.excelOwn.value===0));
   const pending=u=>absent(u).length>0 || (result.comparison!=="schedule"&&ownAbsent(u)&&comparison(u.level).length===0&&excluded.size===0);
   const complete=u=>comparison(u.level).length>0&&u.rowCount>0&&absent(u).length===0;
-  const status=u=>absent(u).join(" ") || (complete(u)?"Tidak ada subkode pembanding yang belum tercatat":ownAbsent(u)?"Belum ada laporan sendiri; subkode belum dapat dipastikan":"Subkode belum dapat dipastikan");
-  const row=u=>({name:u.name,codes:absent(u),status:status(u)});
+  const status=u=>absent(u).join(" ") || (complete(u)?"Tidak ada subkode pembanding yang belum tercatat":"Subkode belum dapat dipastikan");
+  // Verified zero own reports is distinct from a partially reported code list.
+  // Keep the description precise when a parent's subordinate units have reported.
+  const absenceNote=u=>ownAbsent(u)
+    ?(u.level==="polsek"||u.branchRowCount===0?"belum ada laporan sama sekali":"belum ada laporan sendiri")
+    :"";
+  const row=u=>({name:u.name,codes:absent(u),status:status(u),absenceNote:absenceNote(u)});
   const sorted=[...result.polres].sort(sortName);
   const groups=[],completePolres=[];
   const parents=new Set(sorted.map(u=>norm(u.name)));
@@ -48,14 +53,13 @@ export function buildPdfReportModel(result,{excludedCodes=[],hidePolsek=false}={
   if(!result.hasRoster)notes.push("Daftar satuan Excel tidak lengkap; satuan tanpa laporan di luar Data belum dapat diidentifikasi.");
   if(result.comparison==="schedule")notes.push("Pembanding berupa daftar jadwal, bukan penetapan kewajiban setiap satuan.");
   if(result.comparison==="observed"&&result.polda.length===1&&!result.poldaReferenceActive)notes.push("Pembanding independen tingkat Polda belum tersedia; kelengkapan Polda belum dapat dipastikan.");
-  if(excluded.size)notes.push(excluded.size+" subkode dikecualikan sesuai pengaturan.");
-  if(hidePolsek)notes.push("Rincian Polsek disembunyikan sesuai pengaturan.");
+  // Operator filter settings affect report selection, not the printed notes.
   if(orphanGroups.size)notes.push("Terdapat Polsek dengan induk yang tidak ditemukan di daftar Polres.");
   return {scope,scopeShort,time,notes,first,last,hidePolsek,completePolres,groups,polda:result.polda.map(u=>({...row(u),status: result.comparison==="observed"&&result.polda.length===1&&!result.poldaReferenceActive&&!absent(u).length?"Subkode belum dapat dipastikan":status(u)}))};
 }
 
 const W=595.28,H=841.89,LEFT=42,RIGHT=W-42,CODE_X=238.7,BOTTOM=798;
-const navy="#172c3d",gold="#b79753",body="#263744",stripe="#f1f5f7",rule="#dce3e8",white="#ffffff";
+const navy="#172c3d",gold="#b79753",body="#263744",stripe="#f1f5f7",rule="#dce3e8",white="#ffffff",red="#a52d2d",lightRed="#ffb3b3";
 const cp1252="€?‚ƒ„…†‡ˆ‰Š‹Œ?Ž??‘’“”•–—˜™š›œ?žŸ";
 function byte(c){const n=c.codePointAt(0);if(n>=32&&n<=126||n>=160&&n<=255)return n;const i=cp1252.indexOf(c);return i>=0?128+i:63;}
 const encode=s=>[...String(s)].map(byte);
@@ -94,17 +98,19 @@ function render(model){
   function room(n){if(y+n>BOTTOM)page();}
   function heading(s){room(25);text(s,48,y+11,11,true,navy);y+=22;}
   function para(s,size=10){const lines=wrap(s,RIGHT-48-6,size);const leading=size+4;for(const l of lines){room(leading);text(l,48,y+size,size);y+=leading;}y+=6;}
-  function rowLayout(name,status,isHead){
+  function rowLayout(name,status,isHead,absenceNote=""){
     const size=isHead?10:9, leading=isHead?13:12,x=isHead?50:57;
     const left=wrap(name,CODE_X-x-8,size,isHead),right=wrap(status,RIGHT-CODE_X-7,size,isHead);
-    return {size,leading,x,left,right,h: (isHead?10:10)+Math.max(left.length,right.length)*leading};
+    const note=absenceNote?wrap(absenceNote,CODE_X-x-8,size,true):[];
+    return {size,leading,x,left,right,note,h:10+Math.max(left.length+note.length,right.length)*leading};
   }
   function paintRow(layout,isHead,alt=false){
-    const {size,leading,x,left,right,h}=layout;
+    const {size,leading,x,left,right,note,h}=layout;
     room(h);
     rect(LEFT,y,RIGHT-LEFT,h,isHead?navy:alt?stripe:white);
     const c=isHead?white:body;
     left.forEach((s,i)=>text(s,x,y+size+5+i*leading,size,isHead,c));
+    note.forEach((s,i)=>text(s,x,y+size+5+(left.length+i)*leading,size,true,isHead?lightRed:red));
     right.forEach((s,i)=>text(s,CODE_X,y+size+5+i*leading,size,isHead,c));
     y+=h;line(LEFT,y,RIGHT,isHead?gold:rule);
   }
@@ -116,15 +122,15 @@ function render(model){
   para("Mohon izin mengingatkan Komandan, berdasarkan data pelaporan Quick Wins (QW 1 s.d. QW 8) hari "+model.scopeShort+", "+(model.time?"hingga pukul "+model.time+" WIB, ":"")+"berikut rincian tingkat Polda, "+(model.hidePolsek?"dan Polres":"Polres dan Polsek")+" jajaran Polda Jawa Timur yang belum tercatat melaporkan subkode kegiatan berdasarkan pembanding sementara:");
   y+=4;heading("TINGKAT POLDA");
   if(!model.polda.length)para("Rincian Polda Jawa Timur belum tersedia.");
-  for(const p of model.polda)paintRow(rowLayout(p.name,p.status,true),true);
+  for(const p of model.polda)paintRow(rowLayout(p.name,p.status,true,p.absenceNote),true);
   y+=12;heading("POLRES TELAH LENGKAP");
-  para(model.completePolres.length?model.completePolres.join("; ")+". (Berdasarkan subkode pembanding laporan sendiri.)":"Belum terdapat Polres yang seluruh subkode pembanding laporan sendirinya sudah tercatat.");
+  para(model.completePolres.length?model.completePolres.join("; ")+". (Berdasarkan subkode pembanding laporan sendiri.)":"Belum terdapat Polres yang seluruh subkodenya sudah dilaporkan.");
   for(const note of model.notes)para(note,9);
   y+=6;heading("RINCIAN SATUAN DAN SUBKODE BELUM TERCATAT");
   if(!model.groups.length)para("Tidak terdapat rincian subkode pembanding lain yang belum tercatat.");
   model.groups.forEach((g,i)=>{
-    const layout=rowLayout((i+1)+". "+g.name,g.status,true);
-    const children=g.children.map(c=>rowLayout(c.name,c.status,false));
+    const layout=rowLayout((i+1)+". "+g.name,g.status,true,g.absenceNote);
+    const children=g.children.map(c=>rowLayout(c.name,c.status,false,c.absenceNote));
     if(i)y+=6;room(layout.h+(children[0]?.h||0));
     paintRow(layout,true);
     children.forEach((r,j)=>paintRow(r,false,j%2===1));

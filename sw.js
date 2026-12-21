@@ -1,6 +1,6 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v21-suramadu-20261221";
+const SHELL_CACHE="laphar-shell-v22-pdf-status-20261221";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
@@ -10,8 +10,8 @@ const shell=[
   "./assets/suramadu.webp",
   "./assets/manrope-400.woff",
   "./assets/manrope-700.woff",
-  "./app.js?v=suramadu-20261221",
-  "./pdf-report.mjs?v=pdf-20261221",
+  "./app.js?v=pdf-status-20261221",
+  "./pdf-report.mjs?v=pdf-status-20261221",
   "./pdf-fonts.mjs?v=pdf-20261221",
   "./core.mjs?v=polda-historical-20261218",
   "./schedule.mjs?v=unit-checklist-20261218",
