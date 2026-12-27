@@ -283,7 +283,7 @@ function narrativeRelevant(u,result,options={}){
 function codeSuffix(u,result,options={}){
   const absent = visibleCodes(u,options);
   return (absent.length ? " ("+absent.join(" ")+")" : "")+
-    (confirmedMissingOwn(u,result)&&(result.comparison!=="schedule"||absent.length>0)
+    (options.showAbsenceNote!==false&&confirmedMissingOwn(u,result)&&(result.comparison!=="schedule"||absent.length>0)
       ? (u.level==="polsek" || u.branchRowCount===0
           ? " — belum ada laporan sama sekali"
           : " — belum ada laporan sendiri")
