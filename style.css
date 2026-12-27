@@ -150,6 +150,43 @@ dialog h3 .glyph{color:var(--accent)}
 dialog p,dialog ul{color:var(--copy);font-size:14px}
 dialog ul{padding-left:19px;margin:10px 0 0}
 dialog li+li{margin-top:6px}
+#browseCalendar,#calendarToday{min-height:40px;color:var(--accent);font-size:14px}
+#browseCalendar:hover,#calendarToday:hover{text-decoration:underline}
+#monthDialog{width:min(836px,100% - 28px);max-height:92dvh;scrollbar-gutter:stable}
+#monthDialog .guide-heading{margin-bottom:18px}
+.month-layout{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.month-layout section{min-width:0}
+.month-layout h3{font-size:17px;margin:0;min-height:40px}
+.month-nav,.date-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month-nav button{width:40px;height:40px;display:grid;place-items:center;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:12px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px}
+.day-names{font-size:12px;font-weight:700;color:var(--muted);margin:15px 0 8px}
+.month-grid button{min-height:40px;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.month-grid .in-week,.month-grid button:hover,.month-nav button:hover{background:var(--tint);color:var(--accent)}
+.month-grid [aria-current]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.month-grid [aria-pressed=true]{background:var(--cta);color:var(--cta-text)}
+.date-tools{margin-top:10px}
+#calendarDate{max-width:65%;border-radius:10px;border:1px solid var(--line-strong);background:var(--field);font-size:14px;min-height:40px;padding:6px 10px}
+.day-detail{padding:12px 14px;background:var(--soft);border-radius:12px;margin-top:12px}
+.day-detail p{margin-top:4px}
+#selectedWeek{color:var(--accent);font-size:13px;font-weight:700}
+#calendarDue{font-size:13px;color:var(--accent);font-weight:700}
+#monthTopics{display:grid;gap:8px;margin-top:10px}
+#monthTopics button{text-align:left;padding:10px 14px;font-size:14px;font-weight:400;color:var(--copy);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+#monthTopics strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+#monthTopics button:hover,#monthTopics [aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+#monthTopics [aria-pressed=true] strong{color:var(--accent)}
+#calendarRule{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+@media(max-width:760px){
+  #monthDialog{width:min(465px,100% - 18px);padding:16px;scrollbar-gutter:auto}
+  #monthDialog .guide-heading{margin-bottom:10px}
+  #monthDialog h2{font-size:18px}
+  .month-layout{grid-template-columns:1fr;gap:12px}
+  .month-layout h3{font-size:16px}
+  .month-grid{gap:2px}
+  .month-grid button{min-height:37px}
+  #monthTopics{margin-top:3px}
+}
 /* Workspace after import */
 .loaded .intro,.loaded .folder-art,.loaded #fileSubtitle,.loaded-icon,.mobile-units-toggle{display:none}
 .loaded .upload-card{margin-top:26px;border-radius:var(--radius);padding:0;box-shadow:var(--shadow);border:1px solid var(--line)}
@@ -411,6 +448,9 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
 }
 @media(max-width:480px){
   :root{--gutter:16px}
+  #helpBtn{font-size:0;width:36px;height:38px;gap:0}
+  #helpBtn .glyph{display:block}
+  .header-actions .divider{display:none}
   .intro-inner{padding:27px 3px 133px}
   .intro p{max-width:95%;font-size:14px}
   .panorama::after{background:linear-gradient(180deg,#eff7ff 0%,#eff7ffb8 37%,transparent 69%),linear-gradient(95deg,#f1f8ff70,transparent 70%)}
@@ -440,6 +480,11 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
   .narrative-workspace .report-head h2{font-size:15px}
   #optionsToggle .glyph{display:none}
   .narrative-panel .actions button,.tab{font-size:12px}
+}
+@media(max-width:350px){
+  #calendarBtn{font-size:0;width:36px;gap:0}
+  #calendarBtn .glyph{display:block}
+  #monthDialog{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

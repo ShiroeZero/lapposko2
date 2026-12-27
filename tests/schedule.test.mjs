@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {getScheduleFromExcel,classifyCadence,SCHEDULE_RULES,calendarForDate,weeklyByLevel} from "../schedule.mjs";
+import {getScheduleFromExcel,classifyCadence,SCHEDULE_RULES,calendarForDate,weeklyByLevel,monthPreview} from "../schedule.mjs";
 const report=(day,time="07:00",code="1.9",reportDay=day)=>({"Tanggal kegiatan":day,"Tanggal lapor (WIB)":reportDay+" "+time,"Kode":code});
 const codes=list=>list.map(x=>x.code);
 const generate=(day,options={})=>getScheduleFromExcel(day,[report(day)],options);
@@ -204,4 +204,63 @@ test("full template lists all four themes, while respecting exclusions and Tuesd
  assert.doesNotMatch(wed,/minggu ke-[23]|QW 8\.1|QW 1\.9/);
  const filtered=generate("2026-12-22",{excludedCodes:["1.1","1.2","1.12","1.13"]}).text;
  assert.doesNotMatch(filtered,/PROGRAM MINGGUAN|tidak terdapat batas pelaporan|QW 1\.[12]\b/);
+});
+
+test("month preview includes spillover days, the fifth week and New Year without Excel",()=>{
+ const dec=monthPreview("2026-12-27");
+ assert.equal(dec.next,"2027-01-27");
+ const jan=monthPreview(dec.next);
+ assert.equal(jan.previous,"2026-12-27");
+ assert.equal(jan.days.length,31);
+ assert.equal(jan.offset,4);
+ assert.equal(jan.days[0].week.period,"Desember 2026");
+ assert.equal(jan.days[2].week.theme.code,"3.4");
+ assert.equal(jan.days[3].week.number,1);
+ assert.deepEqual(jan.weeks.map(x=>x.from),["2026-12-28","2027-01-04","2027-01-11","2027-01-18","2027-01-25"]);
+ assert.deepEqual(jan.weeks.map(x=>x.theme.code),["3.4","2.1","1.9","8.1","3.4"]);
+ const march=monthPreview("2027-03-31");
+ assert.equal(march.day.week.number,5);
+ assert.equal(march.day.week.theme,null);
+ assert.equal(monthPreview("2027-04-04").day.week.from,"2027-03-29");
+ assert.equal(monthPreview("2027-04-05").day.week.theme.code,"2.1");
+ assert.equal(monthPreview("2027-12-31").deadline,"Sabtu, 1 Januari 2028");
+});
+
+test("all months stay aligned to activity dates and deadlines across future years",()=>{
+ for(const mode of ["monday","month"]){
+  for(let y=2027;y<=2036;y++){
+   for(let month=0;month<12;month++){
+    const first=new Date(Date.UTC(y,month,1));
+    const r=monthPreview(first.toISOString().slice(0,10),mode);
+    assert.equal(r.days.length,new Date(Date.UTC(y,month+1,0)).getUTCDate());
+    assert.equal(r.offset,(first.getUTCDay()+6)%7);
+    for(const day of r.days){
+     assert.equal(day.week.from,calendarForDate(day.iso,mode).week.from);
+     assert.ok(day.iso>=day.week.from&&day.iso<=day.week.to);
+    }
+    const selected=r.days[14].iso;
+    const preview=monthPreview(selected,mode);
+    const report=generate(selected,{weekMode:mode});
+    assert.equal(preview.day.week.theme?.code,report.calendar.week.theme?.code);
+    assert.equal(preview.deadline,report.deadline);
+    assert.deepEqual(codes([...preview.fixed,...preview.flexible]),codes(report.groups.weekly));
+   }
+  }
+ }
+ assert.equal(monthPreview("2027-01-31").next,"2027-02-28");
+ assert.equal(monthPreview("2028-01-31").next,"2028-02-29");
+ assert.equal(monthPreview("2027-02-29"),null);
+ assert.equal(monthPreview("2027-01-01","invalid"),null);
+});
+
+test("calendar buttons and preview are independent from unit reports",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.ok(html.indexOf('id="calendarBtn"')<html.indexOf('id="results"'));
+ for(const id of ["calendarBtn","browseCalendar","previousMonth","nextMonth","calendarDate","calendarToday"]){
+  assert.ok(html.includes('id="'+id+'"'));
+ }
+ const render=app.slice(app.indexOf("function renderMonth("),app.indexOf("function openMonth("));
+ assert.match(render,/monthPreview\(iso,weekMode.value\)/);
+ assert.doesNotMatch(render,/dateSelect|dataRows|result\.|refresh\(|renderSchedule\(|localStorage/);
 });

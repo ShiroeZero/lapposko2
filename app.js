@@ -1,6 +1,6 @@
-import {createPdfReport} from "./pdf-report.mjs?v=pekan-20261227";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=pekan-20261227";
-import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel} from "./schedule.mjs?v=pekan-20261227";
+import {createPdfReport} from "./pdf-report.mjs?v=kalender-20261227";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=kalender-20261227";
+import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=kalender-20261227";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -287,6 +287,76 @@ function weekTopic(week){
   if(week.excluded)return "Tema dikecualikan dari narasi";
   return week.theme?"QW "+week.theme.code+" · "+week.theme.topic:"Tidak ada tema yang ditetapkan";
 }
+
+// Navigation is local to the preview. It never writes to the Excel date selector.
+const monthDialog=$("monthDialog");
+function renderMonth(iso){
+  const preview=monthPreview(iso,weekMode.value);
+  if(!preview)return;
+  const {day,days,weeks,month,fixed,flexible,deadline}=preview;
+  const today=todayWIB();
+  $("monthName").textContent=month;
+  $("calendarDate").value=day.iso;
+  for(const key of ["previous","next"]){
+    const button=$(key+"Month");
+    button.disabled=!preview[key];
+    button.value=preview[key]||"";
+  }
+  $("monthDays").replaceChildren(...days.map((date,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.value=date.iso;
+    button.textContent=date.number;
+    button.setAttribute("aria-label",date.label);
+    button.setAttribute("aria-pressed",String(date===day));
+    if(date.iso===today)button.setAttribute("aria-current","date");
+    if(date.week===day.week)button.className="in-week";
+    if(!index)button.style.gridColumnStart=preview.offset+1;
+    return button;
+  }));
+  $("monthTopics").replaceChildren(...weeks.map(week=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.value=week.firstInMonth;
+    button.setAttribute("aria-pressed",String(week===day.week));
+    const label=document.createElement("strong");
+    label.textContent=(week.period===month?"":"Lanjutan · ")+"Minggu ke-"+week.number+" · "+week.label;
+    button.append(label,weekTopic(week));
+    return button;
+  }));
+  $("calendarDay").textContent=day.label;
+  $("selectedWeek").textContent="Minggu ke-"+day.week.number+
+    (day.week.period===month?"":" periode "+day.week.period)+" · "+weekTopic(day.week);
+  $("calendarFixed").textContent=fixed.length
+    ?fixed.map(rule=>"QW "+rule.code+" "+rule.activity).join(" · ")
+    :"Tidak ada kegiatan mingguan dengan hari tetap.";
+  $("calendarDue").textContent="Batas H+1 jatuh pada "+deadline+".";
+  const flexibleCodes=flexible.map(rule=>"QW "+rule.code).join(" dan ");
+  $("calendarRule").textContent=flexibleCodes+" dilaksanakan sekali seminggu dengan hari menyesuaikan. "+
+    "Minggu pertama dihitung mulai "+(weekMode.value==="monday"?"Senin pertama":"tanggal 1")+
+    " tiap bulan. Cocokkan tema dengan Posko. Kalender umum ini tidak mengubah laporan Excel.";
+}
+function openMonth(iso){
+  renderMonth(iso);
+  monthDialog.showModal();
+  monthDialog.scrollTop=0;
+}
+$("calendarBtn").addEventListener("click",()=>openMonth(todayWIB()));
+$("browseCalendar").addEventListener("click",()=>openMonth(result.date==="all"?result.dates.at(-1):result.date));
+$("closeMonth").addEventListener("click",()=>monthDialog.close());
+$("calendarToday").addEventListener("click",()=>renderMonth(todayWIB()));
+$("calendarDate").addEventListener("change",e=>{
+  if(e.target.validity.valid&&e.target.value)renderMonth(e.target.value);
+  else e.target.value=$("monthDays").querySelector('[aria-pressed="true"]').value;
+});
+for(const id of ["previousMonth","nextMonth"])$(id).addEventListener("click",e=>renderMonth(e.currentTarget.value));
+for(const id of ["monthDays","monthTopics"])$(id).addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(!button)return;
+  renderMonth(button.value);
+  $(id).querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+
 function renderCalendar(schedule){
   const calendar=schedule.calendar;
   $("weekCalendar").hidden=!calendar;

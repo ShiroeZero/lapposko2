@@ -26,15 +26,16 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=pekan-20261227">
+  <link rel="stylesheet" href="./style.css?v=kalender-20261227">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=pekan-20261227"></script>
+  <script type="module" src="./app.js?v=kalender-20261227"></script>
 </head>
 <body>
 <div class="shell">
   <header class="topbar"><div class="bar-inner wrap">
     <div class="brand"><div class="brand-icon"><img src="./icons/favicon.svg?v=brand-20261212" alt="" width="40" height="40"></div><div><strong>LAPHAR <span>QW</span></strong><small>Polda Jawa Timur</small></div></div>
     <div class="header-actions">
+      <button id="calendarBtn" class="help" type="button" aria-haspopup="dialog" aria-controls="monthDialog" aria-label="Kalender Quick Wins" title="Kalender Quick Wins"><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>Kalender</button>
       <button id="helpBtn" class="help" type="button" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.8C9 3.9 5 3.9 2 4.9v14c3-1 7-1 10 .9 3-1.9 7-1.9 10-.9v-14c-3-1-7-1-10 .9Zm0 0v14"/></svg>Panduan</button>
       <span class="divider" aria-hidden="true"></span>
       <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Aktifkan mode malam" title="Aktifkan mode malam"><span class="theme-symbol" aria-hidden="true"><svg class="theme-glyph" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z"/></svg></span><span class="theme-label">Mode malam</span></button>
@@ -160,6 +161,7 @@
                 <label for="separateEvents"><input type="checkbox" id="separateEvents" checked> Pisahkan kegiatan insidental</label>
               </div>
               <p id="weekHelp"></p>
+              <button id="browseCalendar" type="button" aria-haspopup="dialog" aria-controls="monthDialog">Lihat kalender bulanan <span aria-hidden="true">→</span></button>
               <ol id="weekList" aria-label="Tema tiap minggu"></ol>
               <h4>Subkode mingguan per jenjang</h4>
               <dl id="weeklyLevels"></dl>
@@ -215,11 +217,45 @@
   </main>
   <footer>© LAPHAR Quick Wins <span>·</span> Polda Jawa Timur</footer>
 </div>
+<dialog id="monthDialog" aria-labelledby="calendarTitle">
+  <div class="guide-heading">
+    <h2 id="calendarTitle">Kalender Quick Wins</h2>
+    <button type="button" id="closeMonth" aria-label="Tutup kalender" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="month-layout">
+    <section aria-labelledby="monthName">
+      <div class="month-nav">
+        <button type="button" id="previousMonth" aria-label="Bulan sebelumnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <h3 id="monthName" aria-live="polite"></h3>
+        <button type="button" id="nextMonth" aria-label="Bulan berikutnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="month-grid day-names" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+      <div class="month-grid" id="monthDays" role="group" aria-label="Pilih tanggal"></div>
+      <div class="date-tools">
+        <button id="calendarToday" type="button">Hari ini</button>
+        <input id="calendarDate" type="date" aria-label="Lompat ke tanggal" min="1000-01-01" max="9999-12-31">
+      </div>
+      <div class="day-detail" aria-live="polite">
+        <strong id="calendarDay"></strong>
+        <p id="selectedWeek"></p>
+        <p id="calendarFixed"></p>
+        <p id="calendarDue"></p>
+      </div>
+    </section>
+    <section class="month-topics" aria-labelledby="topicsTitle">
+      <h3 id="topicsTitle">Tema pekan</h3>
+      <div id="monthTopics"></div>
+    </section>
+  </div>
+  <p id="calendarRule"></p>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="guide-heading"><h2 id="guideTitle">Panduan</h2>
     <button type="button" id="closeGuide" aria-label="Tutup panduan" autofocus><svg aria-hidden="true" class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
   </div>
   <div id="guideSteps">
+    <h3>Kalender bulanan</h3>
+    <p>Buka Kalender di bagian atas halaman untuk meninjau bulan mana pun tanpa Excel. Pilih tanggal untuk melihat kegiatan mingguan dan batas H+1. Pilihan ini tidak mengubah laporan atau narasi.</p>
     <h3><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Unggah rekap</h3>
     <p>Pilih file Excel dari Posko. Untuk melihat hasil terbaru, pilih kembali file yang sudah diperbarui.</p>
     <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 15V9m5 6V5m5 10v-4"/></svg>Periksa hasil</h3>

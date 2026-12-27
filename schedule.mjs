@@ -161,6 +161,43 @@ function clock(value){
 
 const dayLabel=date=>DAYS[date.getUTCDay()]+", "+longDate.format(date);
 function nextDay(date){const next=new Date(date);next.setUTCDate(next.getUTCDate()+1);return next;}
+export function todayWIB(){
+  return new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta"}).format(new Date());
+}
+
+// Kalender umum memakai bulan kalender, termasuk pekan dari periode sebelumnya
+// pada awal bulan. Tidak ada baris Excel atau pembanding satuan di pratinjau ini.
+export function monthPreview(dateISO,mode="monday"){
+  const selected=isoDate(dateISO);
+  if(!selected||!["monday","month"].includes(mode))return null;
+  const year=selected.getUTCFullYear(),month=selected.getUTCMonth();
+  const start=new Date(Date.UTC(year,month,1));
+  const last=new Date(Date.UTC(year,month+1,0));
+  const shifted=offset=>{
+    const maxDay=new Date(Date.UTC(year,month+offset+1,0)).getUTCDate();
+    const target=new Date(Date.UTC(year,month+offset,Math.min(selected.getUTCDate(),maxDay)));
+    return target.getUTCFullYear()>=1000&&target.getUTCFullYear()<=9999?toISO(target):null;
+  };
+  const days=[],weeks=[],excluded=new Set();
+  let current;
+  for(let date=start;date<=last;date=nextDay(date)){
+    const iso=toISO(date);
+    if(!current||iso>current.to){
+      const {week,period}=themeCalendar(iso,mode,excluded);
+      current={...week,period,firstInMonth:iso};
+      weeks.push(current);
+    }
+    days.push({iso,number:date.getUTCDate(),label:dayLabel(date),week:current});
+  }
+  const day=days[selected.getUTCDate()-1];
+  const rules=rulesForDates([day.iso]);
+  return {
+    month:monthYear.format(start),offset:(start.getUTCDay()+6)%7,days,weeks,day,
+    previous:shifted(-1),next:shifted(1),deadline:dayLabel(nextDay(selected)),
+    fixed:rules.filter(rule=>rule.type==="fixed_weekly"),
+    flexible:rules.filter(rule=>rule.type==="flexible_weekly")
+  };
+}
 function latestReport(rows){
   return rows.map(row=>field(row,["Tanggal lapor (WIB)","Tanggal lapor","Waktu lapor"]))
     .map(value=>({date:validDate(value),time:clock(value)}))
@@ -247,7 +284,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const day=DAYS[date.getUTCDay()];
   const total=weekly.length+daily.length+monthly.length+event.length;
   const next=nextDay(date),deadline=dayLabel(next),dueDay=DAYS[next.getUTCDay()];
-  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta"}).format(new Date())===dateISO;
+  const today=todayWIB()===dateISO;
   const themes=!calendar||options.themeMode==="none"?[]:options.themeMode==="all"?calendar.weeks:[calendar.week];
   const separateEvents=options.separateEvents!==false;
   const reminders=separateEvents?daily:[...daily,...event];
