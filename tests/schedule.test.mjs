@@ -32,7 +32,7 @@ test("weekly schedule and deadline correct for each of seven weekdays; non-fixed
  }
 });
 test("Friday reporting groups include incident-driven activities without extra NIHIL paragraph",()=>{
- const r=generate("2026-12-18",{separateEvents:false});
+ const r=generate("2026-12-18");
  assert.equal(r.deadline,"Sabtu, 19 Desember 2026");
  assert.match(r.text,/paling lambat H\+1 setelah pelaksanaan/);
  assert.match(r.text,/Green Policing \(Jumat pagi\)/);
@@ -91,9 +91,9 @@ test("schedule remains integrated with three tabs and shared filter",()=>{
 });
 
 
-test("daily reporting includes all 27 insidental activities on all seven days",()=>{
+test("all 27 event codes are included in daily reporting on all seven days",()=>{
  for(let i=13;i<=19;i++){
- const r=generate("2026-12-"+i,{separateEvents:false});assert.equal(r.dailyReportingCount,30);
+ const r=generate("2026-12-"+i);assert.equal(r.dailyReportingCount,30);
  const daily=r.text.split("*PROGRAM HARIAN*")[1].split("*PROGRAM BULANAN*")[0];
  for(const code of ["1.9","1.10","1.11",...expectedEvents])assert.ok(daily.includes("QW "+code+" "));
  }
@@ -139,25 +139,25 @@ test("four themes match Monday–Sunday windows, including New Year and a fifth 
  }
  assert.equal(generate("2027-01-02").calendar.week.label,"28 Desember 2026–3 Januari 2027");
 });
-test("Sunday template separates Saturday H+1, flexible, monthly, daily and all 27 event codes",()=>{
+test("Sunday template keeps Saturday H+1 and all 30 daily reminders in their proper sections",()=>{
  const r=generate("2026-12-27");
  assert.equal(r.deadline,"Senin, 28 Desember 2026");
  assert.deepEqual(codes(r.groups.weekly),["1.8","1.12","1.13"]);
  const sections=r.text.split(/\*PROGRAM [^*]+\*|\*ATENSI BATAS PELAPORAN[^*]*\*/);
- const [,weekly,daily,monthly,event,attention]=sections;
+ const [,weekly,daily,monthly,attention]=sections;
  const listed=part=>Array.from(part.matchAll(/^\d+\. QW ([\d.]+) /gm),m=>m[1]);
- assert.equal(sections.length,6);
+ assert.equal(sections.length,5);
  assert.deepEqual(listed(weekly),["1.8","1.12","1.13"]);
- assert.deepEqual(listed(daily),["1.9","1.10","1.11"]);
+ assert.deepEqual(listed(daily),["1.9","1.10","1.11",...expectedEvents]);
  assert.deepEqual(listed(monthly),["1.14"]);
- assert.deepEqual(listed(event),expectedEvents);
+ assert.doesNotMatch(r.text,/SETIAP ADA KEGIATAN|Dilaporkan setiap kali kegiatan dilaksanakan|NIHIL/);
  assert.match(weekly,/Minggu kasih, paling lambat Senin/);
- assert.match(event,/QW 8\.1 .*tema minggu ke-3, 21–27 Desember 2026/);
+ assert.match(daily,/QW 8\.1 .*tema minggu ke-3, 21–27 Desember 2026/);
  assert.match(attention,/Sabtu.*berakhir .*Minggu/);
  assert.match(attention,/QW 1\.7 Subuh keliling/);
  assert.match(attention,/QW 1\.9, QW 1\.10 \(pagi dan malam\), QW 1\.11/);
  assert.doesNotMatch(weekly,/1\.7 /);
- assert.equal(r.dailyReportingCount,3);
+ assert.equal(r.dailyReportingCount,30);
 });
 test("previous-day reminders do not treat Tuesday as a scheduled activity or cross day boundaries",()=>{
  const expected=[["1.7"],["1.8"],["1.1","1.2"],[],["1.4"],["1.3"],["1.5","1.6"]];
@@ -263,4 +263,26 @@ test("calendar buttons and preview are independent from unit reports",()=>{
  const render=app.slice(app.indexOf("function renderMonth("),app.indexOf("function openMonth("));
  assert.match(render,/monthPreview\(iso,weekMode.value\)/);
  assert.doesNotMatch(render,/dateSelect|dataRows|result\.|refresh\(|renderSchedule\(|localStorage/);
+});
+
+test("old split preferences cannot revive an event section, even with filters or a fifth week",()=>{
+ for(const themeMode of ["active","none","all"]){
+  for(const date of ["2026-12-27","2027-01-01","2027-03-30"]){
+   const excludedCodes=["1.10","4.1","8.1"];
+   const r=generate(date,{themeMode,excludedCodes,separateEvents:true});
+   assert.equal(r.text,generate(date,{themeMode,excludedCodes}).text);
+   assert.equal(r.dailyReportingCount,27);
+   assert.doesNotMatch(r.text,/SETIAP ADA KEGIATAN|Dilaporkan setiap kali|NIHIL|QW (?:1\.10|4\.1|8\.1)\b/);
+   const daily=r.text.split("*PROGRAM HARIAN*")[1].split("*PROGRAM BULANAN*")[0];
+   const items=[...daily.matchAll(/^(\d+)\. QW ([\d.]+) /gm)];
+   assert.deepEqual(items.map(m=>m[2]),["1.9","1.11",...expectedEvents.filter(x=>!excludedCodes.includes(x))]);
+   assert.deepEqual(items.map(m=>Number(m[1])),Array.from({length:27},(_,i)=>i+1));
+  }
+ }
+ const onlyEvent=generate("2026-12-27",{excludedCodes:codes(SCHEDULE_RULES).filter(c=>c!=="6.3")});
+ assert.match(onlyEvent.text,/\*PROGRAM HARIAN\*\n\n1\. QW 6\.3 /);
+ assert.doesNotMatch(onlyEvent.text,/PROGRAM MINGGUAN|PROGRAM BULANAN|PROGRAM SETIAP/);
+ for(const file of ["index.html","app.js"]){
+  assert.doesNotMatch(readFileSync(new URL("../"+file,import.meta.url),"utf8"),/separateEvents|Pisahkan kegiatan insidental/);
+ }
 });

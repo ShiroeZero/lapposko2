@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=kalender-20261227">
+  <link rel="stylesheet" href="./style.css?v=harian-20261227">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=kalender-20261227"></script>
+  <script type="module" src="./app.js?v=harian-20261227"></script>
 </head>
 <body>
 <div class="shell">
@@ -158,7 +158,6 @@
                   <option value="all">Semua pekan</option>
                   <option value="none">Tanpa tema</option>
                 </select>
-                <label for="separateEvents"><input type="checkbox" id="separateEvents" checked> Pisahkan kegiatan insidental</label>
               </div>
               <p id="weekHelp"></p>
               <button id="browseCalendar" type="button" aria-haspopup="dialog" aria-controls="monthDialog">Lihat kalender bulanan <span aria-hidden="true">→</span></button>
@@ -262,7 +261,8 @@
     <p>Pilih tanggal kegiatan. Buka Ringkasan untuk melihat jumlah laporan atau Status satuan untuk mencari satuan dan mengunduh CSV.</p>
     <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 3 21V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6Zm3-10h8m-8 4h5"/></svg>Siapkan pengingat</h3>
     <p>Di menu Narasi, pilih Jadwal, Satker Polda, atau Polres / Polsek. Gunakan Atur isi untuk mengecualikan subkode atau menyembunyikan Polsek. Salin teks atau unduh laporan PDF untuk seluruh wilayah.</p>
-    <p>Buka Kalender di tab Jadwal untuk melihat tema pekan dan subkode mingguan per jenjang. Aplikasi menghitung pekan dari tanggal kegiatan. Cocokkan awal minggu pertama dengan dashboard Posko. Pilih tema pekan aktif, semua pekan, atau tanpa tema. Nonaktifkan “Pisahkan kegiatan insidental” untuk menggabungkannya ke program harian. Minggu kelima tidak memiliki tema di dokumen jadwal.</p>
+    <p>Program Harian memuat QW 1.9–1.11 dan seluruh subkode QW 2–8. Sebelum pengecualian, ada 30 pengingat harian.</p>
+    <p>Buka Kalender di tab Jadwal untuk melihat tema pekan dan subkode mingguan per jenjang. Aplikasi menghitung pekan dari tanggal kegiatan. Cocokkan awal minggu pertama dengan dashboard Posko. Pilih tema pekan aktif, semua pekan, atau tanpa tema. Minggu kelima tidak memiliki tema di dokumen jadwal.</p>
   </div>
   <div id="formatGuide">
     <h3><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>Format Excel</h3>

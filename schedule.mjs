@@ -286,8 +286,8 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const next=nextDay(date),deadline=dayLabel(next),dueDay=DAYS[next.getUTCDay()];
   const today=todayWIB()===dateISO;
   const themes=!calendar||options.themeMode==="none"?[]:options.themeMode==="all"?calendar.weeks:[calendar.week];
-  const separateEvents=options.separateEvents!==false;
-  const reminders=separateEvents?daily:[...daily,...event];
+  // QW 2–8 selalu masuk pengingat harian tanpa menebak tanggal pelaksanaannya.
+  const reminders=[...daily,...event];
   const timestamp=reported?"berdasarkan data pelaporan Quick Wins hingga "+
     (reported.date===dateISO?"":dayLabel(isoDate(reported.date))+" ")+"pukul "+reported.time+" WIB, ":"";
   const noFixed=date.getUTCDay()===2?(today?"Hari ini":"Hari Selasa")+" tidak ada kegiatan mingguan dengan hari tetap.":"";
@@ -297,8 +297,6 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
     formatGroup(weekly,"PROGRAM MINGGUAN",themes,dueDay,noFixed),
     formatGroup(reminders,"PROGRAM HARIAN",themes,dueDay),
     formatGroup(monthly,"PROGRAM BULANAN",themes,dueDay),
-    separateEvents?formatGroup(event,"PROGRAM SETIAP ADA KEGIATAN",themes,dueDay,
-      "Dilaporkan setiap kali kegiatan dilaksanakan, paling lambat H+1:"):"",
     deadlineReminder(date,excluded,groups,today)
   ].filter(Boolean);
   sections.push("Mohon kiranya masing-masing satuan dapat melengkapi pelaporan Quick Wins sesuai jadwal dan batas waktu yang telah ditentukan. Tanggal kegiatan pada dashboard agar diisi sesuai tanggal pelaksanaan kegiatan, bukan tanggal pengiriman laporan. Terima kasih, Komandan.");

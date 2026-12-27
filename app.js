@@ -1,6 +1,6 @@
-import {createPdfReport} from "./pdf-report.mjs?v=kalender-20261227";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=kalender-20261227";
-import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=kalender-20261227";
+import {createPdfReport} from "./pdf-report.mjs?v=harian-20261227";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=harian-20261227";
+import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=harian-20261227";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -271,15 +271,14 @@ function renderList(){
 }
 // Save only the operator's calendar preferences, never Excel contents.
 const calendarKey="laphar-week-settings";
-const weekMode=$("weekMode"),themeMode=$("themeMode"),separateEvents=$("separateEvents");
+const weekMode=$("weekMode"),themeMode=$("themeMode");
 try{
   const saved=JSON.parse(localStorage.getItem(calendarKey));
   weekMode.value=saved?.mode==="month"?"month":"monday";
   themeMode.value=["all","none"].includes(saved?.themeMode)?saved.themeMode:"active";
-  separateEvents.checked=saved?.separateEvents!==false;
 }catch{/* Local preferences are optional. */}
-for(const control of [weekMode,themeMode,separateEvents])control.addEventListener("change",()=>{
-  try{localStorage.setItem(calendarKey,JSON.stringify({mode:weekMode.value,themeMode:themeMode.value,separateEvents:separateEvents.checked}));}catch{}
+for(const control of [weekMode,themeMode])control.addEventListener("change",()=>{
+  try{localStorage.setItem(calendarKey,JSON.stringify({mode:weekMode.value,themeMode:themeMode.value}));}catch{}
   renderSchedule();
 });
 
@@ -394,7 +393,7 @@ function renderSchedule(){
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
   const schedule=getScheduleFromExcel(day,dataRows,{
-    excludedCodes:excludedNarrativeCodes,weekMode:weekMode.value,themeMode:themeMode.value,separateEvents:separateEvents.checked
+    excludedCodes:excludedNarrativeCodes,weekMode:weekMode.value,themeMode:themeMode.value
   });
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
@@ -403,7 +402,7 @@ function renderSchedule(){
   $("scheduleScope").textContent=schedule.supported
     ? fixed+" kegiatan khusus hari "+schedule.day+" · "+(schedule.weeklyCount-fixed)+" mingguan fleksibel · "+
       schedule.dailyReportingCount+" pengingat harian · "+schedule.monthlyCount+" bulanan · "+
-      (separateEvents.checked?schedule.eventCount+" insidental · ":"")+"Batas H+1 pada "+schedule.deadline+
+      "Batas H+1 pada "+schedule.deadline+
       ". Acuan jadwal Posko 10 Desember 2026."
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
