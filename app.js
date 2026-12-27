@@ -1,5 +1,5 @@
 import {createPdfReport} from "./pdf-report.mjs?v=pdf-status-20261221";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=polda-historical-20261218";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=narrative-options-20261227";
 import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
 
 const $=id=>document.getElementById(id);
@@ -81,6 +81,7 @@ let statusVisibleLimit=40;
 // Opsi bersifat lokal untuk teks narasi; hasil analisis dan data Excel tidak berubah.
 const excludedNarrativeCodes=new Set();
 let hidePolsekInNarrative=false;
+let showAbsenceNote=true;
 const QW_GROUP_COUNTS=[14,4,4,4,4,3,4,4];
 const QW_ACTIVITY_LABELS=Object.fromEntries(SCHEDULE_RULES.map(x=>[x.code,x.activity]));
 function setupNarrativeOptions(){
@@ -117,6 +118,7 @@ function setupNarrativeOptions(){
     list.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=false;});
     updateNarrativeOptionCount();if(result){renderSchedule();renderNarrative();}
   });
+  $("showAbsenceNote").addEventListener("change",event=>{showAbsenceNote=event.target.checked;if(result)renderNarrative();});
   $("hidePolsekNarrative").addEventListener("change",event=>{
     hidePolsekInNarrative=event.target.checked;
     updateNarrativeOptionCount();
@@ -286,6 +288,7 @@ function renderSchedule(){
   $("scheduleNarrative").hidden=!schedule.supported||!schedule.text;
   $("copyScheduleBtn").disabled=!schedule.supported||!schedule.text;
   $("downloadScheduleBtn").disabled=!schedule.supported||!schedule.text;
+  $("waScheduleBtn").disabled=!schedule.supported||!schedule.text;
   $("copyScheduleBtn").textContent="Salin Narasi Jadwal";
 }
 
@@ -305,7 +308,7 @@ function renderNarrative(){
   if(isSchedule)return;
   $("reportTitle").textContent=isPolres?(hidePolsekInNarrative?"Pengingat Polres jajaran":"Pengingat Polres dan Polsek jajaran"):"Pengingat tingkat Polda";
   $("polresFilterRow").hidden=!isPolres;
-  const options={excludedCodes:excludedNarrativeCodes,hidePolsek:hidePolsekInNarrative};
+  const options={excludedCodes:excludedNarrativeCodes,hidePolsek:hidePolsekInNarrative,showAbsenceNote};
   const narrative=isPolres?generatePolres(result,selectedPolres,options):generatePolda(result,options);
   $("narrative").hidden=false;
   $("narrative").value=narrative;
@@ -313,6 +316,7 @@ function renderNarrative(){
   $("copyBtn").textContent="Salin Narasi";
   $("copyBtn").disabled=!narrative;
   $("downloadBtn").disabled=!narrative;
+  $("waNarrativeBtn").disabled=!narrative;
 }
 
 function collectStatusUnits(){
@@ -564,3 +568,13 @@ $("downloadPdfBtn").addEventListener("click",()=>{
     notice("Laporan PDF ("+pdf.pages+" halaman) siap diunduh.","success");
   }catch(error){notice("PDF tidak dapat dibuat: "+error.message,"error");}
 });
+
+for(const [button,area] of [["waScheduleBtn","scheduleNarrative"],["waNarrativeBtn","narrative"]]){
+  $(button).addEventListener("click",async()=>{
+    const text=$(area).value;if(!text)return;
+    if(navigator.share){try{await navigator.share({text});return;}catch(e){if(e.name==="AbortError")return;}}
+    const url="https://wa.me/?text="+encodeURIComponent(text);
+    if(url.length>8000){try{await navigator.clipboard.writeText(text);notice("Narasi panjang disalin. Tempel di WhatsApp.","success");window.location.href="https://wa.me/";}catch{$(area).focus();$(area).select();notice("Narasi panjang. Salin teks lalu tempel di WhatsApp.","error");}return;}
+    window.open(url,"_blank","noopener,noreferrer");
+  });
+}
