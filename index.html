@@ -28,7 +28,7 @@
   <link rel="preload" href="./assets/suramadu.webp" as="image">
   <link rel="stylesheet" href="./style.css?v=suramadu-20261221">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=pdf-status-20261221"></script>
+  <script type="module" src="./app.js?v=narrative-options-20261227"></script>
 </head>
 <body>
 <div class="shell">
@@ -118,6 +118,7 @@
             <div id="hidePolsekRow" class="narrative-polsek-toggle">
               <label for="hidePolsekNarrative"><input id="hidePolsekNarrative" type="checkbox"><span><strong>Sembunyikan Polsek</strong><small>Pengingat wilayah dan PDF tetap memuat Polres.</small></span></label>
             </div>
+            <div class="narrative-polsek-toggle"><label for="showAbsenceNote"><input id="showAbsenceNote" type="checkbox" checked><span><strong>Tampilkan keterangan belum ada laporan sama sekali</strong><small>Hanya berlaku untuk narasi. PDF tetap menampilkan keterangan.</small></span></label></div>
             <details class="narrative-code-picker" id="narrativeCodePicker">
               <summary><span><strong>Kecualikan subkode</strong><small>Berlaku untuk semua narasi dan laporan PDF.</small></span><span id="narrativeFilterCount" class="narrative-filter-count">0 dari 41 dikecualikan</span></summary>
               <div class="narrative-code-content">
@@ -141,6 +142,7 @@
           <textarea id="scheduleNarrative" readonly spellcheck="false" aria-label="Narasi jadwal kegiatan Quick Wins"></textarea>
           <div class="actions">
             <button id="copyScheduleBtn" class="primary" type="button">Salin Narasi Jadwal</button>
+            <button id="waScheduleBtn" class="secondary" type="button" disabled>Kirim ke WhatsApp</button>
             <button id="downloadScheduleBtn" class="secondary" type="button">Unduh .txt</button>
           </div>
           <p class="caption" id="scheduleScope">Jadwal mingguan, harian (termasuk kegiatan insidental/NIHIL), dan bulanan; batas pelaporan kegiatan H+1.</p>
@@ -156,7 +158,7 @@
 
           
           <textarea id="narrative" readonly spellcheck="false" aria-label="Narasi yang dihasilkan"></textarea>
-          <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
+          <div class="actions"><button id="copyBtn" class="primary" type="button">Salin Narasi</button><button id="waNarrativeBtn" class="secondary" type="button" disabled>Kirim ke WhatsApp</button><button id="downloadBtn" class="secondary" type="button">Unduh .txt</button></div>
           <p class="caption">Kode dalam kurung belum tercatat pada satuan terkait pada tanggal terpilih berdasarkan pembanding sesuai jenjang. Pastikan kembali kewenangan satuan, kelengkapan file dan periode pelaporan sebelum dikirim.</p>
         </article>
         <button id="mobileUnitsToggle" type="button" aria-expanded="false" aria-controls="unitsPanel" class="mobile-units-toggle"><span>Daftar satuan</span><span class="mobile-units-arrow" aria-hidden="true">⌄</span></button>
