@@ -1,6 +1,6 @@
-import {createPdfReport} from "./pdf-report.mjs?v=pdf-status-20261221";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=narrative-options-20261227";
-import {getScheduleFromExcel,SCHEDULE_RULES} from "./schedule.mjs?v=unit-checklist-20261218";
+import {createPdfReport} from "./pdf-report.mjs?v=pekan-20261227";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=pekan-20261227";
+import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel} from "./schedule.mjs?v=pekan-20261227";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -269,17 +269,72 @@ function renderList(){
     list.appendChild(empty);
   }
 }
+// Save only the operator's calendar preferences, never Excel contents.
+const calendarKey="laphar-week-settings";
+const weekMode=$("weekMode"),themeMode=$("themeMode"),separateEvents=$("separateEvents");
+try{
+  const saved=JSON.parse(localStorage.getItem(calendarKey));
+  weekMode.value=saved?.mode==="month"?"month":"monday";
+  themeMode.value=["all","none"].includes(saved?.themeMode)?saved.themeMode:"active";
+  separateEvents.checked=saved?.separateEvents!==false;
+}catch{/* Local preferences are optional. */}
+for(const control of [weekMode,themeMode,separateEvents])control.addEventListener("change",()=>{
+  try{localStorage.setItem(calendarKey,JSON.stringify({mode:weekMode.value,themeMode:themeMode.value,separateEvents:separateEvents.checked}));}catch{}
+  renderSchedule();
+});
+
+function weekTopic(week){
+  if(week.excluded)return "Tema dikecualikan dari narasi";
+  return week.theme?"QW "+week.theme.code+" · "+week.theme.topic:"Tidak ada tema yang ditetapkan";
+}
+function renderCalendar(schedule){
+  const calendar=schedule.calendar;
+  $("weekCalendar").hidden=!calendar;
+  if(!calendar)return;
+  const {week,weeks,mode}=calendar;
+  $("weekRange").textContent="Minggu ke-"+week.number+" · "+week.label;
+  $("weekTopic").textContent=weekTopic(week)+(week.theme&&themeMode.value==="none"?" (tidak disertakan)":"");
+  $("weekHelp").textContent=(mode==="monday"
+    ?"Pekan berlangsung Senin–Minggu. Tanggal sebelum Senin pertama masuk periode sebelumnya."
+    :"Pekan dimulai tanggal 1, 8, 15, 22, dan 29 bila ada.")+
+    " Kalender dihitung di perangkat. Cocokkan dengan jadwal tema di Posko.";
+  $("weekList").replaceChildren(...weeks.map(item=>{
+    const li=document.createElement("li");
+    if(item===week)li.setAttribute("aria-current","date");
+    const title=document.createElement("strong"),dates=document.createElement("span");
+    title.textContent="Minggu ke-"+item.number;
+    dates.textContent=item.label;
+    li.append(title,dates,weekTopic(item));
+    return li;
+  }));
+  const levels=weeklyByLevel(schedule.groups.weekly,scheduleComparisons);
+  $("weeklyLevels").replaceChildren(...["Polda","Polres","Polsek"].map(label=>{
+    const row=document.createElement("div"),title=document.createElement("dt"),codes=document.createElement("dd");
+    title.textContent=label;
+    codes.textContent=levels[label.toLowerCase()].map(code=>"QW "+code).join(" · ")||"Tidak ada kode pembanding";
+    row.append(title,codes);
+    return row;
+  }));
+}
+
+let scheduleComparisons={};
 function renderSchedule(){
   if(!result)return;
   // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
-  const schedule=getScheduleFromExcel(day,dataRows,{excludedCodes:excludedNarrativeCodes});
+  const schedule=getScheduleFromExcel(day,dataRows,{
+    excludedCodes:excludedNarrativeCodes,weekMode:weekMode.value,themeMode:themeMode.value,separateEvents:separateEvents.checked
+  });
   const isAll=result.date==="all"&&result.dates.length>1;
   $("scheduleMeta").textContent="Tanggal kegiatan: "+day+(isAll?" (tanggal terbaru dalam Excel)":"");
+  renderCalendar(schedule);
+  const fixed=schedule.groups?.weekly.filter(rule=>rule.type==="fixed_weekly").length||0;
   $("scheduleScope").textContent=schedule.supported
-    ? schedule.weeklyCount+" kegiatan mingguan untuk hari "+schedule.day+" · "+
-      schedule.dailyReportingCount+" pengingat harian ("+schedule.dailyCount+" terjadwal, "+schedule.eventCount+" sesuai kegiatan/NIHIL) · "+schedule.monthlyCount+" bulanan · Batas H+1 kegiatan: "+schedule.deadline
+    ? fixed+" kegiatan khusus hari "+schedule.day+" · "+(schedule.weeklyCount-fixed)+" mingguan fleksibel · "+
+      schedule.dailyReportingCount+" pengingat harian · "+schedule.monthlyCount+" bulanan · "+
+      (separateEvents.checked?schedule.eventCount+" insidental · ":"")+"Batas H+1 pada "+schedule.deadline+
+      ". Acuan jadwal Posko 10 Desember 2026."
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;
@@ -417,6 +472,10 @@ function refresh(date="all"){
   if(!dataRows.length)return;
   try{
     result=analyze({dataRows,rosterRows,summaryRows,date,comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES});
+    // The schedule uses only the latest activity date even in the all-dates view.
+    scheduleComparisons=result.date==="all"&&result.dates.length>1
+      ?analyze({dataRows,date:result.dates.at(-1),comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES}).comparisonCodes
+      :result.comparisonCodes;
     $("comparisonHint").textContent="Pembanding Polda: "+result.comparisonCodes.polda.length+" kode sesuai riwayat Polda sendiri (12, 13, 15 Desember) dan data terpilih. Polres: "+result.observedCodes.polres.length+" kode; Polsek: "+result.observedCodes.polsek.length+" kode, masing-masing dari jenjang sendiri. Acuan Polda masih sementara, bukan daftar kewajiban resmi. Mingguan fleksibel dan bulanan belum dinilai berdasarkan periode penuh.";
     $("results").hidden=false;$("emptyState").hidden=true;
     document.body.classList.add("loaded");
@@ -434,6 +493,7 @@ function refresh(date="all"){
 }
 const originalTitle=$("fileTitle").textContent;
 function resetReport(){
+  scheduleComparisons={};
   dataRows=[];rosterRows=[];summaryRows=[];result=null;fileName="";
   document.body.classList.remove("loaded");
   $("results").hidden=true;$("emptyState").hidden=false;

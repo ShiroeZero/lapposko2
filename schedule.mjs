@@ -2,51 +2,51 @@
 // dokumen merujuk jadwal Posko 10/12/2026. Jadwal berbeda dari status realisasi.
 // H+1 tanggal kegiatan, jam batas tidak tercantum; tema pekan bukan jadwal eksklusif.
 // Tidak menyimpulkan kewajiban/kelengkapan satuan dari kode yang tidak muncul.
-// Kelas pelaksanaan tetap 4; QW2–8 masuk pengingat PELAPORAN harian dengan NIHIL bila tidak ada kegiatan, sesuai arahan operator 18/12.
+// QW2–8 tetap tersedia setiap hari. Pengelompokan narasi tidak mengubah data satuan.
 const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const clean=value=>String(value??"").trim().replace(/\s+/g," ");
 export const SCHEDULE_RULES=Object.freeze([
-  ["1.1","Gatur Pagi (Pengaturan Lalu Lintas Senin Pagi)","fixed_weekly",1,"Senin pagi"],
-  ["1.2","Polisi Peduli Pendidikan (Polidik)","fixed_weekly",1,"Senin"],
-  ["1.3","Polisi Peduli Pengangguran (Poliran)","fixed_weekly",4,"Kamis"],
-  ["1.4","Kumpul Bersama Masyarakat","fixed_weekly",3,"Rabu"],
+  ["1.1","Gatur pagi (pengaturan lalu lintas Senin pagi)","fixed_weekly",1,"Senin pagi"],
+  ["1.2","Polisi peduli pendidikan (Polidik)","fixed_weekly",1,"Senin"],
+  ["1.3","Polisi peduli pengangguran (Poliran)","fixed_weekly",4,"Kamis"],
+  ["1.4","Kumpul bersama masyarakat","fixed_weekly",3,"Rabu"],
   ["1.5","Green Policing","fixed_weekly",5,"Jumat pagi"],
-  ["1.6","Jumat Keliling (Jumling)","fixed_weekly",5,"Jumat"],
-  ["1.7","Subuh Keliling (Suling)","fixed_weekly",6,"Sabtu subuh"],
-  ["1.8","Minggu Kasih","fixed_weekly",0,"Minggu"],
-  ["1.9","Patroli Siaga Reserse (Pagar)","daily",null,"setiap malam; tema minggu ke-2: premanisme, pemerasan, kejahatan jalanan, tawuran, debt collector"],
+  ["1.6","Jumat keliling (Jumling)","fixed_weekly",5,"Jumat"],
+  ["1.7","Subuh keliling (Suling)","fixed_weekly",6,"Sabtu subuh"],
+  ["1.8","Minggu kasih","fixed_weekly",0,"Minggu"],
+  ["1.9","Patroli siaga reserse (Pagar)","daily",null,"setiap malam"],
   ["1.10","Patroli Sabhara","daily",null,"2 laporan (pagi dan malam)"],
-  ["1.11","Patroli Polisi Perairan","daily",null,"setiap hari"],
-  ["1.12","Pencegahan Ekstremisme pada Anak","flexible_weekly",null,"1 kali seminggu, hari menyesuaikan"],
-  ["1.13","Polisi Peduli Pangan","flexible_weekly",null,"1 kali seminggu, hari menyesuaikan"],
+  ["1.11","Patroli polisi perairan","daily",null,"setiap hari"],
+  ["1.12","Pencegahan ekstremisme pada anak","flexible_weekly",null,"1 kali seminggu, hari menyesuaikan"],
+  ["1.13","Polisi peduli pangan","flexible_weekly",null,"1 kali seminggu, hari menyesuaikan"],
   ["1.14","DIMTAQ (Disiplin Iman dan Taqwa)","monthly",null,"1 kali sebulan untuk internal (Propam) dan eksternal (Samapta); DIMTAQ eksternal paling lama 1 × 24 jam setelah diamankan"],
-  ["2.1","Pemberantasan dan Pemulihan Kawasan Narkoba","event",null,"tema minggu ke-1: narkoba"],
-  ["2.2","Pembinaan Kawasan Bersama BNN dan Pemda","event"],
-  ["2.3","Rujukan Rehabilitasi Pengguna","event"],
-  ["2.4","Penyuluhan Bahaya Narkoba","event"],
-  ["3.1","Penegakan Hukum Judi dan Penipuan di Ruang Digital","event"],
-  ["3.2","Layanan Aduan Korban Penipuan Daring","event"],
-  ["3.3","Edukasi Anti Judi Daring dan Penipuan","event"],
-  ["3.4","Patroli Siber","event",null,"tema minggu ke-4: judi daring dan penipuan digital"],
-  ["4.1","Pamapta Hadir dan Penanganan ke TKP","event"],
-  ["4.2","Petugas Yanmas Menerima Laporan dan Aduan di SPKT","event"],
-  ["4.3","Respons Cepat Panggilan 110","event"],
-  ["4.4","Layanan Ramah Perempuan dan Anak","event"],
-  ["5.1","SP2HP Berkala kepada Pelapor","event"],
-  ["5.2","Layanan Informasi Perkara","event"],
-  ["5.3","Gelar Perkara atas Pengaduan Masyarakat","event"],
-  ["5.4","Keadilan Restoratif untuk Perkara Ringan","event"],
-  ["6.1","Layanan SIM, SKCK, dan Tilang tanpa Pungli","event"],
-  ["6.2","Copot Hari Itu Juga","event"],
-  ["6.3","Kanal Pengaduan Propam/Dumas","event"],
-  ["7.1","Satu Desa Satu Bhabinkamtibmas","event"],
-  ["7.2","Penataan Personel","event"],
-  ["7.3","Polsek Siaga 24 Jam","event"],
-  ["7.4","Perkara Ringan dan Rembuk Masyarakat","event"],
-  ["8.1","Penanganan BBM Ilegal dan Kejahatan Ekonomi","event",null,"tema minggu ke-3: BBM ilegal dan kejahatan ekonomi"],
-  ["8.2","Penanganan TPPO, Korupsi, Penyelundupan, Pencucian Uang, dan Kejahatan Lainnya","event"],
-  ["8.3","Penyuluhan KUHP Baru kepada Masyarakat","event"],
-  ["8.4","Olah TKP Ilmiah dan Identifikasi Korban","event"]
+  ["2.1","Pemberantasan dan pemulihan kawasan narkoba","event"],
+  ["2.2","Pembinaan kawasan bersama BNN dan Pemda","event"],
+  ["2.3","Rujukan rehabilitasi pengguna","event"],
+  ["2.4","Penyuluhan bahaya narkoba","event"],
+  ["3.1","Penegakan hukum judi dan penipuan di ruang digital","event"],
+  ["3.2","Layanan aduan korban penipuan daring","event"],
+  ["3.3","Edukasi anti judi daring dan penipuan","event"],
+  ["3.4","Patroli siber","event"],
+  ["4.1","Pamapta hadir dan penanganan ke TKP","event"],
+  ["4.2","Petugas Yanmas menerima laporan dan aduan di SPKT","event"],
+  ["4.3","Respons cepat panggilan 110","event"],
+  ["4.4","Layanan ramah perempuan dan anak","event"],
+  ["5.1","SP2HP berkala kepada pelapor","event"],
+  ["5.2","Layanan informasi perkara","event"],
+  ["5.3","Gelar perkara atas pengaduan masyarakat","event"],
+  ["5.4","Keadilan restoratif untuk perkara ringan","event"],
+  ["6.1","Layanan SIM, SKCK, dan tilang tanpa pungli","event"],
+  ["6.2","Copot hari itu juga","event"],
+  ["6.3","Kanal pengaduan Propam/Dumas","event"],
+  ["7.1","Satu desa satu Bhabinkamtibmas","event"],
+  ["7.2","Penataan personel","event"],
+  ["7.3","Polsek siaga 24 jam","event"],
+  ["7.4","Perkara ringan dan rembuk masyarakat","event"],
+  ["8.1","Penanganan BBM ilegal dan kejahatan ekonomi","event"],
+  ["8.2","Penanganan TPPO, korupsi, penyelundupan, pencucian uang, dan kejahatan lainnya","event"],
+  ["8.3","Penyuluhan KUHP baru kepada masyarakat","event"],
+  ["8.4","Olah TKP ilmiah dan identifikasi korban","event"]
 ].map(([code,activity,type,weekday=null,note=""])=>Object.freeze({code,activity,type,weekday,note,deadline:"H+1"})));
 const byCode=new Map(SCHEDULE_RULES.map(item=>[item.code,item]));
 export function classifyCadence(code){
@@ -55,8 +55,8 @@ export function classifyCadence(code){
 }
 function validDate(value){
   const str=clean(value);
-  const iso=str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\D|$)/);
-  const local=str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D|$)/);
+  const iso=str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:\D|$)/);
+  const local=str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\D|$)/);
   const match=iso||local;
   if(!match)return "";
   const yyyy=Number(iso?match[1]:match[3]),mm=Number(match[2]),dd=Number(iso?match[3]:match[1]);
@@ -67,6 +67,72 @@ function validDate(value){
 function isoDate(value){
   return /^\d{4}-\d{2}-\d{2}$/.test(String(value??""))&&validDate(value)===value
     ?new Date(value+"T00:00:00Z"):null;
+}
+
+// Kalender lokal. Setiap tanggal menunjuk ke tepat satu pekan dalam satu
+// periode. Hanya tanggal dan nomor pekan yang disimpan, tanpa baris laporan.
+const calendarIndex=new Map();
+const dayMs=86400000;
+const monthYear=new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric",timeZone:"UTC"});
+const longDate=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const toISO=date=>date.toISOString().slice(0,10);
+function dateSpan(first,last){
+  const sameMonth=first.getUTCMonth()===last.getUTCMonth();
+  const start=sameMonth?first.getUTCDate():first.getUTCFullYear()===last.getUTCFullYear()
+    ?first.getUTCDate()+" "+monthYear.format(first).split(" ")[0]:longDate.format(first);
+  return start+"–"+longDate.format(last);
+}
+function periodStart(year,month,mode){
+  const first=new Date(Date.UTC(year,month,1));
+  if(mode==="monday")first.setUTCDate(1+(8-first.getUTCDay())%7);
+  return first;
+}
+export function calendarForDate(dateISO,mode="monday"){
+  const date=isoDate(dateISO);
+  if(!date||!["monday","month"].includes(mode))return null;
+  const key=mode+"/"+dateISO;
+  if(!calendarIndex.has(key)){
+    const year=date.getUTCFullYear();
+    let month=date.getUTCMonth();
+    // Days before the first Monday belong to the preceding period.
+    if(date<periodStart(year,month,mode))month--;
+    const start=periodStart(year,month,mode);
+    const end=periodStart(year,month+1,mode);
+    const weeks=[];
+    for(let time=+start;time<end;time+=7*dayMs){
+      const from=new Date(time),to=new Date(Math.min(time+7*dayMs,+end)-dayMs);
+      weeks.push(Object.freeze({number:weeks.length+1,from:toISO(from),to:toISO(to),label:dateSpan(from,to)}));
+    }
+    Object.freeze(weeks);
+    const period=monthYear.format(start);
+    for(let time=+start;time<end;time+=dayMs){
+      const week=weeks[Math.floor((time-start)/(7*dayMs))];
+      calendarIndex.set(mode+"/"+toISO(new Date(time)),Object.freeze({mode,period,weeks,week}));
+    }
+  }
+  return calendarIndex.get(key);
+}
+
+// Tema Posko hanya menandai fokus kegiatan. Frekuensi dan pembanding tetap.
+const weeklyThemes=[
+  {code:"2.1",topic:"Narkoba"},
+  {code:"1.9",topic:"Premanisme, pemerasan, kejahatan jalanan, tawuran, dan debt collector"},
+  {code:"8.1",topic:"BBM ilegal dan kejahatan ekonomi"},
+  {code:"3.4",topic:"Judi daring dan penipuan digital"}
+];
+function themeCalendar(dateISO,mode,excluded){
+  const calendar=calendarForDate(dateISO,mode);
+  if(!calendar)return null;
+  const weeks=calendar.weeks.map(week=>{
+    const theme=weeklyThemes[week.number-1];
+    return {...week,theme:theme&&!excluded.has(theme.code)?{...theme}:null,excluded:!!theme&&excluded.has(theme.code)};
+  });
+  return {...calendar,weeks,week:weeks[calendar.week.number-1]};
+}
+export function weeklyByLevel(weekly,comparisonCodes){
+  return Object.fromEntries(["polda","polres","polsek"].map(level=>[
+    level,weekly.filter(rule=>comparisonCodes[level]?.includes(rule.code)).map(rule=>rule.code)
+  ]));
 }
 // Shared catalogue for schedule and unit verification; fixed weekly only on its day.
 export function rulesForDates(dates){
@@ -93,7 +159,7 @@ function clock(value){
   return match[1]+"."+match[2];
 }
 
-const dayLabel=date=>DAYS[date.getUTCDay()]+", "+new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(date);
+const dayLabel=date=>DAYS[date.getUTCDay()]+", "+longDate.format(date);
 function nextDay(date){const next=new Date(date);next.setUTCDate(next.getUTCDate()+1);return next;}
 function latestReport(rows){
   return rows.map(row=>field(row,["Tanggal lapor (WIB)","Tanggal lapor","Waktu lapor"]))
@@ -101,10 +167,65 @@ function latestReport(rows){
     .filter(item=>item.date&&item.time)
     .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).at(-1);
 }
-function formatGroup(list,heading){
+function fixedLabel(rule){
+  if(rule.code==="1.5")return rule.activity+" ("+rule.note+")";
+  if(rule.code==="1.7")return rule.activity+", "+rule.note;
+  return rule.activity;
+}
+function themeNote(rule,themes){
+  const week=themes.find(w=>w.theme?.code===rule.code);
+  if(!week)return "";
+  const topic=week.theme.topic;
+  if(themes.length>1){
+    if(rule.code==="1.9")return ". Tema minggu ke-2: "+topic.toLowerCase();
+    const subject=rule.code==="2.1"?"pekan narkoba":topic[0].toLowerCase()+topic.slice(1);
+    return " (minggu ke-"+week.number+": tema "+(rule.code==="8.1"?topic:subject)+")";
+  }
+  const redundant=rule.activity.toLowerCase().includes(topic.toLowerCase());
+  return " (tema minggu ke-"+week.number+", "+week.label+(redundant?"":" — "+topic)+")";
+}
+function formatGroup(list,heading,themes,dueDay,description=""){
   if(!list.length)return "";
-  return "**"+heading+"**\n\n"+list.map((v,i)=>(i+1)+". QW "+v.code+" "+v.activity+
-    (v.note?" ("+v.note+")":"")+(i===list.length-1?".":";")).join("\n");
+  return "*"+heading+"*\n\n"+(description?description+"\n\n":"")+list.map((v,i)=>{
+    let line=(i+1)+". QW "+v.code+" "+(v.type==="fixed_weekly"?fixedLabel(v):v.activity);
+    if(v.type==="fixed_weekly"){
+      line+=", paling lambat "+dueDay;
+    }
+    if(v.type==="flexible_weekly")line+=", dilaksanakan 1 kali seminggu dengan hari menyesuaikan, paling lambat H+1 setelah pelaksanaan";
+    if(v.type==="daily"){
+      if(v.code==="1.10")line+=" pagi dan malam (2 laporan)";
+      if(v.code==="1.9")line+=", dilaksanakan setiap malam";
+      line+=", paling lambat "+dueDay+" (H+1)";
+    }
+    if(v.type==="monthly")line+=", dilaksanakan 1 kali sebulan untuk internal (Propam) dan eksternal (Samapta), paling lambat H+1 setelah pelaksanaan. Khusus DIMTAQ eksternal, paling lama 1 x 24 jam setelah diamankan";
+    line+=themeNote(v,themes);
+    return line+(i===list.length-1?".":";");
+  }).join("\n");
+}
+function deadlineReminder(date,excluded,groups,isToday){
+  const previous=new Date(date-dayMs);
+  const yesterday=DAYS[previous.getUTCDay()];
+  const fixed=SCHEDULE_RULES.filter(rule=>rule.type==="fixed_weekly"&&rule.weekday===previous.getUTCDay());
+  const codes=fixed.filter(rule=>!excluded.has(rule.code)).map(v=>"QW "+v.code+" "+fixedLabel(v));
+  const daily=groups.daily.map(v=>"QW "+v.code+(v.code==="1.10"?" (pagi dan malam)":""));
+  const flexible=groups.event.length||groups.monthly.length||groups.weekly.some(v=>v.type==="flexible_weekly");
+  if(!codes.length&&!daily.length&&!flexible)return "";
+  const title="*ATENSI BATAS PELAPORAN"+(isToday?" HARI INI":"")+"*";
+  const due=isToday?"hari ini, "+DAYS[date.getUTCDay()]:dayLabel(date);
+  const activityDay=isToday?yesterday:dayLabel(previous);
+  const messages=[];
+  if(codes.length){
+    messages.push("Mohon perhatian khusus terhadap pelaporan kegiatan hari "+activityDay+", yaitu "+codes.join("; ")+", yang batas pelaporannya berakhir "+due+".");
+  }else if(!fixed.length){
+    messages.push((isToday?"Hari ini":"Pada hari "+due)+" tidak terdapat batas pelaporan kegiatan mingguan dengan hari tetap dari pelaksanaan hari "+yesterday+".");
+  }
+  if(daily.length||flexible){
+    const list=flexible?[...daily,"serta kegiatan lain"].join(", "):new Intl.ListFormat("id-ID").format(daily);
+    messages.push("Pastikan "+(messages.length?"pula ":"")+"kelengkapan laporan "+(daily.length?list:"kegiatan")+" yang dilaksanakan pada hari "+activityDay+" karena batas pelaporannya adalah "+(isToday?"hari ini":due)+".");
+  }
+  const confirm="Untuk kegiatan yang telah melewati batas waktu pelaporan, mohon dilakukan pengecekan dan konfirmasi kembali terhadap kelengkapan pelaporan masing-masing satuan."+
+    (flexible?" Khusus kegiatan yang tidak memiliki jadwal hari tetap, agar dilakukan konfirmasi atas pelaksanaannya dan tidak langsung dinyatakan terlambat apabila belum ada laporan.":"");
+  return [title,messages.join(" "),confirm].join("\n\n");
 }
 export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const date=isoDate(dateISO);
@@ -113,6 +234,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const rows=dataRows.filter(row=>validDate(field(row,["Tanggal kegiatan","Tanggal"]))===dateISO);
   if(!rows.length)return {supported:false,warning:"Tidak ada laporan kegiatan pada tanggal ini. Jadwal tidak dapat diberi waktu pembanding.",groups:null,text:"",date:dateISO};
   const excluded=new Set(options.excludedCodes||[]);
+  const calendar=themeCalendar(dateISO,options.weekMode,excluded);
   const rules=rulesForDates([dateISO]).filter(item=>!excluded.has(item.code));
   const weekly=rules.filter(x=>x.type==="flexible_weekly"||x.type==="fixed_weekly"&&x.weekday===date.getUTCDay());
   const daily=rules.filter(x=>x.type==="daily");
@@ -124,20 +246,29 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const reported=latestReport(rows);
   const day=DAYS[date.getUTCDay()];
   const total=weekly.length+daily.length+monthly.length+event.length;
-  const deadline=dayLabel(nextDay(date));
+  const next=nextDay(date),deadline=dayLabel(next),dueDay=DAYS[next.getUTCDay()];
+  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta"}).format(new Date())===dateISO;
+  const themes=!calendar||options.themeMode==="none"?[]:options.themeMode==="all"?calendar.weeks:[calendar.week];
+  const separateEvents=options.separateEvents!==false;
+  const reminders=separateEvents?daily:[...daily,...event];
+  const timestamp=reported?"berdasarkan data pelaporan Quick Wins hingga "+
+    (reported.date===dateISO?"":dayLabel(isoDate(reported.date))+" ")+"pukul "+reported.time+" WIB, ":"";
+  const noFixed=date.getUTCDay()===2?(today?"Hari ini":"Hari Selasa")+" tidak ada kegiatan mingguan dengan hari tetap.":"";
   const sections=[
-    "Mohon izin mengingatkan Komandan, berikut jadwal dan ketentuan pelaporan Quick Wins untuk hari "+dayLabel(date)+". "+
-      (reported?"Laporan terakhir untuk tanggal kegiatan tersebut tercatat "+dayLabel(isoDate(reported.date))+" pukul "+reported.time+" WIB. ":"")+
-      "Kegiatan yang dilaksanakan pada tanggal tersebut dilaporkan paling lambat H+1 ("+deadline+"), dengan tanggal yang diisi sesuai tanggal pelaksanaan kegiatan.",
-    formatGroup(weekly,"PROGRAM MINGGUAN"),
-    formatGroup([...daily,...event],"PROGRAM HARIAN"),
-    formatGroup(monthly,"PROGRAM BULANAN")
+    "Mohon izin mengingatkan Komandan, "+timestamp+"berikut jadwal kegiatan dan pelaporan "+(reported?"":"Quick Wins ")+
+      "pada hari "+(today?"ini, ":"")+dayLabel(date)+", dengan memperhatikan batas waktu masing-masing kegiatan, yaitu paling lambat H+1 setelah pelaksanaan.",
+    formatGroup(weekly,"PROGRAM MINGGUAN",themes,dueDay,noFixed),
+    formatGroup(reminders,"PROGRAM HARIAN",themes,dueDay),
+    formatGroup(monthly,"PROGRAM BULANAN",themes,dueDay),
+    separateEvents?formatGroup(event,"PROGRAM SETIAP ADA KEGIATAN",themes,dueDay,
+      "Dilaporkan setiap kali kegiatan dilaksanakan, paling lambat H+1:"):"",
+    deadlineReminder(date,excluded,groups,today)
   ].filter(Boolean);
-  sections.push("Mohon kiranya masing-masing satuan melakukan pengecekan dan melengkapi pelaporan Quick Wins sesuai jadwal dan ketentuan yang berlaku. Terima kasih, Komandan.");
+  sections.push("Mohon kiranya masing-masing satuan dapat melengkapi pelaporan Quick Wins sesuai jadwal dan batas waktu yang telah ditentukan. Tanggal kegiatan pada dashboard agar diisi sesuai tanggal pelaksanaan kegiatan, bukan tanggal pengiriman laporan. Terima kasih, Komandan.");
   return {
     text:total?sections.join("\n\n"):"",supported:true,
-    warning:(!total?"Semua kegiatan dalam narasi dikecualikan. ":"")+"Acuan jadwal Posko 10 Desember 2026 dari dokumen operator. Batas laporan H+1 tanpa jam tertentu dalam dokumen. QW2–8: pelaporan harian, NIHIL bila tidak ada kegiatan (arahan operator). Jadwal bukan bukti kewajiban atau keterlambatan tiap satuan."+(unresolved.length?" Kode teramati di luar katalog: "+unresolved.join(" ")+".":""),
-    day,date:dateISO,groups,latest:reported?.time||"",deadline,
-    weeklyCount:weekly.length,dailyCount:daily.length,dailyReportingCount:daily.length+event.length,monthlyCount:monthly.length,eventCount:event.length,unmarkedCount:unresolved.length,total
+    warning:(!total?"Semua kegiatan dalam narasi dikecualikan. ":"")+(unresolved.length?"Kode teramati di luar katalog: "+unresolved.join(" ")+".":""),
+    day,date:dateISO,groups,calendar,latest:reported?.time||"",deadline,
+    weeklyCount:weekly.length,dailyCount:daily.length,dailyReportingCount:reminders.length,monthlyCount:monthly.length,eventCount:event.length,unmarkedCount:unresolved.length,total
   };
 }

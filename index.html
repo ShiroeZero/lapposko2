@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=suramadu-20261221">
+  <link rel="stylesheet" href="./style.css?v=pekan-20261227">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=narrative-options-20261227"></script>
+  <script type="module" src="./app.js?v=pekan-20261227"></script>
 </head>
 <body>
 <div class="shell">
@@ -138,6 +138,34 @@
             <div><h3>Narasi kegiatan</h3><small id="scheduleMeta">Menunggu hasil pemeriksaan tanggal kegiatan</small></div>
             <span class="source-mark">Jadwal</span>
           </div>
+          <details class="week-calendar" id="weekCalendar" hidden>
+            <summary>
+              <svg aria-hidden="true" class="glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
+              <span aria-live="polite"><strong id="weekRange"></strong><span id="weekTopic"></span></span>
+              <span class="week-link">Kalender</span>
+            </summary>
+            <div class="week-body">
+              <div class="week-controls">
+                <label for="weekMode">Awal minggu ke-1</label>
+                <select id="weekMode" aria-describedby="weekHelp">
+                  <option value="monday">Senin pertama tiap bulan</option>
+                  <option value="month">Tanggal 1 tiap bulan</option>
+                </select>
+                <label for="themeMode">Tema dalam narasi</label>
+                <select id="themeMode">
+                  <option value="active">Pekan aktif saja</option>
+                  <option value="all">Semua pekan</option>
+                  <option value="none">Tanpa tema</option>
+                </select>
+                <label for="separateEvents"><input type="checkbox" id="separateEvents" checked> Pisahkan kegiatan insidental</label>
+              </div>
+              <p id="weekHelp"></p>
+              <ol id="weekList" aria-label="Tema tiap minggu"></ol>
+              <h4>Subkode mingguan per jenjang</h4>
+              <dl id="weeklyLevels"></dl>
+              <p>Pembanding sesuai tanggal kegiatan dan pengecualian. Polda memakai riwayatnya dan data Excel. Polres dan Polsek masing-masing memakai data jenjangnya di Excel. Daftar ini tidak menentukan kewajiban satuan.</p>
+            </div>
+          </details>
           <div id="scheduleWarning" class="warning" role="status" hidden></div>
           <textarea id="scheduleNarrative" readonly spellcheck="false" aria-label="Narasi jadwal kegiatan Quick Wins"></textarea>
           <div class="actions">
@@ -145,7 +173,7 @@
             <button id="waScheduleBtn" class="secondary" type="button" disabled>Kirim ke WhatsApp</button>
             <button id="downloadScheduleBtn" class="secondary" type="button">Unduh .txt</button>
           </div>
-          <p class="caption" id="scheduleScope">Jadwal mingguan, harian (termasuk kegiatan insidental/NIHIL), dan bulanan; batas pelaporan kegiatan H+1.</p>
+          <p class="caption" id="scheduleScope"></p>
         </article>
       </section>
 
@@ -198,6 +226,7 @@
     <p>Pilih tanggal kegiatan. Buka Ringkasan untuk melihat jumlah laporan atau Status satuan untuk mencari satuan dan mengunduh CSV.</p>
     <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 3 21V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6Zm3-10h8m-8 4h5"/></svg>Siapkan pengingat</h3>
     <p>Di menu Narasi, pilih Jadwal, Satker Polda, atau Polres / Polsek. Gunakan Atur isi untuk mengecualikan subkode atau menyembunyikan Polsek. Salin teks atau unduh laporan PDF untuk seluruh wilayah.</p>
+    <p>Buka Kalender di tab Jadwal untuk melihat tema pekan dan subkode mingguan per jenjang. Aplikasi menghitung pekan dari tanggal kegiatan. Cocokkan awal minggu pertama dengan dashboard Posko. Pilih tema pekan aktif, semua pekan, atau tanpa tema. Nonaktifkan “Pisahkan kegiatan insidental” untuk menggabungkannya ke program harian. Minggu kelima tidak memiliki tema di dokumen jadwal.</p>
   </div>
   <div id="formatGuide">
     <h3><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>Format Excel</h3>

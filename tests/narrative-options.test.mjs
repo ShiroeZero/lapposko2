@@ -99,5 +99,5 @@ test("unit reminders always use Excel observations, separate from the schedule g
  const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.match(app,/analyze\(\{dataRows,rosterRows,summaryRows,date,comparison:"observed",poldaReferenceCodes:POLDA_HISTORY_CODES\}\)/);
  assert.doesNotMatch(html,/id="comparisonMode"/);
- assert.match(app,/getScheduleFromExcel\(day,dataRows,\{excludedCodes:excludedNarrativeCodes\}\)/);
+ assert.match(app,/getScheduleFromExcel\(day,dataRows,\{\s*excludedCodes:excludedNarrativeCodes,weekMode:weekMode\.value/);
 });
