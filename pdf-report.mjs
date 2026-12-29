@@ -78,14 +78,19 @@ function wrap(s,max,size,bold=false){
 const fmt=n=>Number(n.toFixed(3));
 const rgb=s=>[1,3,5].map(i=>fmt(parseInt(s.slice(i,i+2),16)/255)).join(" ");
 const hex=s=>encode(s).map(n=>n.toString(16).padStart(2,"0")).join("");
-function render(model){
-  const pages=[];let commands,y;
+export {width,wrap};
+export function pdfDrawing(){
+  const commands=[];
   function rect(x,t,w,h,color){commands.push(rgb(color)+" rg "+fmt(x)+" "+fmt(H-t-h)+" "+fmt(w)+" "+fmt(h)+" re f");}
   function line(x,t,x2,color,weight=.5){commands.push(rgb(color)+" RG "+weight+" w "+fmt(x)+" "+fmt(H-t)+" m "+fmt(x2)+" "+fmt(H-t)+" l S");}
   function text(s,x,baseline,size=10,bold=false,color=body){commands.push("BT /F"+(bold?2:1)+" "+size+" Tf "+rgb(color)+" rg 1 0 0 1 "+fmt(x)+" "+fmt(H-baseline)+" Tm <"+hex(s)+"> Tj ET");}
   function right(s,x,t,size,bold=false,color=body){text(s,x-width(s,size,bold),t,size,bold,color);}
+  return {commands,rect,line,text,right};
+}
+function render(model){
+  const pages=[];let commands,y,rect,line,text,right;
   function page(){
-    commands=[];pages.push(commands);y=52;
+    ({commands,rect,line,text,right}=pdfDrawing());pages.push(commands);y=52;
     rect(0,0,W,24,navy);rect(0,24,W,2,gold);
     text("PEMANTAUAN PELAPORAN QUICK WINS",36,17,8,true,white);
     right("POLDA JAWA TIMUR",W-36,17,8,false,white);
@@ -140,7 +145,7 @@ function render(model){
   heading("TINDAK LANJUT");para(closing);
   return pages.map(p=>p.join("\n"));
 }
-function serialize(streams){
+export function serialize(streams,links=[],title="Laporan Pemantauan Quick Wins Polda Jawa Timur"){
   const objects=[null,"",""];const add=s=>(objects.push(s),objects.length-1);
   const stream=(s,attrs="")=>"<< /Length "+s.length+" "+attrs+" >>\nstream\n"+s+"\nendstream";
   const ids=fonts.map((f,i)=>{
@@ -150,9 +155,15 @@ function serialize(streams){
     return add("<< /Type /Font /Subtype /TrueType /BaseFont /"+f.name+" /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths ["+f.widths.join(" ")+"] /FontDescriptor "+descriptor+" 0 R >>");
   });
   const kids=streams.map(s=>{const content=add(stream(s));return add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+ids[0]+" 0 R /F2 "+ids[1]+" 0 R >> >> /Contents "+content+" 0 R >>");});
+  for(const {page,dest,top,bottom} of links){
+    if(!kids[page]||!kids[dest])throw Error("Tujuan halaman tidak tersedia.");
+    const link=add("<< /Type /Annot /Subtype /Link /Rect [30 "+fmt(H-bottom)+" 565 "+fmt(H-top)+"] /Border [0 0 0] /Dest ["+kids[dest]+" 0 R /Fit] >>");
+    const obj=objects[kids[page]];
+    objects[kids[page]]=obj.includes("/Annots [")?obj.replace("/Annots [","/Annots ["+link+" 0 R "):obj.slice(0,-2)+"/Annots ["+link+" 0 R] >>";
+  }
   objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
   objects[2]="<< /Type /Pages /Count "+kids.length+" /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] >>";
-  const info=add("<< /Title (Laporan Pemantauan Quick Wins Polda Jawa Timur) /Creator (LAPPOSKO2) >>");
+  const info=add("<< /Title ("+title.replace(/[^a-zA-Z0-9 .-]/g," ")+") /Creator (LAPPOSKO2) >>");
   let doc="%PDF-1.4\n",offsets=[0];
   for(let i=1;i<objects.length;i++){offsets.push(doc.length);doc+=i+" 0 obj\n"+objects[i]+"\nendobj\n";}
   const xref=doc.length;

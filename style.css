@@ -487,3 +487,123 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Main workspaces and complaint reports */
+.main-modes,.case-levels{display:flex;align-items:stretch;gap:4px;padding:4px;border:1px solid var(--line);background:var(--soft);border-radius:14px}
+.main-modes button,.case-levels button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 0 auto;min-height:40px;border-radius:10px;color:var(--muted);font-size:13px;line-height:1.3;padding:5px 16px}
+.main-modes button:hover,.case-levels button:hover{background:var(--tint);color:var(--accent)}
+.main-modes button[aria-pressed=true],.case-levels button[aria-pressed=true]{background:var(--cta);color:var(--cta-text);box-shadow:0 2px 5px #12315d1a}
+#caseProgress,#caseSources,#caseExports p,#caseStatusNote,.case-board p,#caseMessage{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#caseProgress{padding:14px;text-align:center}
+#caseSources,.case-file,.case-time>div{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+#caseSources{padding:5px 4px}
+#caseSources details{flex:1;min-width:0}
+#caseSources button,.case-time button,#caseSources summary{color:var(--accent);min-height:36px;font-size:13px;font-weight:700}
+#caseSources summary{padding:8px 0}
+#caseSources>button{color:var(--danger)}
+.case-file{color:var(--copy);border-top:1px solid var(--line)}
+#caseResults{padding-top:12px}
+#caseResults .section-heading{margin-bottom:16px}
+.case-time{min-width:0}
+.case-time label{font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted)}
+.case-time input{flex:1;min-width:0;max-width:100%;padding:8px 11px;min-height:42px;font-size:14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--field)}
+#caseExports,.case-board,#caseStats button{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+#caseExports,.case-filters{display:grid;align-items:center;gap:10px;padding:18px 20px;grid-template-columns:1fr 175px auto auto}
+#caseExports p,.case-filters p{margin-top:4px}
+#caseExports button{padding:0 14px;font-size:13px}
+#caseMessage:not(:empty){margin-top:6px;color:var(--accent)}
+.case-levels{margin:20px 0 12px;background:var(--paper)}
+.case-levels button{flex:1;font-size:14px;min-height:42px}
+.case-levels span{background:var(--tint);color:var(--accent);border-radius:16px;font-size:12px;padding:3px 10px}
+.case-levels [aria-pressed=true] span{background:#ffffff2b;color:inherit}
+#caseStats{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px}
+#caseStats button{text-align:left;padding:14px 20px;line-height:1.28;border-radius:14px}
+#caseStats button:is(:hover,[aria-pressed=true]){border-color:var(--accent)}
+#caseStats button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);background:var(--tint)}
+#caseStats span{color:var(--copy);font-size:13px}
+#caseStats strong{display:block;font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:4px}
+#caseStats [data-state=done] strong{color:var(--ok)}
+#caseStats [data-state=open] strong{color:var(--danger)}
+#caseStats [data-state=review] strong{color:var(--warn)}
+#caseStatusNote{margin:10px 2px 18px}
+.case-board{overflow:hidden}
+.case-filters{grid-template-columns:minmax(0,1fr) minmax(240px,30%) 160px}
+.case-filters input,.case-filters select{min-width:0}
+.case-unit,.case-list{border-top:1px solid var(--line)}
+.case-unit summary{display:flex;align-items:center;padding:14px 20px;gap:14px;list-style:none;font-size:14px;overflow-wrap:anywhere}
+.case-unit summary::-webkit-details-marker{display:none}
+.case-unit summary::after{content:"";height:7px;width:7px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 4px;transition:transform .2s}
+.case-unit[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.case-unit[open] summary,.case-unit summary:hover{background:var(--tint)}
+.case-badges{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.case-pill{padding:4px 9px;font-weight:700;font-size:12px;border-radius:8px;justify-self:start;line-height:1.55}
+.case-pill.open{color:var(--danger);background:var(--danger-bg)}
+.case-pill.done{color:var(--ok);background:var(--ok-bg)}
+.case-pill.review{color:var(--warn);background:var(--warn-bg)}
+.case-list{background:var(--soft)}
+.case-item{display:grid;align-items:center;grid-template-columns:.66fr .95fr 1.95fr 1.58fr 1.12fr 1.08fr;gap:10px;font-size:13px;color:var(--copy);overflow-wrap:anywhere;padding:12px 20px}
+.case-item+.case-item{border-top:1px solid var(--line)}
+.case-columns{color:var(--muted);font-size:12px;font-weight:700}
+.case-ref{text-align:left;color:var(--accent);user-select:text;font-variant-numeric:tabular-nums}
+.case-ref:hover{text-decoration:underline}
+.case-ref.copied::after{content:" ✓";color:var(--ok)}
+.case-empty{padding:24px;text-align:center}
+@media(max-width:980px){
+  .bar-inner{flex-wrap:wrap;padding-block:12px;row-gap:10px}
+  .main-modes{order:3;width:100%}
+  .main-modes button{flex:1 1 0;min-width:0;padding-inline:4px}
+  #caseExports{grid-template-columns:1fr auto auto}
+  #caseExports>div{grid-column:1/-1}
+  .case-filters{grid-template-columns:1fr 165px}
+  .case-filters>div{grid-column:1/-1}
+  .case-item{gap:7px;padding-inline:12px;font-size:12px}
+}
+@media(max-width:760px){
+  .bar-inner{padding-block:10px}
+  .main-modes button{font-size:12px;gap:5px}
+  .case-time{width:100%}
+  #caseResults .section-heading{align-items:stretch;flex-direction:column}
+  #caseExports,.case-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:9px}
+  #caseExports select{grid-column:1/-1}
+  #caseExports button{gap:6px;padding:0 4px}
+  .case-levels button{padding-inline:4px}
+  #caseStats{gap:7px}
+  #caseStats button{padding:12px;text-align:center}
+  #caseStats span{font-size:12px}
+  #caseStats strong{font-size:24px}
+  #caseStats:has([data-state=review]:not([hidden])){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .case-filters{grid-template-columns:1fr 145px}
+  .case-unit summary{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px 14px}
+  .case-unit summary::after{grid-column:2;grid-row:1/3}
+  .case-badges{margin:0}
+  .case-item{grid-template-columns:1fr 1fr;padding:15px;gap:8px 12px;font-size:13px}
+  .case-columns{display:none}
+  .case-item:nth-child(even){background:var(--paper)}
+  .case-item [data-label]::before{display:block;content:attr(data-label);font-size:11px;font-weight:400;color:var(--muted)}
+  .case-item .case-ref{grid-row:1;grid-column:1/-1;font-size:14px}
+  .case-item .case-pill{align-self:center;padding:4px 9px}
+  .case-item .case-pill::before{color:inherit}
+  .case-item [data-label="Kategori masalah"]{grid-column:1/-1}
+  .case-item [data-label="Status Excel"]{grid-row:4}
+  .case-item [data-label="Penyelesaian"]{grid-row:4}
+}
+@media(max-width:540px){
+  .case-filters{grid-template-columns:minmax(0,1fr)}
+  .case-filters input,.case-filters select,.case-time input,#caseExports select{font-size:16px}
+  .main-modes .glyph{display:none}
+  #caseStats button{padding:10px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+  #caseStats span{font-size:11px}
+  .loaded #caseDrop .upload-icon{display:none}
+  #caseStatusNote,#caseExports p,.case-board p{font-size:12px}
+}
+@media(max-width:365px){
+  .main-modes button{font-size:11px}
+  .case-pill{font-size:11px}
+  .case-time input{font-size:14px}
+  #caseExports button{font-size:12px}
+}
+#caseComplete{color:var(--ok);background:var(--ok-bg);margin-bottom:14px;padding:12px 16px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+#caseComplete summary{font-weight:700}
+#caseComplete div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#caseComplete button{background:var(--paper);min-height:38px;padding:6px 12px;border-radius:10px}
+#caseComplete button:hover{text-decoration:underline}

@@ -1,4 +1,5 @@
-import {createPdfReport} from "./pdf-report.mjs?v=harian-20261227";
+import {setupComplaints} from "./complaint-ui.mjs?v=keluhan-20261229";
+import {createPdfReport} from "./pdf-report.mjs?v=keluhan-20261229";
 import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=harian-20261227";
 import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=harian-20261227";
 
@@ -605,7 +606,7 @@ async function parseFile(file){
     $("chooseLabel").textContent="Ganti file";
     showView("overview");
     refresh("all");
-    if(result){
+    if(result&&!$("dailyPanel").hidden){
       $("results").inert=false;
       $("workspaceTitle").focus({preventScroll:true});
       window.scrollTo({top:0,behavior:"instant"});
@@ -707,3 +708,5 @@ for(const [button,area] of [["waScheduleBtn","scheduleNarrative"],["waNarrativeB
     window.open(url,"_blank","noopener,noreferrer");
   });
 }
+
+setupComplaints({ensureExcelReader,download});
