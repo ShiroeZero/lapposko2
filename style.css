@@ -607,3 +607,129 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
 #caseComplete div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #caseComplete button{background:var(--paper);min-height:38px;padding:6px 12px;border-radius:10px}
 #caseComplete button:hover{text-decoration:underline}
+
+/* Changes are independent of search filters and PDF scope. */
+#caseStorage{font-size:12px;color:var(--ok);margin:0 4px 10px;overflow-wrap:anywhere}
+#caseStorage.storage-error{color:var(--warn)}
+#caseSources>button#caseAdd{color:var(--accent)}
+#caseSources>button{flex:none}
+#casePending>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#casePending button{font-size:13px;padding:6px 12px}
+#caseChanges{margin:12px 0;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+#caseChanges p{font-size:13px;margin-top:5px;color:var(--muted)}
+#changeTypes{display:flex;gap:8px;flex-wrap:wrap}
+#changeTypes:not(:empty){margin-top:12px}
+#changeTypes button{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);font-size:13px;min-height:42px;padding:8px 13px;gap:8px;border:1px solid var(--line)}
+#changeTypes strong{color:var(--accent);font-size:17px}
+#changeTypes [data-change=resolved] strong{color:var(--ok)}
+#changeTypes :is([data-change=pending],[data-change=reopened],[data-change=absent]) strong{color:var(--danger)}
+#changeTypes button:is([aria-pressed=true],:not(:disabled):hover){border-color:var(--accent);background:var(--tint)}
+#changeList{max-height:350px;overflow:auto;margin-top:14px;overscroll-behavior:contain}
+#changeList p{margin:0 0 6px}
+.change-line{display:grid;align-items:center;grid-template-columns:1.2fr .6fr 1.35fr 1.45fr;padding:9px 0;gap:8px;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #caseChanges{padding:14px}
+  #changeTypes{display:grid;grid-template-columns:1fr 1fr}
+  #changeTypes button{font-size:12px;padding:7px;gap:5px;text-align:left;line-height:1.4;justify-content:flex-start}
+  #changeTypes strong{font-size:15px}
+  .change-line{grid-template-columns:1fr auto;gap:6px}
+  .change-line>:nth-child(n+3){grid-column:1/-1}
+  #caseSources{gap:8px;flex-wrap:wrap}
+  #caseSources details{flex:1 0 115px}
+  #caseSources button,#caseSources summary{font-size:12px}
+  #caseSources:has(details[open]) details{flex-basis:100%}
+}
+
+/* The landing page uses two full-height links. Their boundary follows the active side. */
+a.brand,.home-return{color:inherit;text-decoration:none}
+.home-return{display:grid;place-items:center;width:38px;border-radius:10px;color:var(--muted)}
+.home-return:hover{color:var(--accent);background:var(--tint)}
+.is-home .bar-inner{width:min(1540px,100% - 9vw)}
+.is-home footer{display:none}
+.is-home main{display:flex;flex-direction:column}
+.portal{display:flex;flex:1;min-height:460px;isolation:isolate;background:#0c203b}
+.portal-entry{
+  --glow:#aedeff;--ease-panel:cubic-bezier(.2,.78,.19,1);
+  position:relative;isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;flex:1 1 0;
+  min-width:0;color:white;text-decoration:none;outline-offset:-6px;touch-action:manipulation;
+  transition:flex-grow .62s var(--ease-panel);-webkit-tap-highlight-color:transparent
+}
+.portal-entry:focus-visible{outline:3px solid white}
+.portal-cases{--glow:#ffdda3;border-left:1px solid #e7f4ff88}
+.portal-art,.portal-entry::after,.portal-entry::before{position:absolute;inset:0;pointer-events:none;content:""}
+.portal-art{
+  z-index:-3;background:url("./assets/suramadu.webp") 55% 50%/cover no-repeat;
+  transform:scale(1.012);transition:transform .92s var(--ease-panel),filter .7s;
+}
+.portal-daily .portal-art{filter:saturate(1.32) contrast(1.04)}
+.portal-cases .portal-art{background-position:90% center;filter:saturate(1.12)}
+.portal-entry::before{z-index:-2;background:linear-gradient(0deg,#051a39fa 0%,#092c5cda 25%,#11396462 62%,#05407b15 100%),linear-gradient(115deg,#114e9b60,transparent 66%)}
+.portal-cases::before{background:linear-gradient(0deg,#111931fa 0%,#261f3bd9 22%,#4f324661 58%,#ed88591c 100%),linear-gradient(105deg,#6c323c35,transparent 65%)}
+.portal-entry::after{z-index:-1;background:#020f25;opacity:.045;transition:opacity .56s}
+:root[data-theme=dark] .portal-entry::after{opacity:.22}
+.portal-copy{
+  padding:36px 0 clamp(48px,11svh,150px);margin-left:clamp(32px,5.8vw,144px);
+  transition:transform .58s var(--ease-panel);animation:rise .55s var(--ease-panel) backwards;
+  text-shadow:0 1px 12px #02153137
+}
+.portal-cases .portal-copy{animation-delay:.1s}
+.portal-label{display:flex;align-items:center;gap:14px;font-size:clamp(12px,1vw,16px);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+.portal-label svg{color:var(--glow);width:30px;height:30px;filter:drop-shadow(0 1px 3px #0003)}
+.portal-copy h2{font-size:clamp(40px,5.15vw,97px);font-weight:700;line-height:1.01;letter-spacing:-.052em;margin:24px 0 18px}
+.portal-copy h2 span{display:block}
+.portal-copy p{font-size:clamp(15px,1.23vw,22px);color:#f3f7ff;line-height:1.5}
+.portal-action{
+  display:inline-flex;align-items:center;gap:24px;border:1px solid #ffffff88;border-radius:40px;
+  margin-top:clamp(25px,5svh,62px);padding:14px 22px;font-size:14px;font-weight:700;line-height:1.35;
+  color:white;background:#ffffff0e;transition:background-color .3s,color .3s,box-shadow .3s
+}
+.portal-action svg{transition:transform .4s var(--ease-panel)}
+@media(hover:hover) and (pointer:fine){
+  .portal-entry:hover{flex-grow:1.55}
+  .portal-entry:hover .portal-art{transform:scale(1.095)}
+  .portal-entry:hover .portal-copy{transform:translateY(-9px)}
+  .portal-entry:hover .portal-action{background:white;color:#122b4c;text-shadow:none;box-shadow:0 6px 25px #040b2822}
+  .portal-entry:hover .portal-action svg{transform:translateX(5px)}
+  .portal:has(.portal-entry:hover) .portal-entry:not(:hover)::after{opacity:.32}
+  .portal .portal-entry:hover::after{opacity:0}
+}
+.portal-entry:is(:focus-visible,.chosen,:active){flex-grow:1.55}
+.portal-entry:is(:focus-visible,.chosen,:active) .portal-art{transform:scale(1.1)}
+.portal-entry:is(:focus-visible,.chosen,:active) .portal-action{background:white;color:#142e50;text-shadow:none}
+@media(max-width:760px) and (orientation:portrait), (max-width:580px){
+  .portal{flex-direction:column;min-height:430px}
+  .portal-entry{align-items:center;min-height:185px;transition-duration:.32s}
+  .portal-cases{border-left:none;border-top:1px solid #ffffff7a}
+  .portal-daily .portal-art{background-position:56% 68%}
+  .portal-cases .portal-art{background-position:96% 58%}
+  .portal-entry::before{background:linear-gradient(95deg,#041f46ec,#0b396e96 56%,#2963ae17),linear-gradient(0deg,#061b36a1,transparent)}
+  .portal-cases::before{background:linear-gradient(95deg,#18172aeb,#36233e85 58%,#d970500c),linear-gradient(0deg,#190e2da3,transparent)}
+  .portal-copy{padding:14px 0;margin-left:7vw}
+  .portal-copy h2{font-size:clamp(30px,min(10.2vw,5.6svh),54px);margin:12px 0;line-height:1.06}
+  .portal-copy p{font-size:clamp(13px,3.6vw,16px)}
+  .portal-label{font-size:11px;gap:9px}
+  .portal-label svg{width:21px;height:21px}
+  .portal-action{padding:9px 15px;font-size:12px;gap:15px;margin-top:19px}
+  .portal-action svg{width:17px;height:17px}
+}
+@media(max-width:760px) and (max-height:681px){
+  .portal-copy h2{margin:8px 0;font-size:clamp(27px,8.5vw,34px)}
+  .portal-action{margin-top:12px;padding:7px 14px}
+}
+@media(orientation:landscape) and (max-height:550px) and (min-width:581px){
+  .portal{min-height:250px}
+  .portal-copy{margin-left:4vw;padding:15px 0 5svh}
+  .portal-copy h2{font-size:clamp(27px,4.4vw,48px);margin:10px 0}
+  .portal-copy p{font-size:13px}
+  .portal-label{font-size:11px}
+  .portal-label svg{width:20px;height:20px}
+  .portal-action{margin-top:15px;padding:8px 14px;font-size:12px}
+}
+@media(max-width:390px){
+  .home-return{width:28px}
+  .main-modes button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portal-entry:is(:focus-visible,.chosen,:hover,:active){flex-grow:1}
+  .portal .portal-entry :is(.portal-art,.portal-copy){transform:none}
+}

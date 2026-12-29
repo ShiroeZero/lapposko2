@@ -1,3 +1,4 @@
+import {localReport,planUpdate,compareReports} from "./complaint-history.mjs?v=riwayat-20261230";
 import {programs,labels,readAnev,combineAnev,summarize,displayStamp,displayDate} from "./complaints.mjs?v=keluhan-20261229";
 import {complaintPdf} from "./pdf-complaints.mjs?v=keluhan-20261229";
 
@@ -78,16 +79,35 @@ export function setupComplaints({ensureExcelReader,download}){
   const drop=$("caseDrop"),input=$("caseInput"),query=$("caseQuery"),code=$("caseCode"),cutoff=$("caseCutoff");
   const stats=$("caseStats"),results=$("caseResults"),scope=$("caseScope");
   function sync(){
-    const cases=location.hash==="#keluhan";
-    $("dailyPanel").hidden=$("dailyIntro").hidden=cases;
+    const cases=location.hash==="#keluhan",daily=location.hash==="#harian",home=!cases&&!daily;
+    $("portal").hidden=!home;
+    $("workspaceModes").hidden=home;
+    $("intro").hidden=home;
+    $("dailyPanel").hidden=$("dailyIntro").hidden=!daily;
     $("complaintPanel").hidden=$("caseIntro").hidden=!cases;
-    pressed($("dailyMode"),!cases);pressed($("caseMode"),cases);
-    document.body.classList.toggle("loaded",cases?!!model:!$("results").hidden);
+    pressed($("dailyMode"),daily);pressed($("caseMode"),cases);
+    document.body.classList.toggle("is-home",home);
+    document.body.classList.toggle("loaded",cases?!!model:daily&&!$("results").hidden);
+  }
+  let tapTimer;
+  for(const link of $("portal").querySelectorAll("a")){
+    link.addEventListener("click",event=>{
+      if(!window.matchMedia("(hover:none) and (prefers-reduced-motion:no-preference)").matches||
+          !event.detail||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      clearTimeout(tapTimer);
+      for(const a of $("portal").children)a.classList.toggle("chosen",a===link);
+      tapTimer=setTimeout(()=>{location.hash=link.hash;},235);
+    });
   }
   for(const [id,hash] of [["dailyMode","#harian"],["caseMode","#keluhan"]]){
     $(id).addEventListener("click",()=>{location.hash=hash;sync();});
   }
-  window.addEventListener("hashchange",sync);
+  window.addEventListener("hashchange",()=>{
+    clearTimeout(tapTimer);
+    for(const a of $("portal").children)a.classList.remove("chosen");
+    sync();window.scrollTo({top:0,behavior:"instant"});
+  });
   new MutationObserver(sync).observe($("results"),{attributes:true,attributeFilter:["hidden"]});
   sync();
   $("caseHelp").onclick=()=>$("helpBtn").click();
@@ -133,7 +153,61 @@ export function setupComplaints({ensureExcelReader,download}){
     query.value=code.value="";
     status="all";
   }
+  function showChanges(){
+    const types=$("changeTypes"),list=$("changeList"),period=$("changePeriod");
+    types.replaceChildren();list.replaceChildren();list.hidden=true;
+    $("changeHeading").textContent="Perubahan keluhan "+names[level];
+    if(!saved?.previous){
+      period.textContent="Ini data awal. Unggah ekspor berikutnya lewat Perbarui untuk melihat perubahan per nomor referensi.";
+      return;
+    }
+    if(model.cutoff){
+      period.textContent="Hapus batas rekap untuk membandingkan kedua ekspor lengkap.";
+      return;
+    }
+    const entries=compareReports(saved.previous,model)[level];
+    const kinds={added:"Baru masuk",resolved:"Baru selesai",pending:"Masih belum selesai",reopened:"Dibuka kembali",
+      absent:"Tidak muncul",check:"Perlu cek",kept:"Tetap selesai"};
+    period.textContent="Unggahan "+localDate(saved.previousAt)+" → "+localDate(saved.savedAt)+". Pilih angka untuk melihat referensi di seluruh "+names[level]+".";
+    for(const [kind,title] of Object.entries(kinds)){
+      const matches=entries.filter(e=>e.kind===kind);
+      if(!matches.length&&!["added","resolved","pending"].includes(kind))continue;
+      const tab=button("",()=>{
+        const opening=tab.getAttribute("aria-pressed")!=="true";
+        for(const entry of types.children)pressed(entry,false);
+        pressed(tab,opening);list.hidden=!opening;list.replaceChildren();
+        if(!opening)return;
+        const hint={
+          added:"Nomor baru pada ekspor ini, termasuk yang langsung selesai.",
+          resolved:"Sebelumnya belum selesai, kini tercatat selesai.",
+          pending:"Belum selesai pada kedua ekspor.",
+          reopened:"Sebelumnya selesai, kini kembali tercatat belum selesai.",
+          absent:"Tidak ada pada ekspor terbaru. Cek kembali sebelum menyimpulkan statusnya.",
+          check:"Status belum pasti atau data satuan, program, maupun tanggal berubah.",
+          kept:"Selesai pada kedua ekspor."
+        };
+        list.append(element("p","",hint[kind]));
+        for(const {row,old} of matches){
+          const item=row||old;
+          const line=element("div","change-line");
+          const name=old&&row&&row.id!==old.id?old.name+" → "+row.name:item.name;
+          const ref=row?button(item.ref,()=>{
+            resetFilters();query.value=item.ref;filter();$("caseUnits").scrollIntoView({block:"start"});
+          },"case-ref"):element("b","",item.ref);
+          const describe=r=>r?(r.state==="review"?"Perlu cek":r.status||labels[r.state]):"Tidak tercantum";
+          line.append(element("strong","",name),element("span","","QW "+item.code),ref,
+            element("span","",describe(old)+" → "+describe(row)));
+          list.append(line);
+        }
+      });
+      tab.dataset.change=kind;
+      tab.disabled=!matches.length;
+      tab.setAttribute("aria-controls","changeList");pressed(tab,false);
+      tab.append(element("strong","",matches.length),element("span","",title));types.append(tab);
+    }
+  }
   function refresh(){
+    showChanges();
     const report=model[level];
     for(const [key,title] of Object.entries(names)){
       const tab=$("case"+title);
@@ -178,7 +252,7 @@ export function setupComplaints({ensureExcelReader,download}){
     const sources=[...files.values()];
     for(const f of sources){
       const line=element("div","case-file");
-      const remove=button("Hapus",()=>{files.delete(f.name);errors.delete(f.name);rebuild();});
+      const remove=button("Hapus",()=>removeFile(f));
       remove.setAttribute("aria-label","Hapus "+f.name);
       line.append(element("span","",f.name+" · "+f.rows.length+" baris"),remove);list.append(line);
       for(const w of f.warnings)warn(f.name+" — "+w);
@@ -189,9 +263,11 @@ export function setupComplaints({ensureExcelReader,download}){
     $("caseClearTime").hidden=!cutoff.value;
     $("caseSources").hidden=!model&&!errors.size;
     $("caseSummary").textContent=sources.length+" file sumber"+(errors.size?" · "+errors.size+" dilewati":"");
-    $("caseTitle").textContent=model?"Excel Anev Quick Wins":"Unggah Excel Anev Quick Wins";
     $("caseFoot").hidden=$("caseSubtitle").hidden=!!model;
-    $("caseChoose").textContent=model?"Tambah file":"Pilih file Excel";
+    $("caseChoose").textContent=model?"Perbarui":"Pilih file Excel";
+    $("caseAdd").hidden=!model;
+    $("caseTitle").textContent=model?"Perbarui sejak 15 Oktober 2026":"Unggah Excel Anev Quick Wins";
+    drop.setAttribute("aria-label",model?"Perbarui dengan ekspor Excel Anev terbaru":"Pilih satu atau beberapa file Excel Anev");
     results.hidden=!model;
     sync();
     if(!model){
@@ -210,33 +286,118 @@ export function setupComplaints({ensureExcelReader,download}){
     rebuild();
   };
   $("caseClearTime").onclick=()=>{cutoff.value="";rebuild();};
-  $("caseReset").onclick=()=>{files.clear();errors.clear();rebuild();};
-  async function addFiles(batch){
-    if(!batch.length||reading)return;
-    const progress=$("caseProgress");
-    reading=input.disabled=results.inert=$("caseSources").inert=true;
-    drop.setAttribute("aria-disabled","true");
-    progress.hidden=false;
-    for(const [i,file] of batch.entries()){
-      progress.textContent="Membaca "+(i+1)+" dari "+batch.length+" file · "+file.name;
-      await frame();
-      try{
-        if(!/\.xlsx?$/i.test(file.name))throw Error("Gunakan file .xlsx atau .xls.");
-        await ensureExcelReader();
-        const parsed=readAnev(window.XLSX,await file.arrayBuffer(),file.name);
-        files.set(file.name,parsed);errors.delete(file.name);
-      }catch(e){
-        errors.set(file.name,(e.message||"File tidak terbaca.")+(files.has(file.name)?" Versi sebelumnya masih digunakan.":""));
-      }
+  const panel=$("casePending"),storage=$("caseStorage"),progress=$("caseProgress");
+  let saved=null,proposal=null,append=false,unsaved=false,revision="";
+  function localDate(iso){
+    return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(iso))+" WIB";
+  }
+  function say(note=""){
+    const state=unsaved?"Penyimpanan lokal tidak tersedia. Perubahan hanya berlaku di tab ini.":
+      saved?"Tersimpan di browser ini · "+localDate(saved.savedAt):"";
+    storage.textContent=[note,state].filter(Boolean).join(" ");
+    storage.classList.toggle("storage-error",unsaved);
+    storage.hidden=!storage.textContent;
+  }
+  function busy(on,message=""){
+    reading=input.disabled=results.inert=$("caseSources").inert=panel.inert=on;
+    drop.setAttribute("aria-disabled",String(on));progress.hidden=!on;progress.textContent=message;
+  }
+  function display(record){
+    files.clear();
+    for(const f of record?.files||[])files.set(f.name,f);
+    saved=record;proposal=null;panel.hidden=true;cutoff.value="";resetFilters();
+    if(!saved){
+      $("changeTypes").replaceChildren();$("changeList").replaceChildren();$("changePeriod").textContent="";
+      $("caseRange").textContent="";$("caseCount").textContent="";$("caseConcern").textContent="";
+      $("caseSources").querySelector("details").open=false;
     }
-    reading=input.disabled=results.inert=$("caseSources").inert=false;
-    drop.removeAttribute("aria-disabled");
-    progress.hidden=true;progress.textContent="";
     rebuild();
   }
-  input.onchange=()=>{const batch=[...input.files];input.value="";addFiles(batch);};
-  drop.onclick=()=>input.click();
-  drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click();}};
+  async function save(record){
+    busy(true,"Menyimpan perubahan…");
+    try{
+      await localReport(record,revision);
+      revision=record?.savedAt||"";unsaved=false;
+    }catch(error){
+      if(error.message==="stale"){
+        busy(false);panel.hidden=true;proposal=null;
+        say("Data berubah di tab lain. Muat ulang halaman sebelum memperbarui kembali.");
+        return;
+      }
+      if(!record&&revision){
+        busy(false);say("Data tersimpan belum berhasil dihapus. Coba lagi di browser ini.");return;
+      }
+      unsaved=true;
+    }
+    display(record);busy(false);
+    say(record?"":"Rekap dan pembanding dihapus dari browser ini.");
+  }
+  async function prepare(sources,partial=false){
+    const plan=planUpdate(saved,sources);
+    if(plan.blocked){rebuild();say(plan.blocked);return;}
+    if(plan.unchanged){rebuild();say("Data sama. Perbandingan terakhir dipertahankan.");return;}
+    if(saved&&partial)plan.concerns.push("Sebagian file yang dipilih gagal dibaca.");
+    if(plan.concerns.length){
+      proposal=plan.next;rebuild();
+      $("caseConcern").textContent=plan.concerns.join(" ")+" Data dan PDF sebelumnya masih aktif. Ganti dengan ekspor ini?";
+      panel.hidden=false;return;
+    }
+    await save(plan.next);
+  }
+  async function removeFile(f){
+    if(files.size===1)return clearReport();
+    errors.clear();panel.hidden=true;proposal=null;
+    await prepare([...files.values()].filter(x=>x.name!==f.name));
+  }
+  async function clearReport(){
+    if(saved&&!window.confirm("Hapus rekap keluhan dan data pembanding dari browser ini? File Excel asli tetap ada."))return;
+    errors.clear();
+    if(saved)await save(null);
+    else{display(null);say();}
+  }
+  $("caseReset").onclick=clearReport;
+  $("caseCancel").onclick=()=>{panel.hidden=true;proposal=null;errors.clear();rebuild();say("Data sebelumnya dipertahankan.");};
+  $("caseAccept").onclick=()=>{if(proposal&&!reading)save(proposal);};
+  async function restore(){
+    busy(true,"Memuat rekap tersimpan…");
+    try{
+      const record=await localReport();
+      if(record){revision=record.savedAt;display(record);}
+    }catch{unsaved=true;}
+    finally{say();busy(false);}
+  }
+  const ready=restore();
+  async function addFiles(batch,extend=false){
+    await ready;
+    if(!batch.length||reading)return;
+    const incoming=new Map(extend?files:[]);
+    errors.clear();panel.hidden=true;proposal=null;
+    busy(true);
+    try{
+      for(const [i,file] of batch.entries()){
+        progress.textContent="Membaca "+(i+1)+" dari "+batch.length+" file · "+file.name;
+        await frame();
+        try{
+          if(!/\.xlsx?$/i.test(file.name))throw Error("Gunakan file .xlsx atau .xls.");
+          await ensureExcelReader();
+          const parsed=readAnev(window.XLSX,await file.arrayBuffer(),file.name);
+          incoming.set(file.name,parsed);
+        }catch(e){errors.set(file.name,e.message||"File tidak terbaca.");}
+      }
+      if(incoming.size===0){rebuild();say(saved?"Data sebelumnya tetap aktif.":"");return;}
+      await prepare([...incoming.values()],errors.size>0);
+    }catch{say("Data tidak dapat diperbarui. Periksa kembali Excel Anev.");}
+    finally{busy(false);}
+  }
+  function choose(extend){
+    if(reading)return;
+    append=extend;
+    input.click();
+  }
+  input.onchange=()=>{const batch=[...input.files];input.value="";addFiles(batch,append);};
+  $("caseAdd").onclick=()=>choose(true);
+  drop.onclick=()=>choose(false);
+  drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(false);}};
   for(const type of ["dragenter","dragover","dragleave","drop"])drop.addEventListener(type,e=>{
     e.preventDefault();
     drop.classList.toggle("drag",type==="dragenter"||type==="dragover");

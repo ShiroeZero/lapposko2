@@ -1,4 +1,4 @@
-import {setupComplaints} from "./complaint-ui.mjs?v=keluhan-20261229";
+import {setupComplaints} from "./complaint-ui.mjs?v=riwayat-20261230";
 import {createPdfReport} from "./pdf-report.mjs?v=keluhan-20261229";
 import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=harian-20261227";
 import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=harian-20261227";

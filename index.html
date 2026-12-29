@@ -26,15 +26,16 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=keluhan-20261229">
+  <link rel="stylesheet" href="./style.css?v=riwayat-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=keluhan-20261229"></script>
+  <script type="module" src="./app.js?v=riwayat-20261230"></script>
 </head>
-<body>
+<body class="is-home">
 <div class="shell">
   <header class="topbar"><div class="bar-inner wrap">
-    <div class="brand"><div class="brand-icon"><img src="./icons/favicon.svg?v=brand-20261212" alt="" width="40" height="40"></div><div><strong>LAPHAR <span>QW</span></strong><small>Polda Jawa Timur</small></div></div>
-    <nav class="main-modes" aria-label="Menu utama">
+    <a class="brand" href="#" aria-label="LAPHAR QW · Kembali ke pilihan monitoring"><div class="brand-icon"><img src="./icons/favicon.svg?v=brand-20261212" alt="" width="40" height="40"></div><div><strong>LAPHAR <span>QW</span></strong><small>Polda Jawa Timur</small></div></a>
+    <nav class="main-modes" id="workspaceModes" aria-label="Menu utama" hidden>
+      <a class="home-return" href="#" title="Menu utama" aria-label="Kembali ke menu utama"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg></a>
       <button type="button" id="dailyMode" aria-pressed="true" aria-controls="dailyPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-4M9 3h6v4H9Zm-1 11 3 3 5-6"/></svg>Absen Input Harian</button>
       <button type="button" id="caseMode" aria-pressed="false" aria-controls="complaintPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM8 9h8m-8 4h5"/></svg>Monitoring Keluhan</button>
     </nav>
@@ -47,7 +48,33 @@
     </div>
   </header>
   <main>
-    <div class="intro" id="intro">
+    <nav class="portal" id="portal" aria-label="Pilih menu monitoring Quick Wins">
+      <a class="portal-entry portal-daily" href="#harian" aria-label="Monitoring Laporan Harian Polda, Polres, dan Polsek jajaran">
+        <span class="portal-art" aria-hidden="true"></span>
+        <div class="portal-copy">
+          <div class="portal-label">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
+            Monitoring
+          </div>
+          <h2>Laporan <span>Harian</span></h2>
+          <p>Polda, Polres, dan Polsek jajaran</p>
+          <span class="portal-action">Buka laporan <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+        </div>
+      </a>
+      <a class="portal-entry portal-cases" href="#keluhan" aria-label="Monitoring Keluhan Masyarakat Polda dan Polres jajaran">
+        <span class="portal-art" aria-hidden="true"></span>
+        <div class="portal-copy">
+          <div class="portal-label">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 9h8m-8 4h5"/></svg>
+            Monitoring
+          </div>
+          <h2>Keluhan <span>Masyarakat</span></h2>
+          <p>Polda dan Polres jajaran</p>
+          <span class="portal-action">Buka keluhan <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+        </div>
+      </a>
+    </nav>
+    <div class="intro" id="intro" hidden>
       <div class="panorama" aria-hidden="true"><div class="scene"></div><div class="sunlight"></div></div>
       <div class="wrap intro-inner" id="dailyIntro">
         <div class="eyebrow">Quick Wins 1–8</div>
@@ -60,7 +87,7 @@
         <p>Telusuri nomor referensi dan unduh rekap terpisah untuk Polda dan Polres jajaran.</p>
       </div>
     </div>
-    <div class="wrap content" id="dailyPanel">
+    <div class="wrap content" id="dailyPanel" hidden>
       <section class="upload-card" aria-labelledby="fileTitle">
         <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file Excel">
           <div class="upload-icon" aria-hidden="true">
@@ -237,20 +264,27 @@
           </div>
           <div class="file-info">
             <h2 id="caseTitle">Unggah Excel Anev Quick Wins</h2>
-            <p id="caseSubtitle">Pilih satu atau beberapa file <strong>.xlsx</strong> atau <strong>.xls</strong> dengan lembar <strong>Keluhan</strong>.</p>
+            <p id="caseSubtitle">Gunakan ekspor sejak 15 Oktober 2026 sampai hari pemeriksaan. Pilih satu atau beberapa file dengan lembar <strong>Keluhan</strong>.</p>
           </div>
           <span class="upload-btn"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span id="caseChoose">Pilih file Excel</span></span>
         </div>
         <input type="file" id="caseInput" accept=".xlsx,.xls" multiple hidden>
         <div class="upload-foot" id="caseFoot">
-          <span><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3 8.3 8 11 5-2.7 8-6 8-11V5l-8-3Zm-3.4 9.9 2.4 2.4 4.8-5"/></svg>File diproses di perangkat Anda</span>
+          <span><svg aria-hidden="true" class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3 8.3 8 11 5-2.7 8-6 8-11V5l-8-3Zm-3.4 9.9 2.4 2.4 4.8-5"/></svg>Rekap disimpan di browser ini</span>
           <button type="button" id="caseHelp">Panduan keluhan</button>
         </div>
         <div id="caseProgress" role="status" hidden></div>
       </section>
       <div id="caseSources" hidden>
         <details><summary id="caseSummary">File sumber</summary><div id="caseFiles"></div></details>
-        <button id="caseReset" type="button">Kosongkan</button>
+        <button id="caseAdd" type="button" hidden>Tambah file</button>
+        <button id="caseReset" type="button">Hapus data</button>
+      </div>
+      <p id="caseStorage" role="status" hidden></p>
+      <div id="casePending" class="warning" hidden>
+        <p id="caseConcern"></p>
+        <div><button type="button" id="caseCancel" class="secondary">Pertahankan data lama</button>
+        <button type="button" id="caseAccept" class="secondary">Gunakan data ini</button></div>
       </div>
       <div id="caseWarnings" role="status"></div>
       <section id="caseResults" aria-labelledby="caseHeading" hidden>
@@ -277,6 +311,12 @@
         </div>
         <div id="caseStats" role="group" aria-label="Filter status keluhan"></div>
         <p id="caseStatusNote">Status “Diterima” dan “Ditindaklanjuti” masih dihitung sebagai belum selesai.</p>
+        <section id="caseChanges" aria-labelledby="changeHeading">
+          <h3 id="changeHeading">Perubahan keluhan</h3>
+          <p id="changePeriod"></p>
+          <div id="changeTypes" role="group" aria-label="Jenis perubahan"></div>
+          <div id="changeList" hidden></div>
+        </section>
         <details id="caseComplete" hidden>
           <summary></summary>
           <div></div>
@@ -332,9 +372,10 @@
   </div>
   <div id="guideSteps">
     <h3>Monitoring Keluhan</h3>
-    <p>Pilih satu atau beberapa Excel Anev. File dengan nama yang sama menggantikan versi sebelumnya. Hanya masukan berjenis Keluhan pada QW 1.14, 6.1, dan 6.3 yang dihitung. QW 6.2 tidak meminta data keluhan.</p>
+    <p>Ekspor Excel Anev sejak hari pertama, 15 Oktober 2026, sampai tanggal pemeriksaan. Pilih Perbarui untuk membandingkan seluruh ekspor dengan data terakhir. Gunakan Tambah file hanya untuk melengkapi periode terpisah. File bernama sama akan diganti. Hanya masukan berjenis Keluhan pada QW 1.14, 6.1, dan 6.3 yang dihitung. QW 6.2 tidak meminta data keluhan.</p>
     <p>Kosongkan batas rekap untuk memakai seluruh data. Jika diisi, aplikasi memeriksa waktu lapor dan riwayat yang tersedia hingga menit tersebut. Status yang meragukan ditandai Perlu cek. Cocokkan nomor referensinya di Dasbor PBM.</p>
-    <p>Pilih tingkat satuan, status, lalu nama satuan untuk melihat rincian. Tentukan status rincian PDF secara terpisah. Unggah ekspor terbaru untuk memperbarui data. Hasil kedua menu hilang saat halaman dimuat ulang.</p>
+    <p>Pilih tingkat satuan, status, lalu nama satuan untuk melihat rincian. Tentukan status rincian PDF secara terpisah. Perubahan dihitung dari dua rekap lengkap terakhir berdasarkan nomor referensi. Baru masuk mencakup semua referensi baru, termasuk yang sudah selesai. Baru selesai hanya menghitung yang sebelumnya belum selesai. Referensi yang tidak muncul kembali perlu dicek.</p>
+    <p>Rekap keluhan dan pembandingnya disimpan di browser pada perangkat ini. Orang yang menggunakan profil browser yang sama dapat melihatnya. Hapus data untuk membersihkan keduanya. Simpan Excel sumber sebagai cadangan. Absen harian hanya bertahan sampai halaman dimuat ulang.</p>
     <h3>Absen Input Harian</h3>
     <h3>Kalender bulanan</h3>
     <p>Buka Kalender di bagian atas halaman untuk meninjau bulan mana pun tanpa Excel. Pilih tanggal untuk melihat kegiatan mingguan dan batas H+1. Pilihan ini tidak mengubah laporan atau narasi.</p>
