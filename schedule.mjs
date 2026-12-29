@@ -2,7 +2,8 @@
 // dokumen merujuk jadwal Posko 10/12/2026. Jadwal berbeda dari status realisasi.
 // H+1 tanggal kegiatan, jam batas tidak tercantum; tema pekan bukan jadwal eksklusif.
 // Tidak menyimpulkan kewajiban/kelengkapan satuan dari kode yang tidak muncul.
-// QW2–8 tetap tersedia setiap hari. Pengelompokan narasi tidak mengubah data satuan.
+// Mulai 30/12/2026, rincian pengampu menggantikan jadwal dasar hanya untuk tugas
+// terkait. Tidak ada perubahan kriteria absen atau kewenangan tiap jenjang.
 const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const clean=value=>String(value??"").trim().replace(/\s+/g," ");
 export const SCHEDULE_RULES=Object.freeze([
@@ -49,9 +50,39 @@ export const SCHEDULE_RULES=Object.freeze([
   ["8.4","Olah TKP ilmiah dan identifikasi korban","event"]
 ].map(([code,activity,type,weekday=null,note=""])=>Object.freeze({code,activity,type,weekday,note,deadline:"H+1"})));
 const byCode=new Map(SCHEDULE_RULES.map(item=>[item.code,item]));
-export function classifyCadence(code){
-  const type=byCode.get(code)?.type||"unknown";
-  return {type,slot:({daily:"day",fixed_weekly:"weekday",flexible_weekly:"week",monthly:"month",event:"event"})[type]||"unknown"};
+// Tanggal diterimanya pembaruan dari operator. Tanggal berlaku resmi tidak disebutkan.
+// Kode tetap unik di pembanding dan pemilih. Satu kode bisa memiliki dua tugas.
+export const SATKER_START="2026-12-30";
+const satkerRules=Object.freeze([
+  ["Ditsamapta","1.10","daily","Patroli Sabhara","2 laporan per hari, pagi dan malam"],
+  ["Ditsamapta","1.14","daily","DIMTAQ","1 laporan per hari","20.00"],
+  ["Ditsamapta","2.1","flexible_weekly","Patroli kawasan narkoba"],
+  ["Ditpolairud","1.11","daily",null,"1 laporan per hari","20.00"],
+  ["Ditintelkam","6.1","daily","Bersih ke Dalam","1 kegiatan per hari","20.00"],
+  ["Bidpropam","1.14","monthly","DIMTAQ internal","1 laporan per bulan"],
+  ["Ditbinmas","1.3","fixed_weekly"],
+  ["Ditbinmas","2.2","flexible_weekly"],
+  ["Ditbinmas","2.4","flexible_weekly"],
+  ["Ditbinmas","3.3","flexible_weekly"],
+  ["Ditbinmas","8.3","flexible_weekly"],
+  ["Biro SDM","1.13","flexible_weekly"]
+].map(([owner,code,type,activity,note,cutoff])=>{
+  const base=byCode.get(code);
+  return Object.freeze({...base,owner,type,activity:activity||base.activity,
+    note:note||(type==="fixed_weekly"?"1 kali seminggu, "+base.note:"1 kali seminggu, hari menyesuaikan"),
+    deadline:cutoff||base.deadline});
+}));
+const currentCatalogue=SCHEDULE_RULES.map(base=>{
+  const tasks=satkerRules.filter(r=>r.code===base.code);
+  if(tasks.length<2)return tasks[0]||base;
+  return Object.freeze({...base,type:"by_owner",deadline:null,note:"",tasks:Object.freeze(tasks)});
+});
+function catalogue(day){return day>=SATKER_START?currentCatalogue:SCHEDULE_RULES;}
+export function classifyCadence(code,day=todayWIB(),owner=""){
+  const entry=catalogue(day).find(rule=>rule.code===code);
+  const rule=owner&&entry?.tasks?entry.tasks.find(task=>task.owner===owner):entry;
+  const type=rule?.type||"unknown";
+  return {type,slot:({daily:"day",fixed_weekly:"weekday",flexible_weekly:"week",monthly:"month",event:"event",by_owner:"owner"})[type]||"unknown"};
 }
 function validDate(value){
   const str=clean(value);
@@ -138,7 +169,8 @@ export function weeklyByLevel(weekly,comparisonCodes){
 export function rulesForDates(dates){
   const weekdays=new Set(dates.map(isoDate).filter(Boolean).map(d=>d.getUTCDay()));
   if(!weekdays.size)return [];
-  return SCHEDULE_RULES.filter(item=>item.type!=="fixed_weekly"||weekdays.has(item.weekday));
+  const rules=dates.some(d=>d>=SATKER_START&&isoDate(d))?currentCatalogue:SCHEDULE_RULES;
+  return rules.filter(item=>item.type!=="fixed_weekly"||weekdays.has(item.weekday));
 }
 function field(row,names){
   if(!row||typeof row!=="object")return "";
@@ -194,6 +226,7 @@ export function monthPreview(dateISO,mode="monday"){
   return {
     month:monthYear.format(start),offset:(start.getUTCDay()+6)%7,days,weeks,day,
     previous:shifted(-1),next:shifted(1),deadline:dayLabel(nextDay(selected)),
+    assignments:day.iso>=SATKER_START?satkerRules:[],
     fixed:rules.filter(rule=>rule.type==="fixed_weekly"),
     flexible:rules.filter(rule=>rule.type==="flexible_weekly")
   };
@@ -207,7 +240,7 @@ function latestReport(rows){
 function fixedLabel(rule){
   if(rule.code==="1.5")return rule.activity+" ("+rule.note+")";
   if(rule.code==="1.7")return rule.activity+", "+rule.note;
-  return rule.activity;
+  return rule.activity+(rule.owner?" ("+rule.owner+")":"");
 }
 function themeNote(rule,themes){
   const week=themes.find(w=>w.theme?.code===rule.code);
@@ -221,20 +254,24 @@ function themeNote(rule,themes){
   const redundant=rule.activity.toLowerCase().includes(topic.toLowerCase());
   return " (tema minggu ke-"+week.number+", "+week.label+(redundant?"":" — "+topic)+")";
 }
-function formatGroup(list,heading,themes,dueDay,description=""){
+function formatGroup(list,heading,themes,dueDay,description="",compact=false){
   if(!list.length)return "";
   return "*"+heading+"*\n\n"+(description?description+"\n\n":"")+list.map((v,i)=>{
     let line=(i+1)+". QW "+v.code+" "+(v.type==="fixed_weekly"?fixedLabel(v):v.activity);
+    if(v.owner&&v.type!=="fixed_weekly")line+=" ("+v.owner+")";
     if(v.type==="fixed_weekly"){
-      line+=", paling lambat "+dueDay;
+      line+=(v.owner?", 1 kali seminggu pada hari "+DAYS[v.weekday]:"")+", paling lambat "+dueDay;
+    }else if(v.type==="flexible_weekly"){
+      line+=compact?", "+v.note:", dilaksanakan 1 kali seminggu dengan hari menyesuaikan, paling lambat H+1 setelah pelaksanaan";
+    }else if(v.type==="daily"){
+      if(v.owner)line+=", "+v.note;
+      else if(v.code==="1.10")line+=" pagi dan malam (2 laporan)";
+      else if(v.code==="1.9")line+=", dilaksanakan setiap malam";
+      line+=v.deadline==="H+1"?", paling lambat "+dueDay+" (H+1)":", paling lambat pukul "+v.deadline+" WIB pada hari pelaksanaan";
+    }else if(v.type==="monthly"){
+      line+=v.owner?", "+v.note+", paling lambat H+1 setelah pelaksanaan":
+        ", dilaksanakan 1 kali sebulan untuk internal (Propam) dan eksternal (Samapta), paling lambat H+1 setelah pelaksanaan. Khusus DIMTAQ eksternal, paling lama 1 x 24 jam setelah diamankan";
     }
-    if(v.type==="flexible_weekly")line+=", dilaksanakan 1 kali seminggu dengan hari menyesuaikan, paling lambat H+1 setelah pelaksanaan";
-    if(v.type==="daily"){
-      if(v.code==="1.10")line+=" pagi dan malam (2 laporan)";
-      if(v.code==="1.9")line+=", dilaksanakan setiap malam";
-      line+=", paling lambat "+dueDay+" (H+1)";
-    }
-    if(v.type==="monthly")line+=", dilaksanakan 1 kali sebulan untuk internal (Propam) dan eksternal (Samapta), paling lambat H+1 setelah pelaksanaan. Khusus DIMTAQ eksternal, paling lama 1 x 24 jam setelah diamankan";
     line+=themeNote(v,themes);
     return line+(i===list.length-1?".":";");
   }).join("\n");
@@ -242,9 +279,10 @@ function formatGroup(list,heading,themes,dueDay,description=""){
 function deadlineReminder(date,excluded,groups,isToday){
   const previous=new Date(date-dayMs);
   const yesterday=DAYS[previous.getUTCDay()];
-  const fixed=SCHEDULE_RULES.filter(rule=>rule.type==="fixed_weekly"&&rule.weekday===previous.getUTCDay());
+  const fixed=catalogue(toISO(previous)).filter(rule=>rule.type==="fixed_weekly"&&rule.weekday===previous.getUTCDay());
   const codes=fixed.filter(rule=>!excluded.has(rule.code)).map(v=>"QW "+v.code+" "+fixedLabel(v));
-  const daily=groups.daily.map(v=>"QW "+v.code+(v.code==="1.10"?" (pagi dan malam)":""));
+  // Jangan masukkan tugas dengan batas hari yang sama ke atensi H+1.
+  const daily=groups.daily.filter(v=>v.deadline==="H+1").map(v=>"QW "+v.code+(v.code==="1.10"?" (pagi dan malam)":""));
   const flexible=groups.event.length||groups.monthly.length||groups.weekly.some(v=>v.type==="flexible_weekly");
   if(!codes.length&&!daily.length&&!flexible)return "";
   const title="*ATENSI BATAS PELAPORAN"+(isToday?" HARI INI":"")+"*";
@@ -257,8 +295,9 @@ function deadlineReminder(date,excluded,groups,isToday){
     messages.push((isToday?"Hari ini":"Pada hari "+due)+" tidak terdapat batas pelaporan kegiatan mingguan dengan hari tetap dari pelaksanaan hari "+yesterday+".");
   }
   if(daily.length||flexible){
-    const list=flexible?[...daily,"serta kegiatan lain"].join(", "):new Intl.ListFormat("id-ID").format(daily);
-    messages.push("Pastikan "+(messages.length?"pula ":"")+"kelengkapan laporan "+(daily.length?list:"kegiatan")+" yang dilaksanakan pada hari "+activityDay+" karena batas pelaporannya adalah "+(isToday?"hari ini":due)+".");
+    const others=toISO(date)>=SATKER_START?"serta kegiatan lain dengan ketentuan H+1":"serta kegiatan lain";
+    const list=flexible?[...daily,others].join(", "):new Intl.ListFormat("id-ID").format(daily);
+    messages.push("Pastikan "+(messages.length?"pula ":"")+"kelengkapan laporan "+(daily.length?list:toISO(date)>=SATKER_START?"kegiatan dengan ketentuan H+1":"kegiatan")+" yang dilaksanakan pada hari "+activityDay+" karena batas pelaporannya adalah "+(isToday?"hari ini":due)+".");
   }
   const confirm="Untuk kegiatan yang telah melewati batas waktu pelaporan, mohon dilakukan pengecekan dan konfirmasi kembali terhadap kelengkapan pelaporan masing-masing satuan."+
     (flexible?" Khusus kegiatan yang tidak memiliki jadwal hari tetap, agar dilakukan konfirmasi atas pelaksanaannya dan tidak langsung dinyatakan terlambat apabila belum ada laporan.":"");
@@ -273,28 +312,34 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   const excluded=new Set(options.excludedCodes||[]);
   const calendar=themeCalendar(dateISO,options.weekMode,excluded);
   const rules=rulesForDates([dateISO]).filter(item=>!excluded.has(item.code));
-  const weekly=rules.filter(x=>x.type==="flexible_weekly"||x.type==="fixed_weekly"&&x.weekday===date.getUTCDay());
-  const daily=rules.filter(x=>x.type==="daily");
-  const monthly=rules.filter(x=>x.type==="monthly");
-  const event=rules.filter(x=>x.type==="event");
+  const tasks=rules.flatMap(rule=>rule.tasks||[rule]);
+  const weekly=tasks.filter(x=>x.type==="flexible_weekly"||x.type==="fixed_weekly"&&x.weekday===date.getUTCDay());
+  const daily=tasks.filter(x=>x.type==="daily");
+  const monthly=tasks.filter(x=>x.type==="monthly");
+  const event=tasks.filter(x=>x.type==="event");
   const observed=new Set(rows.map(row=>codeOf(field(row,["Kode","Subkode","Sub Kode"]))).filter(Boolean));
   const unresolved=[...observed].filter(code=>!byCode.has(code));
   const groups={weekly,daily,monthly,event,unconfirmedStage:[],unresolved};
   const reported=latestReport(rows);
   const day=DAYS[date.getUTCDay()];
-  const total=weekly.length+daily.length+monthly.length+event.length;
+  const total=rules.length;
+  const sameDay=daily.filter(task=>task.deadline!=="H+1");
+  const hasNextDay=tasks.some(task=>task.deadline==="H+1");
   const next=nextDay(date),deadline=dayLabel(next),dueDay=DAYS[next.getUTCDay()];
   const today=todayWIB()===dateISO;
   const themes=!calendar||options.themeMode==="none"?[]:options.themeMode==="all"?calendar.weeks:[calendar.week];
-  // QW 2–8 selalu masuk pengingat harian tanpa menebak tanggal pelaksanaannya.
-  const reminders=[...daily,...event];
+  // Sisipkan kegiatan insidental sesuai urutan katalog dalam pengingat harian.
+  const reminders=tasks.filter(rule=>rule.type==="daily"||rule.type==="event");
   const timestamp=reported?"berdasarkan data pelaporan Quick Wins hingga "+
     (reported.date===dateISO?"":dayLabel(isoDate(reported.date))+" ")+"pukul "+reported.time+" WIB, ":"";
   const noFixed=date.getUTCDay()===2?(today?"Hari ini":"Hari Selasa")+" tidak ada kegiatan mingguan dengan hari tetap.":"";
+  const timing=sameDay.length
+    ? ", dengan memperhatikan batas pelaporan masing-masing kegiatan."+(hasNextDay?" Untuk kegiatan tanpa batas waktu khusus, pelaporan paling lambat H+1 setelah pelaksanaan.":"")
+    : ", dengan memperhatikan batas waktu masing-masing kegiatan, yaitu paling lambat H+1 setelah pelaksanaan.";
   const sections=[
     "Mohon izin mengingatkan Komandan, "+timestamp+"berikut jadwal kegiatan dan pelaporan "+(reported?"":"Quick Wins ")+
-      "pada hari "+(today?"ini, ":"")+dayLabel(date)+", dengan memperhatikan batas waktu masing-masing kegiatan, yaitu paling lambat H+1 setelah pelaksanaan.",
-    formatGroup(weekly,"PROGRAM MINGGUAN",themes,dueDay,noFixed),
+      "pada hari "+(today?"ini, ":"")+dayLabel(date)+timing,
+    formatGroup(weekly,"PROGRAM MINGGUAN",themes,dueDay,noFixed,dateISO>=SATKER_START),
     formatGroup(reminders,"PROGRAM HARIAN",themes,dueDay),
     formatGroup(monthly,"PROGRAM BULANAN",themes,dueDay),
     deadlineReminder(date,excluded,groups,today)
@@ -303,7 +348,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
   return {
     text:total?sections.join("\n\n"):"",supported:true,
     warning:(!total?"Semua kegiatan dalam narasi dikecualikan. ":"")+(unresolved.length?"Kode teramati di luar katalog: "+unresolved.join(" ")+".":""),
-    day,date:dateISO,groups,calendar,latest:reported?.time||"",deadline,
+    day,date:dateISO,groups,calendar,latest:reported?.time||"",deadline,sameDay,hasNextDay,updated:dateISO>=SATKER_START,
     weeklyCount:weekly.length,dailyCount:daily.length,dailyReportingCount:reminders.length,monthlyCount:monthly.length,eventCount:event.length,unmarkedCount:unresolved.length,total
   };
 }

@@ -1,24 +1,24 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v27-riwayat-20261230";
+const SHELL_CACHE="laphar-shell-v28-satker-20261230";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
   "./index.html",
   "./manifest.webmanifest?v=brand-20261212",
-  "./style.css?v=riwayat-20261230",
+  "./style.css?v=satker-20261230",
   "./assets/suramadu.webp",
   "./assets/manrope-400.woff",
   "./assets/manrope-700.woff",
-  "./app.js?v=riwayat-20261230",
+  "./app.js?v=satker-20261230",
   "./complaints.mjs?v=keluhan-20261229",
   "./complaint-history.mjs?v=riwayat-20261230",
-  "./complaint-ui.mjs?v=riwayat-20261230",
-  "./pdf-complaints.mjs?v=keluhan-20261229",
-  "./pdf-report.mjs?v=keluhan-20261229",
+  "./complaint-ui.mjs?v=satker-20261230",
+  "./pdf-complaints.mjs?v=satker-20261230",
+  "./pdf-report.mjs?v=satker-20261230",
   "./pdf-fonts.mjs?v=pdf-20261221",
-  "./core.mjs?v=harian-20261227",
-  "./schedule.mjs?v=harian-20261227",
+  "./core.mjs?v=satker-20261230",
+  "./schedule.mjs?v=satker-20261230",
   "./icons/favicon.svg?v=brand-20261212",
   "./icons/favicon-32.png?v=brand-20261212",
   "./icons/favicon.ico?v=brand-20261212",

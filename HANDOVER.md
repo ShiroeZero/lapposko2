@@ -314,3 +314,14 @@ Aplikasi menyimpan data yang diperlukan untuk menghitung ulang rekap, membuat PD
 Perbandingan memakai seluruh ekspor, terpisah per tingkat dan nomor referensi. Unggahan pertama menjadi dasar. Referensi baru dengan status Selesai masuk Baru masuk. Baru selesai hanya untuk transisi dari belum selesai menjadi selesai. Referensi yang hilang, berubah identitas atau berstatus tidak pasti perlu dicek. Unggahan identik tidak mengganti pembanding. Berkas kosong atau gagal tidak menimpa rekap. Periode lebih lama, referensi hilang atau gagal baca sebagian meminta konfirmasi. Waktu unggah lokal, waktu lapor, dan batas rekap WIB dibedakan. Batas rekap dan pencarian tidak mengubah penyimpanan.
 
 Halaman utama tanpa penanda URL menampilkan Laporan Harian di kiri dan Keluhan Masyarakat di kanan. Panel melebar saat ditunjuk atau saat fokus papan ketik. Pada layar HP tegak keduanya tersusun atas dan bawah. Animasi mengikuti preferensi pengurangan gerakan perangkat. Logo dan ikon rumah mengembalikan pengguna ke pilihan awal. Tautan #harian dan #keluhan tetap tersedia.
+
+## 30 Desember 2026 — Jadwal enam satker
+
+Acuan pembaruan berupa rincian tugas enam satker yang disampaikan operator pada 30 Desember. Tanggal penerimaan dipakai sebagai awal tampilan jadwal baru karena tanggal mulai resmi belum dicantumkan. Kalender dan narasi sebelum tanggal itu memakai acuan lama. Enam pengampu melaporkan sudah memiliki grup. Keanggotaan seluruh Polres belum terverifikasi.
+
+- Ditsamapta mengampu QW 1.10 pagi dan malam, QW 1.14 harian paling lambat pukul 20.00 WIB dan QW 2.1 mingguan.
+- Ditpolairud mengampu QW 1.11 harian dan Ditintelkam mengampu QW 6.1 harian. Batas keduanya pukul 20.00 WIB.
+- Bidpropam mengampu QW 1.14 internal bulanan. Satu kode dapat muncul pada dua bagian jadwal. Pengecualian berlaku untuk keduanya. Pembanding Excel tetap menghitung satu kode unik.
+- Ditbinmas mengampu QW 1.3, 2.2, 2.4, 3.3 dan 8.3 mingguan. QW 1.3 tetap Kamis mengacu pada ketentuan hari sebelumnya. Biro SDM mengampu QW 1.13 mingguan.
+- Hari kegiatan mingguan yang belum pernah ditentukan tetap fleksibel. H+1 tetap mengikuti acuan sebelumnya untuk kegiatan tanpa batas khusus. Tema pekan tidak membatasi frekuensi.
+- Perubahan hanya memengaruhi kalender dan jadwal operasional. Pembanding satuan, status, PDF, narasi per jenjang dan rekap keluhan tidak berubah. Satu kode pada data agregat tidak membuktikan kedua pengampu sudah melapor. Tidak ada penilaian tenggat per pengampu dari absennya satu kode.

@@ -154,6 +154,19 @@ dialog li+li{margin-top:6px}
 #browseCalendar:hover,#calendarToday:hover{text-decoration:underline}
 #monthDialog{width:min(836px,100% - 28px);max-height:92dvh;scrollbar-gutter:stable}
 #monthDialog .guide-heading{margin-bottom:18px}
+#satkerSchedule{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+#satkerSchedule summary{padding:11px 14px;cursor:pointer;font-size:14px;font-weight:700;color:var(--accent);background:var(--tint)}
+#satkerSchedule summary span{float:right;color:var(--muted);font-size:13px}
+#satkerSchedule>p{margin:12px 14px;font-size:13px;color:var(--muted)}
+#satkerList{margin:0 14px}
+#satkerList section{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;padding:12px 0;border-block-start:1px solid var(--line)}
+#satkerList h3{margin:0;font-size:14px;color:var(--accent)}
+#satkerList p{grid-column:2;margin:0;font-size:14px}
+#satkerList p span{display:block;color:var(--muted);font-size:13px}
+@media(max-width:600px){
+  #satkerList section{display:block}
+  #satkerList p{margin-top:6px}
+}
 .month-layout{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .month-layout section{min-width:0}
 .month-layout h3{font-size:17px;margin:0;min-height:40px}

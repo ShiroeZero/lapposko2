@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=riwayat-20261230">
+  <link rel="stylesheet" href="./style.css?v=satker-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=riwayat-20261230"></script>
+  <script type="module" src="./app.js?v=satker-20261230"></script>
 </head>
 <body class="is-home">
 <div class="shell">
@@ -339,6 +339,12 @@
     <h2 id="calendarTitle">Kalender Quick Wins</h2>
     <button type="button" id="closeMonth" aria-label="Tutup kalender" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
   </div>
+  <details id="satkerSchedule" hidden>
+    <summary>Jadwal pengampu <span>6 satker</span></summary>
+    <p>Enam satker menyatakan grup koordinasi sudah ada. Keanggotaan seluruh 39 Polres belum dikonfirmasi.</p>
+    <div id="satkerList"></div>
+    <p>Pembaruan 30 Desember 2026. QW 1.3 tetap mengikuti jadwal Kamis dari acuan sebelumnya. Tugas pengampu tidak menentukan kewajiban seluruh Polres dan Polsek.</p>
+  </details>
   <div class="month-layout">
     <section aria-labelledby="monthName">
       <div class="month-nav">
@@ -378,7 +384,7 @@
     <p>Rekap keluhan dan pembandingnya disimpan di browser pada perangkat ini. Orang yang menggunakan profil browser yang sama dapat melihatnya. Hapus data untuk membersihkan keduanya. Simpan Excel sumber sebagai cadangan. Absen harian hanya bertahan sampai halaman dimuat ulang.</p>
     <h3>Absen Input Harian</h3>
     <h3>Kalender bulanan</h3>
-    <p>Buka Kalender di bagian atas halaman untuk meninjau bulan mana pun tanpa Excel. Pilih tanggal untuk melihat kegiatan mingguan dan batas H+1. Pilihan ini tidak mengubah laporan atau narasi.</p>
+    <p>Buka Kalender di bagian atas halaman untuk meninjau bulan mana pun tanpa Excel. Pilih tanggal untuk melihat kegiatan mingguan dan batas pelaporan. Mulai 30 Desember 2026, buka Jadwal pengampu untuk melihat tugas per satker. QW 1.14 Ditsamapta dilaporkan harian dan DIMTAQ internal Bidpropam dilaporkan bulanan. Pilihan ini tidak mengubah laporan atau narasi.</p>
     <h3><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Unggah rekap</h3>
     <p>Pilih file Excel dari Posko. Untuk melihat hasil terbaru, pilih kembali file yang sudah diperbarui.</p>
     <h3><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 15V9m5 6V5m5 10v-4"/></svg>Periksa hasil</h3>

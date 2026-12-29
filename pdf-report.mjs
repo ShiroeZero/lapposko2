@@ -1,7 +1,7 @@
 // PDF report: local browser-only PDF serialization, with embedded DejaVu Sans.
 // Use the same selected-date, independent-level comparison as the reminders.
 import {fonts} from "./pdf-fonts.mjs?v=pdf-20261221";
-import {compareCode} from "./core.mjs?v=harian-20261227";
+import {compareCode} from "./core.mjs?v=satker-20261230";
 
 const norm=s=>String(s||"").trim().toLocaleLowerCase("id");
 const sortName=(a,b)=>a.name.replace(/^polres(?:tabes|ta)?\s+/i,"").localeCompare(b.name.replace(/^polres(?:tabes|ta)?\s+/i,""),"id",{sensitivity:"base"});

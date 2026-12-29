@@ -1,7 +1,7 @@
-import {setupComplaints} from "./complaint-ui.mjs?v=riwayat-20261230";
-import {createPdfReport} from "./pdf-report.mjs?v=keluhan-20261229";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=harian-20261227";
-import {getScheduleFromExcel,SCHEDULE_RULES,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=harian-20261227";
+import {setupComplaints} from "./complaint-ui.mjs?v=satker-20261230";
+import {createPdfReport} from "./pdf-report.mjs?v=satker-20261230";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=satker-20261230";
+import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=satker-20261230";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -290,6 +290,29 @@ function weekTopic(week){
 
 // Navigation is local to the preview. It never writes to the Excel date selector.
 const monthDialog=$("monthDialog");
+function renderAssignments(assignments){
+  const details=$("satkerSchedule");
+  details.hidden=!assignments.length;
+  const grouped=new Map();
+  for(const task of assignments){
+    if(!grouped.has(task.owner))grouped.set(task.owner,[]);
+    grouped.get(task.owner).push(task);
+  }
+  $("satkerList").replaceChildren(...Array.from(grouped,([owner,tasks])=>{
+    const section=document.createElement("section"),title=document.createElement("h3");
+    title.textContent=owner;
+    section.append(title);
+    for(const task of tasks){
+      const row=document.createElement("p"),label=document.createElement("strong");
+      label.textContent="QW "+task.code+" "+task.activity;
+      const detail=document.createElement("span");
+      detail.textContent=task.note+(task.deadline==="H+1"?"":" · paling lambat pukul "+task.deadline+" WIB");
+      row.append(label,detail);
+      section.append(row);
+    }
+    return section;
+  }));
+}
 function renderMonth(iso){
   const preview=monthPreview(iso,weekMode.value);
   if(!preview)return;
@@ -330,8 +353,12 @@ function renderMonth(iso){
   $("calendarFixed").textContent=fixed.length
     ?fixed.map(rule=>"QW "+rule.code+" "+rule.activity).join(" · ")
     :"Tidak ada kegiatan mingguan dengan hari tetap.";
-  $("calendarDue").textContent="Batas H+1 jatuh pada "+deadline+".";
-  const flexibleCodes=flexible.map(rule=>"QW "+rule.code).join(" dan ");
+  renderAssignments(preview.assignments);
+  const timed=preview.assignments.filter(task=>task.deadline!=="H+1");
+  $("calendarDue").textContent=timed.length
+    ?"Pukul "+timed[0].deadline+" WIB pada hari pelaksanaan · "+timed.map(task=>"QW "+task.code+" ("+task.owner+")").join(", ")+". Untuk ketentuan H+1, batasnya "+deadline+"."
+    :"Batas H+1 jatuh pada "+deadline+".";
+  const flexibleCodes=new Intl.ListFormat("id-ID").format(flexible.map(rule=>"QW "+rule.code));
   $("calendarRule").textContent=flexibleCodes+" dilaksanakan sekali seminggu dengan hari menyesuaikan. "+
     "Minggu pertama dihitung mulai "+(weekMode.value==="monday"?"Senin pertama":"tanggal 1")+
     " tiap bulan. Cocokkan tema dengan Posko. Kalender umum ini tidak mengubah laporan Excel.";
@@ -393,6 +420,10 @@ function renderSchedule(){
   // "Semua tanggal" tidak berarti jadwal semua hari digabung. Gunakan
   // tanggal kegiatan TERAKHIR yang benar-benar ditemukan pada file.
   const day=result.date==="all"?result.dates.at(-1):result.date;
+  for(const rule of rulesForDates([day])){
+    const label=$("narrativeCodeList").querySelector('input[value="'+rule.code+'"] + span small');
+    if(label)label.textContent=rule.tasks?rule.tasks.map(t=>t.activity+" ("+t.owner+")").join(" · "):rule.activity;
+  }
   const schedule=getScheduleFromExcel(day,dataRows,{
     excludedCodes:excludedNarrativeCodes,weekMode:weekMode.value,themeMode:themeMode.value
   });
@@ -403,8 +434,9 @@ function renderSchedule(){
   $("scheduleScope").textContent=schedule.supported
     ? fixed+" kegiatan khusus hari "+schedule.day+" · "+(schedule.weeklyCount-fixed)+" mingguan fleksibel · "+
       schedule.dailyReportingCount+" pengingat harian · "+schedule.monthlyCount+" bulanan · "+
-      "Batas H+1 pada "+schedule.deadline+
-      ". Acuan jadwal Posko 10 Desember 2026."
+      (schedule.sameDay.length?"Batas pukul "+schedule.sameDay[0].deadline+" WIB pada hari pelaksanaan untuk "+schedule.sameDay.map(r=>"QW "+r.code+" ("+r.owner+")").join(", ")+". ":"")+
+      (schedule.hasNextDay?"Batas H+1 pada "+schedule.deadline+". ":"")+
+      (schedule.updated?"Pembaruan satker 30 Desember 2026.":"Acuan jadwal Posko 10 Desember 2026.")
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;

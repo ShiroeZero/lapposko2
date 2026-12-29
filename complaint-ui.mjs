@@ -1,6 +1,6 @@
 import {localReport,planUpdate,compareReports} from "./complaint-history.mjs?v=riwayat-20261230";
 import {programs,labels,readAnev,combineAnev,summarize,displayStamp,displayDate} from "./complaints.mjs?v=keluhan-20261229";
-import {complaintPdf} from "./pdf-complaints.mjs?v=keluhan-20261229";
+import {complaintPdf} from "./pdf-complaints.mjs?v=satker-20261230";
 
 const $=id=>document.getElementById(id);
 function element(tag,cls="",text=""){
