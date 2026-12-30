@@ -74,7 +74,9 @@ test("Home offers full-panel links, pointer and keyboard expansion, and reduced-
   assert.match(css,/\.portal-entry:hover \.portal-art\{transform:scale\(1\.095\)/);
   assert.match(css,/\.portal-entry:is\(:focus-visible,\.chosen,:active\)/);
   assert.match(css,/prefers-reduced-motion:reduce\)\{\s+\.portal-entry/);
-  assert.match(ui,/home=!cases&&!daily/);
+  assert.match(ui,/home=!cases&&!daily&&!anev/);
+  assert.match(html,/portal-anev" href="#anev"/);
+  assert.match(ui,/\["anevMode","#anev"\]/);
   assert.match(ui,/window\.addEventListener\("hashchange"/);
 });
 

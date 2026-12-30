@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=rekap-20261230">
+  <link rel="stylesheet" href="./style.css?v=anev-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=rekap-20261230"></script>
+  <script type="module" src="./app.js?v=anev-20261230"></script>
 </head>
 <body class="is-home">
 <div class="shell">
@@ -38,6 +38,7 @@
       <a class="home-return" href="#" title="Menu utama" aria-label="Kembali ke menu utama"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg></a>
       <button type="button" id="dailyMode" aria-pressed="true" aria-controls="dailyPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-4M9 3h6v4H9Zm-1 11 3 3 5-6"/></svg>Absen Input Harian</button>
       <button type="button" id="caseMode" aria-pressed="false" aria-controls="complaintPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM8 9h8m-8 4h5"/></svg>Monitoring Keluhan</button>
+      <button type="button" id="anevMode" aria-pressed="false" aria-controls="anevPanel"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18M8 16v-4m5 4V8m5 8V4"/></svg>Anev 100 Hari</button>
     </nav>
     <div class="header-actions">
       <button id="calendarBtn" class="help" type="button" aria-haspopup="dialog" aria-controls="monthDialog" aria-label="Kalender Quick Wins" title="Kalender Quick Wins"><svg aria-hidden="true" class="glyph" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>Kalender</button>
@@ -73,6 +74,15 @@
           <span class="portal-action">Buka keluhan <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
         </div>
       </a>
+      <a class="portal-entry portal-anev" href="#anev" aria-label="Anev Program Prioritas Kapolri 100 Hari">
+        <span class="portal-art" aria-hidden="true"></span>
+        <div class="portal-copy">
+          <div class="portal-label"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 17v-4m5 4V9m5 8V6M7 8l5-5 5 1 4-3"/></svg>Program prioritas</div>
+          <h2>Anev <span>100 Hari</span></h2>
+          <p>Rekap dan bahan paparan</p>
+          <span class="portal-action">Buka Anev <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+        </div>
+      </a>
     </nav>
     <div class="intro" id="intro" hidden>
       <div class="panorama" aria-hidden="true"><div class="scene"></div><div class="sunlight"></div></div>
@@ -86,6 +96,66 @@
         <h1>Pantau keluhan.<br><em>Cek tindak lanjut.</em></h1>
         <p>Telusuri nomor referensi dan unduh rekap terpisah untuk Polda dan Polres jajaran.</p>
       </div>
+    </div>
+    <div class="wrap" id="anevPanel" hidden>
+      <section class="av-banner" aria-labelledby="avTitle">
+        <div><div class="av-kicker">Bidpropam · Polda Jawa Timur</div>
+          <h1 id="avTitle">Anev Program Prioritas</h1>
+          <p>15 Oktober 2026 – 22 Januari 2027</p></div>
+        <div class="av-meter"><strong id="avDay">Program 100 hari</strong>
+          <progress id="avProgress" max="100" value="0" aria-label="Hari program yang telah berjalan"></progress>
+          <span id="avPhase"></span></div>
+      </section>
+      <section class="av-card av-input" aria-label="Sumber data Anev">
+        <div class="av-picks">
+          <button type="button" id="avChoose" aria-controls="avExcel">
+            <span class="av-type">XLSX</span><span><b>Impor Excel Anev</b><small id="avName">Ekspor kumulatif Posko PBM sejak 15 Oktober</small></span><span aria-hidden="true">↗</span>
+          </button>
+          <input type="file" id="avExcel" accept=".xlsx" hidden>
+          <button type="button" id="avRead" aria-controls="avPpt">
+            <span class="av-type">PPTX</span><span><b>Baca paparan acuan</b><small id="avRefName">Opsional · Isi data tahunan dan periksa keluhan</small></span><span aria-hidden="true">↗</span>
+          </button>
+          <input type="file" id="avPpt" accept=".pptx" hidden>
+        </div>
+        <div class="av-options">
+          <label>Batas rekap (WIB)<input type="datetime-local" id="avStamp" required min="2026-10-15T00:00" max="2027-01-22T23:59"></label>
+          <label class="av-toggle"><input type="checkbox" id="avFull">Hitung tanggal rekap sebagai hari penuh</label>
+          <button type="button" class="primary" id="avSave" disabled>Unduh bahan Excel</button>
+        </div>
+        <label class="av-filter" id="avFilter" hidden>Cakupan keluhan
+          <select id="avFunction"><option value="propam">Propam</option><option value="all">Semua pelaksana dalam file</option></select>
+          <span>Rekap kegiatan tetap mencakup seluruh pelaksana dalam Excel.</span>
+        </label>
+        <p id="avScope"></p>
+        <p id="avNotice" role="status"></p>
+        <div id="avChecks"></div>
+      </section>
+      <nav class="av-nav" aria-label="Bagian paparan" id="avNav">
+        <button type="button" data-view="summary" aria-pressed="true">Rekap 100 hari</button>
+        <button type="button" data-view="phases" aria-pressed="false">Kegiatan &amp; Polres</button>
+        <button type="button" data-view="quality" aria-pressed="false">Kelengkapan</button>
+        <button type="button" data-view="annual" aria-pressed="false">Program 5</button>
+        <button type="button" data-view="cases" aria-pressed="false">Keluhan &amp; sasaran</button>
+      </nav>
+      <section id="avAnnual" class="av-card" hidden>
+        <div class="av-kicker">Slide 4 · Januari – Desember</div><h2>Pengaduan dan pelanggaran</h2>
+        <p>Gunakan angka resmi Bidpropam atau baca grafik dari PPTX acuan. Aduan melalui QR Code termasuk dalam jumlah Dumas.</p>
+        <div id="avFields"></div>
+        <p id="avAnnualNote" role="status"></p>
+      </section>
+      <div id="avResults"></div>
+      <details id="avGuide" class="av-card" open>
+        <summary>Data yang dibutuhkan untuk 15 slide</summary>
+        <div class="av-guide">
+          <div><b>01–03 · 05 · 15</b><strong>Materi dan penugasan</strong><p>Cek sampul, 8 program, dasar Sprin, uraian tugas, ketua tim dan penutup. Pastikan DIMTAQ internal dan eksternal sesuai penugasan terakhir.</p></div>
+          <div><b>04</b><strong>Rekap Bidpropam</strong><p>Siapkan Dumas, Disiplin dan KKEP Polda serta Polres tahun 2025 dan 2026, termasuk jumlah Dumas melalui QR Code. Isi di Program 5.</p></div>
+          <div><b>06–11</b><strong>Seluruh kegiatan</strong><p>Gunakan satu Excel report-analysis kumulatif. Pilih QW 1.14, 6.1, 6.2 dan 6.3 untuk Polda, Polres dan Polsek tanpa filter pelaksana. Sertakan lembar Satuan tanpa laporan untuk daftar 39 Polres.</p></div>
+          <div><b>12</b><strong>Kelengkapan isian</strong><p>Periksa kolom jam selesai pelaksanaan dan jumlah lampiran di setiap lembar QW. Kualitas uraian hasil perlu ditinjau oleh operator.</p></div>
+          <div><b>04 · 13 · 14</b><strong>Keluhan masyarakat</strong><p>Sertakan lembar Keluhan, Progres dan Tindak lanjut. Periksa Pelaksana, Nomor referensi, status, waktu perubahan dan Konfirmasi pelapor. Pilihan awal memakai keluhan Propam jika kolom Pelaksana tersedia.</p></div>
+          <div><b>14</b><strong>Sasaran dan pelaksana</strong><p>Cocokkan kondisi terakhir dengan sasaran hari ke-100 dan penanggung jawab. Periksa kembali arahan pimpinan sebelum paparan.</p></div>
+        </div>
+      </details>
+      <p class="av-foot">File diproses di perangkat ini selama halaman terbuka. Impor Anev tidak mengubah jadwal, data Keluhan tersimpan, atau file asli.</p>
     </div>
     <div class="wrap content" id="dailyPanel" hidden>
       <section class="upload-card" aria-labelledby="fileTitle">

@@ -95,10 +95,12 @@ export function setupComplaints({ensureExcelReader,download}){
   const drop=$("caseDrop"),input=$("caseInput"),query=$("caseQuery"),code=$("caseCode"),cutoff=$("caseCutoff");
   const stats=$("caseStats"),results=$("caseResults"),scope=$("caseScope");
   function sync(){
-    const cases=location.hash==="#keluhan",daily=location.hash==="#harian",home=!cases&&!daily;
+    const cases=location.hash==="#keluhan",daily=location.hash==="#harian",anev=location.hash==="#anev",home=!cases&&!daily&&!anev;
     $("portal").hidden=!home;
     $("workspaceModes").hidden=home;
-    $("intro").hidden=home;
+    $("intro").hidden=home||anev;
+    $("anevPanel").hidden=!anev;
+    pressed($("anevMode"),anev);
     $("dailyPanel").hidden=$("dailyIntro").hidden=!daily;
     $("complaintPanel").hidden=$("caseIntro").hidden=!cases;
     pressed($("dailyMode"),daily);pressed($("caseMode"),cases);
@@ -116,7 +118,7 @@ export function setupComplaints({ensureExcelReader,download}){
       tapTimer=setTimeout(()=>{location.hash=link.hash;},235);
     });
   }
-  for(const [id,hash] of [["dailyMode","#harian"],["caseMode","#keluhan"]]){
+  for(const [id,hash] of [["dailyMode","#harian"],["caseMode","#keluhan"],["anevMode","#anev"]]){
     $(id).addEventListener("click",()=>{location.hash=hash;sync();});
   }
   window.addEventListener("hashchange",()=>{

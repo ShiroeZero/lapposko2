@@ -51,8 +51,8 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=rekap-20261230/);
- assert.match(sw,/\.\/style\.css\?v=rekap-20261230/);
+ assert.match(sw,/\.\/app\.js\?v=anev-20261230/);
+ assert.match(sw,/\.\/style\.css\?v=anev-20261230/);
 });
 
 test("mobile header retains theme toggle without install button",()=>{
@@ -77,7 +77,7 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v33-rekap-20261230/);
+ assert.match(sw,/laphar-shell-v34-anev-20261230/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });
@@ -93,7 +93,7 @@ test("Panorama and type assets are local, decodable formats in the app cache",()
 });
 
 test("the PWA preloads the exact versions used by HTML and every module",()=>{
- const sources=[html,app,...["core.mjs","complaint-ui.mjs","complaint-slide.mjs","vendor/pptxgen.mjs","complaint-history.mjs","complaints.mjs","pdf-complaints.mjs","pdf-report.mjs","schedule.mjs"].map(name=>file(name).toString("utf8"))];
+ const sources=[html,app,...["core.mjs","anev.mjs","anev-ui.mjs","anev-tables.mjs","anev-reference.mjs","complaint-ui.mjs","complaint-slide.mjs","vendor/pptxgen.mjs","complaint-history.mjs","complaints.mjs","pdf-complaints.mjs","pdf-report.mjs","schedule.mjs"].map(name=>file(name).toString("utf8"))];
  const versions=new Map();
  for(const source of sources){
    for(const [full,name,version] of source.matchAll(/\.\/([\w-]+\.(?:m?js|css))\?v=([\w-]+)/g)){
