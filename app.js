@@ -1,4 +1,4 @@
-import {setupComplaints} from "./complaint-ui.mjs?v=presisi3-20261230";
+import {setupComplaints} from "./complaint-ui.mjs?v=manual-20261230";
 import {createPdfReport} from "./pdf-report.mjs?v=presisi3-20261230";
 import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=presisi3-20261230";
 import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,timeSummary,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=presisi3-20261230";

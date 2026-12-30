@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=satker-20261230">
+  <link rel="stylesheet" href="./style.css?v=manual-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=presisi3-20261230"></script>
+  <script type="module" src="./app.js?v=manual-20261230"></script>
 </head>
 <body class="is-home">
 <div class="shell">
@@ -310,7 +310,21 @@
           <button type="button" id="casePolda" aria-pressed="false">Polda <span></span></button>
         </div>
         <div id="caseStats" role="group" aria-label="Filter status keluhan"></div>
-        <p id="caseStatusNote">Status “Diterima” dan “Ditindaklanjuti” masih dihitung sebagai belum selesai.</p>
+        <p id="caseStatusNote">Secara otomatis, “Diterima” dan “Ditindaklanjuti” dihitung sebagai belum selesai. Klik label berwarna di kolom Penyelesaian untuk mengubah status.</p>
+        <section id="caseMessages" aria-labelledby="messageTitle" hidden>
+          <div class="message-bar">
+            <div><h3 id="messageTitle">Narasi Polres</h3><p>Semua program sesuai batas rekap. Status Perlu cek tidak dihitung sebagai tagihan.</p></div>
+            <button type="button" id="copyThanks">Salin ucapan terima kasih <span></span></button>
+            <button type="button" id="copyReminder">Salin pengingat <span></span></button>
+          </div>
+          <details id="casePreview">
+            <summary>Lihat isi narasi</summary>
+            <div>
+              <label>Polres tanpa sisa tagihan<textarea id="caseThanks" rows="6" readonly></textarea></label>
+              <label>Polres dengan sisa tagihan<textarea id="caseReminder" rows="6" readonly></textarea></label>
+            </div>
+          </details>
+        </section>
         <section id="caseChanges" aria-labelledby="changeHeading">
           <h3 id="changeHeading">Perubahan keluhan</h3>
           <p id="changePeriod"></p>
@@ -334,6 +348,17 @@
   </main>
   <footer>© LAPHAR Quick Wins <span>·</span> Polda Jawa Timur</footer>
 </div>
+<div id="caseToast" class="notice" role="status" hidden></div>
+<dialog id="caseEditor" aria-labelledby="editHeading" aria-describedby="editRef editOriginal editScope">
+  <div class="guide-heading">
+    <h2 id="editHeading">Ubah penyelesaian</h2>
+    <button type="button" id="closeEditor" aria-label="Tutup pilihan status">×</button>
+  </div>
+  <p id="editRef"></p>
+  <p id="editOriginal"></p>
+  <div id="editOptions" role="group" aria-label="Pilihan status"></div>
+  <p id="editScope"></p>
+</dialog>
 <dialog id="monthDialog" aria-labelledby="calendarTitle">
   <div class="guide-heading">
     <h2 id="calendarTitle">Kalender Quick Wins</h2>
@@ -382,7 +407,9 @@
     <p>Ekspor Excel Anev sejak hari pertama, 15 Oktober 2026, sampai tanggal pemeriksaan. Pilih Perbarui untuk membandingkan seluruh ekspor dengan data terakhir. Gunakan Tambah file hanya untuk melengkapi periode terpisah. File bernama sama akan diganti. Hanya masukan berjenis Keluhan pada QW 1.14, 6.1, dan 6.3 yang dihitung. QW 6.2 tidak meminta data keluhan.</p>
     <p>Kosongkan batas rekap untuk memakai seluruh data. Jika diisi, aplikasi memeriksa waktu lapor dan riwayat yang tersedia hingga menit tersebut. Status yang meragukan ditandai Perlu cek. Cocokkan nomor referensinya di Dasbor PBM.</p>
     <p>Pilih tingkat satuan, status, lalu nama satuan untuk melihat rincian. Tentukan status rincian PDF secara terpisah. Perubahan dihitung dari dua rekap lengkap terakhir berdasarkan nomor referensi. Baru masuk mencakup semua referensi baru, termasuk yang sudah selesai. Baru selesai hanya menghitung yang sebelumnya belum selesai. Referensi yang tidak muncul kembali perlu dicek.</p>
-    <p>Rekap keluhan dan pembandingnya disimpan di browser pada perangkat ini. Orang yang menggunakan profil browser yang sama dapat melihatnya. Hapus data untuk membersihkan keduanya. Simpan Excel sumber sebagai cadangan. Absen harian hanya bertahan sampai halaman dimuat ulang.</p>
+    <p>Klik label berwarna di kolom Penyelesaian untuk mengoreksi satu referensi. Pilih Kembali ke otomatis untuk membatalkan koreksi. Status manual berlaku pada batas rekap yang sama dan masuk ke rekap, narasi serta PDF. Status Excel, Dasbor PBM dan perbandingan antarunggahan tetap mengikuti sumber. Jika sumber referensi berubah atau hilang, aplikasi memberi tahu sebelum menghapus koreksi tersebut.</p>
+    <p>Di tab Polres, pilih Salin ucapan terima kasih untuk satuan yang seluruh keluhannya sudah selesai atau Salin pengingat untuk satuan yang masih memiliki tagihan. Keduanya mencakup semua Polres dan program sesuai batas rekap, terlepas dari filter tabel. Satuan tanpa keluhan tercatat dan satuan yang hanya menunggu verifikasi tidak masuk kedua daftar.</p>
+    <p>Rekap keluhan, koreksi manual dan pembandingnya disimpan di browser pada perangkat ini. Orang yang menggunakan profil browser yang sama dapat melihatnya. Hapus data untuk membersihkan semuanya. Simpan Excel sumber sebagai cadangan. Absen harian hanya bertahan sampai halaman dimuat ulang.</p>
     <h3>Absen Input Harian</h3>
     <h3>Kalender bulanan</h3>
     <p>Buka Kalender di bagian atas halaman untuk meninjau bulan mana pun tanpa Excel. Pilih tanggal untuk melihat kegiatan mingguan dan batas pelaporan. Mulai 30 Desember 2026, buka Jadwal pengampu untuk melihat tugas per satker. QW 1.14 Ditsamapta dilaporkan harian dan DIMTAQ internal Bidpropam dilaporkan bulanan. Pilihan ini tidak mengubah laporan atau narasi.</p>

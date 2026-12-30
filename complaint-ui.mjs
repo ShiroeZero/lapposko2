@@ -1,6 +1,6 @@
-import {localReport,planUpdate,compareReports} from "./complaint-history.mjs?v=riwayat-20261230";
-import {programs,labels,readAnev,combineAnev,summarize,displayStamp,displayDate} from "./complaints.mjs?v=keluhan-20261229";
-import {complaintPdf} from "./pdf-complaints.mjs?v=presisi3-20261230";
+import {localReport,planUpdate,compareReports,revisionOf,setCorrection} from "./complaint-history.mjs?v=manual-20261230";
+import {programs,labels,readAnev,combineAnev,polresMessages,summarize,displayStamp,displayDate} from "./complaints.mjs?v=manual-20261230";
+import {complaintPdf} from "./pdf-complaints.mjs?v=manual-20261230";
 
 const $=id=>document.getElementById(id);
 function element(tag,cls="",text=""){
@@ -20,7 +20,16 @@ const pressed=(el,on)=>el.setAttribute("aria-pressed",String(on));
 const names={polda:"Polda",polres:"Polres"};
 const statuses={all:"Semua",done:"Selesai",open:"Belum selesai",review:"Perlu cek"};
 
-function reference(row){
+let toastTimer;
+function toast(message,success=true){
+  const box=$("caseToast");
+  clearTimeout(toastTimer);
+  box.classList.toggle("success",success);
+  box.textContent=message;box.hidden=false;
+  toastTimer=setTimeout(()=>{box.hidden=true;box.textContent="";},success?3200:6000);
+}
+
+function reference(row,onEdit){
   const entry=element("div","case-item");
   const id=button(row.ref,async()=>{
     try{
@@ -40,15 +49,22 @@ function reference(row){
   id.setAttribute("aria-label",id.title);
   const time=element("span","",displayDate(row.day));
   time.title="Waktu lapor "+displayStamp(row.at);
-  const state=element("strong","case-pill "+row.state,labels[row.state]);
-  if(row.effective!==row.status)state.title="Pada batas rekap "+row.effective;
+  const state=element("div","case-resolution");
+  const trigger=button(labels[row.state],()=>onEdit(row,trigger),"case-pill state-trigger "+row.state);
+  trigger.dataset.ref=row.ref;
+  trigger.setAttribute("aria-label","Ubah penyelesaian "+row.ref+" · "+labels[row.state]+(row.manualAt?" (manual)":""));
+  trigger.setAttribute("aria-haspopup","dialog");
+  trigger.title="Ubah penyelesaian · Otomatis "+labels[row.automatic||row.state];
+  state.append(trigger);
+  if(row.manualAt)state.append(element("small","","Manual"));
   entry.append(element("b","","QW "+row.code),time,id,element("span","",row.category),element("span","",row.status||"Kosong"),state);
   [...entry.children].forEach((cell,i)=>cell.dataset.label=columns[i]);
   return entry;
 }
 const columns=["Program","Tgl. kegiatan","No. referensi","Kategori masalah","Status Excel","Penyelesaian"];
-function unitDetails(group,items,expand){
+function unitDetails(group,items,expand,onEdit){
   const el=element("details","case-unit");
+  el.dataset.unit=group.id;
   const header=element("summary");
   const sums=summarize(items);
   header.append(element("strong","",group.name));
@@ -65,7 +81,7 @@ function unitDetails(group,items,expand){
     const list=element("div","case-list");
     const head=element("div","case-item case-columns");
     head.append(...columns.map(label=>element("span","",label)));
-    list.append(head,...items.map(reference));
+    list.append(head,...items.map(row=>reference(row,onEdit)));
     el.append(list);
   }
   el.addEventListener("toggle",render);
@@ -113,7 +129,7 @@ export function setupComplaints({ensureExcelReader,download}){
   $("caseHelp").onclick=()=>$("helpBtn").click();
   for(const c of Object.keys(programs))code.add(new Option("QW "+c,c));
 
-  function filter(){
+  function filter(openIds){
     if(!model)return;
     const report=model[level],needle=query.value.trim().toLowerCase();
     const exact=report.groups.some(g=>g.name.toLowerCase()===needle);
@@ -138,7 +154,7 @@ export function setupComplaints({ensureExcelReader,download}){
     })).filter(({g,items,unitMatch})=>items.length||(!g.total&&unitMatch&&!code.value&&status==="all"));
     const count=visible.reduce((n,g)=>n+g.items.length,0);
     $("caseCount").textContent=visible.length+" satuan · "+count+" keluhan";
-    $("caseUnits").replaceChildren(...visible.map(({g,items})=>unitDetails(g,items,visible.length===1&&items.length>0)));
+    $("caseUnits").replaceChildren(...visible.map(({g,items})=>unitDetails(g,items,openIds?.has(g.id)||visible.length===1&&items.length>0,openEditor)));
     if(!visible.length)$("caseUnits").append(element("p","case-empty",!report.total?"Tidak ada keluhan untuk tingkat ini dalam data terpilih.":"Tidak ada hasil. Periksa pilihan status, program, atau kata pencarian."));
   }
   for(const [key,title] of Object.entries(statuses)){
@@ -147,8 +163,8 @@ export function setupComplaints({ensureExcelReader,download}){
     b.append(element("span","",title),element("strong"));
     stats.append(b);
   }
-  query.oninput=filter;
-  code.onchange=filter;
+  query.oninput=()=>filter();
+  code.onchange=()=>filter();
   function resetFilters(){
     query.value=code.value="";
     status="all";
@@ -156,7 +172,7 @@ export function setupComplaints({ensureExcelReader,download}){
   function showChanges(){
     const types=$("changeTypes"),list=$("changeList"),period=$("changePeriod");
     types.replaceChildren();list.replaceChildren();list.hidden=true;
-    $("changeHeading").textContent="Perubahan keluhan "+names[level];
+    $("changeHeading").textContent="Perubahan keluhan "+names[level]+" dari Excel";
     if(!saved?.previous){
       period.textContent="Ini data awal. Unggah ekspor berikutnya lewat Perbarui untuk melihat perubahan per nomor referensi.";
       return;
@@ -206,7 +222,39 @@ export function setupComplaints({ensureExcelReader,download}){
       tab.append(element("strong","",matches.length),element("span","",title));types.append(tab);
     }
   }
-  function refresh(){
+  const copies=[
+    {control:$("copyThanks"),area:$("caseThanks"),key:"thanks",units:"done",title:"Ucapan terima kasih"},
+    {control:$("copyReminder"),area:$("caseReminder"),key:"reminder",units:"open",title:"Pengingat"}
+  ];
+  function showMessages(){
+    const messages=polresMessages(model);
+    $("caseMessages").hidden=level!=="polres"||!model.polres.total;
+    for(const {control,area,key,units} of copies){
+      const count=messages[units].length;
+      control.querySelector("span").textContent=count+" Polres";
+      control.disabled=!count;
+      area.value=messages[key];
+      area.placeholder=units==="done"?"Belum ada Polres yang seluruh keluhannya selesai.":"Tidak ada tagihan yang tercatat belum selesai.";
+    }
+    return messages.done;
+  }
+  for(const {control,area,title} of copies){
+    control.onclick=async()=>{
+      if(!cutoff.reportValidity()||level!=="polres"||reading)return;
+      if(model.cutoff!==cutoff.value)rebuild();
+      const text=area.value;
+      if(!text)return;
+      try{
+        await navigator.clipboard.writeText(text);
+        toast(title+" untuk "+control.querySelector("span").textContent+" disalin.");
+      }catch{
+        $("casePreview").open=true;
+        area.focus();area.select();area.setSelectionRange(0,text.length);
+        toast("Teks dipilih. Gunakan perintah Salin di perangkat.",false);
+      }
+    };
+  }
+  function refresh(openIds){
     showChanges();
     const report=model[level];
     for(const [key,title] of Object.entries(names)){
@@ -216,7 +264,7 @@ export function setupComplaints({ensureExcelReader,download}){
       $("pdf"+title).disabled=!model[key].total;
     }
     const complete=$("caseComplete");
-    const closed=report.groups.filter(g=>g.total>0&&g.done===g.total);
+    const closed=showMessages();
     complete.hidden=level!=="polres"||!closed.length;
     complete.querySelector("summary").textContent=closed.length+" Polres telah menyelesaikan seluruh keluhan tercatat";
     complete.querySelector("div").replaceChildren(...closed.map(g=>button(g.name+" ("+g.total+")",()=>{
@@ -226,7 +274,7 @@ export function setupComplaints({ensureExcelReader,download}){
     const dates=displayDate(report.first)+(report.first===report.last?"":" – "+displayDate(report.last));
     $("caseRange").textContent=report.total?"Kegiatan "+dates+" · Laporan terakhir "+displayStamp(report.latest):"Belum ada referensi untuk tingkat ini.";
     if(status==="review"&&!report.review)status="all";
-    filter();
+    filter(openIds);
   }
   for(const [key,title] of Object.entries(names)){
     $("case"+title).onclick=()=>{level=key;resetFilters();refresh();};
@@ -243,7 +291,7 @@ export function setupComplaints({ensureExcelReader,download}){
   }
   scope.onchange=()=>{$("caseMessage").textContent="";};
 
-  function rebuild(){
+  function rebuild(openIds){
     const warnings=$("caseWarnings"),list=$("caseFiles");
     warnings.replaceChildren();list.replaceChildren();
     $("caseMessage").textContent="";
@@ -259,7 +307,7 @@ export function setupComplaints({ensureExcelReader,download}){
     }
     if(!sources.length){cutoff.value="";resetFilters();scope.value="open";}
     const first=!model;
-    model=sources.length?combineAnev(sources,cutoff.value):null;
+    model=sources.length?combineAnev(sources,cutoff.value,saved?.corrections):null;
     $("caseClearTime").hidden=!cutoff.value;
     $("caseSources").hidden=!model&&!errors.size;
     $("caseSummary").textContent=sources.length+" file sumber"+(errors.size?" · "+errors.size+" dilewati":"");
@@ -274,12 +322,17 @@ export function setupComplaints({ensureExcelReader,download}){
       $("caseUnits").replaceChildren();
       $("caseComplete").querySelector("div").replaceChildren();
       $("caseComplete").open=false;
+      $("casePreview").open=false;
+      for(const {area} of copies)area.value="";
+      $("editRef").textContent=$("editOriginal").textContent=$("editScope").textContent="";
+      $("editOptions").replaceChildren();
+      $("caseToast").hidden=true;$("caseToast").textContent="";
       return;
     }
     if(first||!model[level].groups.length)level=model.polres.total||!model.polda.total?"polres":"polda";
     for(const message of model.warnings)warn(message);
     if(!model.polres.total&&!model.polda.total)warn("Tidak ada keluhan QW 1.14, 6.1, atau 6.3 pada data dan batas rekap ini.");
-    refresh();
+    refresh(openIds);
   }
   cutoff.onchange=()=>{
     if(!cutoff.validity.valid||cutoff.value&&cutoff.value.length!==16){cutoff.reportValidity();return;}
@@ -313,15 +366,72 @@ export function setupComplaints({ensureExcelReader,download}){
     }
     rebuild();
   }
-  async function save(record){
+  const editor=$("caseEditor");
+  $("closeEditor").onclick=()=>editor.close();
+  editor.addEventListener("click",e=>{
+    if(e.target!==editor)return;
+    const r=editor.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)editor.close();
+  });
+  // A queued close event may arrive after the next reference has already opened.
+  editor.addEventListener("close",()=>{
+    if(!editor.open)$("editOptions").replaceChildren();
+  });
+  window.addEventListener("hashchange",()=>editor.close());
+  function openEditor(row,trigger){
+    if(reading||!cutoff.reportValidity())return;
+    if(proposal){
+      panel.scrollIntoView({block:"center"});
+      toast("Pilih data lama atau baru sebelum mengubah status.",false);return;
+    }
+    if(cutoff.value!==model.cutoff){rebuild();toast("Batas rekap berubah. Pilih ulang referensi.",false);return;}
+    const current=row.manualAt?row.state:"auto";
+    const options=$("editOptions");
+    const ref=model;
+    $("editRef").textContent=row.name+" · QW "+row.code;
+    $("editRef").append(element("span","",row.ref));
+    $("editOriginal").textContent="Status Excel · "+(row.status||"Kosong")+(row.manualAt?" · Diubah manual "+localDate(row.manualAt):"");
+    $("editScope").textContent=(model.cutoff?"Khusus batas rekap "+displayStamp(model.cutoff):"Untuk rekap tanpa batas waktu")+
+      ". Pilihan tersimpan di browser ini dan berlaku pada rekap, narasi serta PDF.";
+    options.replaceChildren();
+    for(const state of ["done","open","review","auto"]){
+      const choice=button(state==="auto"?"Kembali ke otomatis":labels[state],async()=>{
+        editor.close();
+        if(state===current||ref!==model||reading||proposal)return;
+        const openIds=new Set(Array.from($("caseUnits").querySelectorAll("details[open]"),el=>el.dataset.unit));
+        const top=trigger.getBoundingClientRect().top;
+        const next=setCorrection(saved,row,model.cutoff,state);
+        const ok=await save(next,openIds);
+        if(!ok)return;
+        const target=Array.from($("caseUnits").querySelectorAll(".state-trigger")).find(el=>el.dataset.ref===row.ref);
+        if(target){
+          target.focus({preventScroll:true});
+          window.scrollBy({top:target.getBoundingClientRect().top-top,behavior:"instant"});
+        }
+        const label=state==="auto"?labels[row.automatic||row.state]+" (otomatis)":labels[state]+" (manual)";
+        toast(row.ref+" · "+label+(unsaved?" · Hanya berlaku di tab ini.":""),!unsaved);
+      },"edit-choice "+state);
+      if(state==="auto")choice.append(element("small","",labels[row.automatic||row.state]));
+      pressed(choice,state===current);
+      options.append(choice);
+    }
+    editor.showModal();
+    const rect=trigger.getBoundingClientRect();
+    editor.style.setProperty("--edit-left",Math.max(12,rect.left-editor.offsetWidth-12)+"px");
+    const top=rect.top+(rect.height-editor.offsetHeight)/2;
+    editor.style.setProperty("--edit-top",Math.max(12,Math.min(top,window.innerHeight-editor.offsetHeight-12))+"px");
+    options.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
+  async function save(record,openIds){
     busy(true,"Menyimpan perubahan…");
     try{
       await localReport(record,revision);
-      revision=record?.savedAt||"";unsaved=false;
+      revision=revisionOf(record);unsaved=false;
     }catch(error){
       if(error.message==="stale"){
         busy(false);panel.hidden=true;proposal=null;
-        say("Data berubah di tab lain. Muat ulang halaman sebelum memperbarui kembali.");
+        const note="Data berubah di tab lain. Muat ulang halaman sebelum memperbarui kembali.";
+        say(note);toast(note,false);
         return;
       }
       if(!record&&revision){
@@ -329,8 +439,11 @@ export function setupComplaints({ensureExcelReader,download}){
       }
       unsaved=true;
     }
-    display(record);busy(false);
+    if(openIds){saved=record;rebuild(openIds);}
+    else display(record);
+    busy(false);
     say(record?"":"Rekap dan pembanding dihapus dari browser ini.");
+    return true;
   }
   async function prepare(sources,partial=false){
     const plan=planUpdate(saved,sources);
@@ -350,7 +463,7 @@ export function setupComplaints({ensureExcelReader,download}){
     await prepare([...files.values()].filter(x=>x.name!==f.name));
   }
   async function clearReport(){
-    if(saved&&!window.confirm("Hapus rekap keluhan dan data pembanding dari browser ini? File Excel asli tetap ada."))return;
+    if(saved&&!window.confirm("Hapus rekap keluhan, koreksi manual dan data pembanding dari browser ini? File Excel asli tetap ada."))return;
     errors.clear();
     if(saved)await save(null);
     else{display(null);say();}
@@ -362,7 +475,7 @@ export function setupComplaints({ensureExcelReader,download}){
     busy(true,"Memuat rekap tersimpan…");
     try{
       const record=await localReport();
-      if(record){revision=record.savedAt;display(record);}
+      if(record){revision=revisionOf(record);display(record);}
     }catch{unsaved=true;}
     finally{say();busy(false);}
   }

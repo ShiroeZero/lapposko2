@@ -51,8 +51,8 @@ test("service worker caches only app shell, prefers online and avoids Excel file
  assert.doesNotMatch(sw,/cache\.put\([^,]*dataRows|xlsx|xls\b/i);
  assert.match(sw,/\.\/icons\/icon-192\.png\?v=brand-20261212/);
  assert.match(sw,/\.\/icons\/icon-512\.png\?v=brand-20261212/);
- assert.match(sw,/\.\/app\.js\?v=presisi3-20261230/);
- assert.match(sw,/\.\/style\.css\?v=satker-20261230/);
+ assert.match(sw,/\.\/app\.js\?v=manual-20261230/);
+ assert.match(sw,/\.\/style\.css\?v=manual-20261230/);
 });
 
 test("mobile header retains theme toggle without install button",()=>{
@@ -77,7 +77,7 @@ test("favicon and website branding use a consistent vector and PWA icons",()=>{
  assert.match(html,/favicon-32\.png\?v=brand-20261212/);
  assert.match(html,/favicon\.ico\?v=brand-20261212/);
  assert.match(html,/class="brand-icon"><img src="\.\/icons\/favicon\.svg/);
- assert.match(sw,/laphar-shell-v31-presisi3-20261230/);
+ assert.match(sw,/laphar-shell-v32-manual-20261230/);
  assert.match(sw,/favicon\.ico\?v=brand-20261212/);
  assert.ok(manifest.icons.every(x=>x.src.includes("brand-20261212")));
 });

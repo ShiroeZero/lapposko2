@@ -1,20 +1,20 @@
 // LAPHAR QW PWA shell. Hanya berkas aplikasi publik yang disimpan;
 // file Excel yang diunggah pengguna tidak pernah masuk cache service worker.
-const SHELL_CACHE="laphar-shell-v31-presisi3-20261230";
+const SHELL_CACHE="laphar-shell-v32-manual-20261230";
 const SCOPE=self.registration.scope;
 const shell=[
   "./",
   "./index.html",
   "./manifest.webmanifest?v=brand-20261212",
-  "./style.css?v=satker-20261230",
+  "./style.css?v=manual-20261230",
   "./assets/suramadu.webp",
   "./assets/manrope-400.woff",
   "./assets/manrope-700.woff",
-  "./app.js?v=presisi3-20261230",
-  "./complaints.mjs?v=keluhan-20261229",
-  "./complaint-history.mjs?v=riwayat-20261230",
-  "./complaint-ui.mjs?v=presisi3-20261230",
-  "./pdf-complaints.mjs?v=presisi3-20261230",
+  "./app.js?v=manual-20261230",
+  "./complaints.mjs?v=manual-20261230",
+  "./complaint-history.mjs?v=manual-20261230",
+  "./complaint-ui.mjs?v=manual-20261230",
+  "./pdf-complaints.mjs?v=manual-20261230",
   "./pdf-report.mjs?v=presisi3-20261230",
   "./pdf-fonts.mjs?v=pdf-20261221",
   "./core.mjs?v=presisi3-20261230",

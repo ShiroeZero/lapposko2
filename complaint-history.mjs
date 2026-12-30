@@ -1,4 +1,4 @@
-import {combineAnev} from "./complaints.mjs?v=keluhan-20261229";
+import {combineAnev,labels} from "./complaints.mjs?v=manual-20261230";
 
 const levels=["polres","polda"];
 const identity=["id","code","day","at"];
@@ -32,7 +32,9 @@ export function compareReports(previous,report){
   const result={polres:[],polda:[]};
   for(const level of levels){
     const before=new Map(previous.filter(r=>r.level===level).map(row=>[row.ref,row]));
-    for(const row of report[level].items){
+    for(const item of report[level].items){
+      // The change log compares Excel exports only, not the operator's local edits.
+      const row=item.manualAt?{...item,state:item.automatic}:item;
       const old=before.get(row.ref);
       result[level].push({kind:classify(old,row),row,old});
       before.delete(row.ref);
@@ -53,6 +55,39 @@ function signature(files){
     for(const row of f[k])unique.add(k+JSON.stringify(row));
   }
   return [...unique].sort().join("\n");
+}
+export const revisionOf=record=>record?.revision||record?.savedAt||"";
+
+// Edit a single displayed row without changing the import time or comparison baseline.
+export function setCorrection(record,row,cutoff,state,now=new Date().toISOString()){
+  if(!record||!row?.ref||!["auto",...Object.keys(labels)].includes(state))throw Error("Status tidak valid.");
+  const corrections=(record.corrections||[]).filter(c=>c.ref!==row.ref||c.id!==row.id||c.cutoff!==cutoff);
+  if(state!=="auto"){
+    corrections.push({...select(row,["id","ref","code","day","at"]),cutoff,state,changedAt:now});
+  }
+  return {...record,corrections,revision:now+"#"+((record.editNumber||0)+1),editNumber:(record.editNumber||0)+1};
+}
+
+// Compare the underlying status evidence by reference, not the source file name.
+// A different unit, event, status or history must never inherit a stale correction.
+function evidence(files,refs){
+  const entries=new Map();
+  function add(ref,values){
+    if(!refs.has(ref))return;
+    if(!entries.has(ref))entries.set(ref,new Set());
+    entries.get(ref).add(JSON.stringify(values));
+  }
+  for(const file of files){
+    for(const r of file.rows)add(r.ref,[r.id,r.code,r.day,r.at,r.status,r.end]);
+    for(const a of file.actions)add(a.ref,[a.at,a.before,a.after]);
+  }
+  return new Map([...entries].map(([ref,values])=>[ref,[...values].sort().join("\n")]));
+}
+function carryCorrections(saved,files){
+  if(!saved?.corrections?.length)return [];
+  const refs=new Set(saved.corrections.map(c=>c.ref));
+  const before=evidence(saved.files,refs),after=evidence(files,refs);
+  return saved.corrections.filter(c=>after.has(c.ref)&&before.get(c.ref)===after.get(c.ref));
 }
 export function planUpdate(saved,sources,now=new Date().toISOString()){
   const files=reduceFiles(sources);
@@ -75,7 +110,10 @@ export function planUpdate(saved,sources,now=new Date().toISOString()){
       concerns.push("Sebagian baris tidak dapat dihitung.");
     }
   }
-  return {next:{files,previous,savedAt:now,previousAt:saved?.savedAt||"",latest,previousLatest:saved?.latest||""},concerns};
+  const corrections=carryCorrections(saved,files);
+  const expired=(saved?.corrections?.length||0)-corrections.length;
+  if(expired)concerns.push(expired+" koreksi manual akan dihapus karena data sumber berubah atau referensi tidak muncul lagi.");
+  return {next:{files,previous,corrections,savedAt:now,previousAt:saved?.savedAt||"",latest,previousLatest:saved?.latest||""},concerns};
 }
 
 // A single transaction replaces both the active sources and their comparison.
@@ -101,7 +139,7 @@ export async function localReport(next,expected){
       let conflict=false;
       read.onsuccess=()=>{
         if(!write)return;
-        if((read.result?.savedAt||"")!==(expected||"")){
+        if(revisionOf(read.result)!==(expected||"")){
           conflict=true;tx.abort();return;
         }
         if(next)store.put(next,key);

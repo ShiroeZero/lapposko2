@@ -94,7 +94,25 @@ export function summarize(items){
   for(const item of items)totals[item.state]++;
   return totals;
 }
-export function combineAnev(files,cutoff=""){
+// Use the full Polres snapshot. A filtered table must never turn a partial result into an all-clear.
+export function polresMessages(report){
+  const {groups,cutoff}=report.polres;
+  const done=groups.filter(g=>g.total>0&&g.done===g.total);
+  const open=groups.filter(g=>g.open>0);
+  const period=cutoff?"Rekap s.d. "+displayStamp(cutoff)+".\n\n":"";
+  const list=(units,describe)=>units.map((g,i)=>(i+1)+". "+g.name+" "+describe(g)).join("\n");
+  return {
+    done,open,
+    thanks:done.length?period+"Terima kasih kepada Polres jajaran yang telah menyelesaikan seluruh tagihan keluhan Quick Wins.\n\n"+
+      list(done,g=>"("+g.done+" tagihan) – selesai."):"",
+    reminder:open.length?period+"Mohon izin mengingatkan, Komandan. Berikut sisa tagihan keluhan Quick Wins per Polres.\n\n"+
+      list(open,g=>"(sisa "+g.open+" tagihan).")+
+      "\n\nMohon masing-masing Polres segera menuntaskan keluhan tersebut dan memperbarui statusnya di Dasbor PBM. Terima kasih, Komandan.":""
+  };
+}
+export function combineAnev(files,cutoff="",corrections=[]){
+  // Corrections apply only to the chosen snapshot. Incoming Excel rows remain unchanged.
+  const overrides=new Map(corrections.filter(c=>c.cutoff===cutoff).map(c=>[c.ref,c]));
   if(cutoff&&(!excelTime(cutoff)||cutoff.length!==16))throw Error("Pilih batas tanggal dan jam laporan yang valid.");
   const limit=cutoff?cutoff+":59":"",units=new Map(),refs=new Map(),events=new Map(),warnings=[];
   let beyond=0,overlap=0,conflicts=0;
@@ -129,7 +147,14 @@ export function combineAnev(files,cutoff=""){
     if(limit&&row.end===limit.slice(0,10)&&!future&&!before&&limit.slice(11,16)!=="23:59")status="";
     let state=stateOf(status);
     if(row.end&&!future&&(!limit||row.end<limit.slice(0,10))&&state==="open")state="review";
-    units.get(row.id).items.push({...row,state,effective:status||"Perlu cek"});
+    const item={...row,state,effective:status||"Perlu cek"};
+    const edit=overrides.get(row.ref);
+    if(edit&&edit.id===row.id&&edit.code===row.code&&edit.at===row.at&&edit.day===row.day&&Object.hasOwn(labels,edit.state)){
+      item.automatic=state;
+      item.state=edit.state;
+      item.manualAt=edit.changedAt;
+    }
+    units.get(row.id).items.push(item);
   }
   if(overlap)warnings.push(overlap+" baris berulang ditemukan. Setiap nomor referensi dihitung satu kali.");
   if(conflicts)warnings.push(conflicts+" referensi dikeluarkan karena satuan, program, atau tanggal berbeda antarfile.");
@@ -144,7 +169,8 @@ export function combineAnev(files,cutoff=""){
     const items=groups.flatMap(g=>g.items),counts=summarize(items);
     const dates=items.map(i=>i.day).sort();
     out[level]={level,groups,items,...counts,cutoff,first:dates[0],last:dates.at(-1),latest:items.reduce((s,r)=>maxStamp(s,r.at),"")};
-    if(counts.review)warnings.push((level==="polres"?"Polres":"Polda")+" memiliki "+counts.review+" referensi yang perlu dicek. Status tidak dikenal, bertentangan, atau riwayat waktu tidak lengkap.");
+    const uncertain=items.filter(row=>row.state==="review"&&!row.manualAt).length;
+    if(uncertain)warnings.push((level==="polres"?"Polres":"Polda")+" memiliki "+uncertain+" referensi yang perlu dicek. Status tidak dikenal, bertentangan, atau riwayat waktu tidak lengkap.");
   }
   return out;
 }

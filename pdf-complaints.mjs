@@ -1,5 +1,5 @@
 import {pdfDrawing,width,wrap,serialize} from "./pdf-report.mjs?v=presisi3-20261230";
-import {programs,labels,displayStamp,displayDate} from "./complaints.mjs?v=keluhan-20261229";
+import {programs,labels,displayStamp,displayDate} from "./complaints.mjs?v=manual-20261230";
 
 const L=30,R=565,A=R-L,B=793,navy="#142F45",teal="#075F5E",muted="#465E70",gold="#D9A244";
 const pale="#E0F1EE",white="#ffffff",light="#F3F7F9",rust="#873C18",lineColor="#ccd9df";
@@ -15,6 +15,7 @@ export function complaintPdf(report,scope="open"){
   const who=regional?groups.length+" Polres jajaran":"Polda Jawa Timur";
   const choose=items=>items.filter(x=>scope==="all"||x.state===scope);
   const selected=choose(report.items);
+  const manual=report.items.filter(r=>r.manualAt).length;
   const stats=groups.filter(u=>u.open>0).length;
   const title="Rekap keluhan Quick Wins "+who;
   const pages=[],links=[],locations=new Map();
@@ -85,7 +86,7 @@ export function complaintPdf(report,scope="open"){
     }
     p.rect(L,y,A,19,navy);
     p.text("Jumlah seluruh satuan",xx[1],y+13,8.4,true,white);figures(report,y+13,true);y+=34;
-    p.text("Sisa mencakup status Diterima, Ditindaklanjuti, dan Belum selesai. Cek menandai status yang perlu diverifikasi.",L,y,8.35,false,muted);
+    p.text(manual?"Sisa mengikuti kolom Penyelesaian, termasuk koreksi manual. Cek menandai status yang perlu diverifikasi.":"Sisa mencakup status Diterima, Ditindaklanjuti, dan Belum selesai. Cek menandai status yang perlu diverifikasi.",L,y,8.35,false,muted);
     p.text("Total 0 berarti tidak ada keluhan teridentifikasi dalam data terpilih.",L,y+14,8.35,false,muted);
   }
   const groupTitle=regional?"Rincian keluhan Polres":title;
@@ -97,7 +98,7 @@ export function complaintPdf(report,scope="open"){
     if(!rows.length)return;
     const layout=rows.map((x,i)=>{
       const fields=[[regional?x.code:displayDate(x.day),32,regional?27:65],...(regional?[[displayDate(x.day),61,57]]:[]),
-        [x.ref,regional?121:101,regional?135:155],[x.status||"Kosong",259,74],[labels[x.state],336,77],[x.category,416,114]];
+        [x.ref,regional?121:101,regional?135:155],[x.status||"Kosong",259,74],[labels[x.state]+(x.manualAt?" (manual)":""),336,77],[x.category,416,114]];
       const cells=fields.map(([t,x,w])=>{
         const b=x===336,size=x===121||x===101?Math.min(9.15,9.15*w/width(t,9.15)):regional?8.25:8.6;
         return {x,b,size,lines:wrap(t,w,size,b)};
@@ -134,7 +135,7 @@ export function complaintPdf(report,scope="open"){
     start(title,"Rincian: "+scopeLabels[scope],true);
     p.text("Tidak ada keluhan yang sesuai dengan filter rincian.",L,y+20,10,true,teal);
   }
-  if(!regional&&y<750){
+  if(!regional&&!manual&&y<750){
     p.text("Status Diterima menunjukkan keluhan sudah masuk dan belum tercatat selesai.",L,y+23,9,false,muted);
   }
   if(regional){
@@ -150,7 +151,7 @@ export function complaintPdf(report,scope="open"){
       const group=groups.findIndex(g=>locations.get(g.id)?.includes(i-indexCount));
       links.push({page:i,dest:Math.max(0,Math.floor(group/indexSize)),top:803,bottom:827});
     }
-    page.text("Lembar Keluhan   /   Laporan terakhir "+displayStamp(latest),L+(back?88:0),818,8,false,muted);
+    page.text("Lembar Keluhan   /   Laporan terakhir "+displayStamp(latest)+(manual?"   /   "+manual+" status manual dalam rekap":""),L+(back?88:0),818,8,false,muted);
     page.right("Hal. "+(i+1)+" / "+pages.length,R,818,8.2,true,navy);
   });
   const filename="Rekap_Keluhan_"+level+"_Jatim_"+stamp.replace(/[-:]/g,"").replace("T","_")+"_"+scopeLabels[scope].replaceAll(" ","_")+".pdf";

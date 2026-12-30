@@ -39,8 +39,8 @@ test("dense data tables become labeled cards and are paged without truncating CS
   assert.match(html,/id="statusShowMore"/);
 });
 test("mobile assets are versioned so browsers receive the new layout",()=>{
-  assert.match(html,/style\.css\?v=satker-20261230/);
-  assert.match(html,/app\.js\?v=presisi3-20261230/);
+  assert.match(html,/style\.css\?v=manual-20261230/);
+  assert.match(html,/app\.js\?v=manual-20261230/);
 });
 
 test("mobile selection returns users to the updated narrative and copy gives local feedback",()=>{
