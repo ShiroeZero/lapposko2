@@ -1,6 +1,6 @@
 // LAPHAR Monitoring Quick Wins — Excel Posko as the only source of truth.
 // This module does not mutate source rows or infer mandatory QW codes.
-import {rulesForDates} from "./schedule.mjs?v=presisi-20261230";
+import {rulesForDates} from "./schedule.mjs?v=presisi2-20261230";
 
 // Provisional Polda-only catalogue: activity codes actually observed in operator's
 // Polda-level Excel exports for 12, 13 and 15 Dec 2026. No source rows or

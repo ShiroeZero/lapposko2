@@ -307,7 +307,7 @@ function themeNote(rule,themes){
   const redundant=rule.activity.toLowerCase().includes(topic.toLowerCase());
   return " (tema minggu ke-"+week.number+", "+week.label+(redundant?"":" — "+topic)+")";
 }
-function formatGroup(list,heading,themes,dueDay,description="",compact=false){
+function formatGroup(list,heading,themes,dueDay,description="",updated=false){
   if(!list.length)return "";
   return "*"+heading+"*\n\n"+(description?description+"\n\n":"")+list.map((v,i)=>{
     let line=(i+1)+". QW "+v.code+" "+(v.type==="fixed_weekly"?fixedLabel(v):v.activity);
@@ -316,7 +316,7 @@ function formatGroup(list,heading,themes,dueDay,description="",compact=false){
       if(v.deadline==="H+1")line+=(v.owner?", 1 kali seminggu pada hari "+DAYS[v.weekday]:"")+", paling lambat "+dueDay;
       else line+=", paling lambat "+DAYS[v.weekday]+" pukul "+v.deadline+" WIB";
     }else if(v.type==="flexible_weekly"){
-      line+=compact?", "+v.note:", dilaksanakan 1 kali seminggu dengan hari menyesuaikan, paling lambat H+1 setelah pelaksanaan";
+      line+=updated?", "+v.note:", dilaksanakan 1 kali seminggu dengan hari menyesuaikan, paling lambat H+1 setelah pelaksanaan";
     }else if(v.type==="daily"){
       if(v.nextTime&&v.code==="1.10"){
         line+=", "+v.note+". Patroli pagi paling lambat pukul "+v.deadline+" WIB pada hari pelaksanaan dan patroli malam pukul "+v.nextTime+" WIB keesokan harinya (H+1)";
@@ -326,8 +326,10 @@ function formatGroup(list,heading,themes,dueDay,description="",compact=false){
         line+=", "+v.note+", paling lambat pukul "+v.deadline+" WIB pada hari pelaksanaan";
       }else if(v.owner){
         line+=", "+v.note+", paling lambat "+dueDay+" (H+1)";
-      }else if(v.code==="1.10"||v.code==="1.9"){
-        line+=(v.code==="1.10"?" pagi dan malam (2 laporan)":", dilaksanakan setiap malam")+", paling lambat "+dueDay+" (H+1)";
+      }else if(!updated){
+        if(v.code==="1.10")line+=" pagi dan malam (2 laporan)";
+        if(v.code==="1.9")line+=", dilaksanakan setiap malam";
+        line+=", paling lambat "+dueDay+" (H+1)";
       }else if(v.note)line+=", "+v.note;
     }else if(v.type==="monthly"){
       line+=v.owner?", "+v.note+", paling lambat H+1 setelah pelaksanaan":
@@ -412,7 +414,7 @@ export function getScheduleFromExcel(dateISO,dataRows,options={}){
     "Mohon izin mengingatkan Komandan, "+timestamp+"berikut jadwal kegiatan dan pelaporan "+(reported?"":"Quick Wins ")+
       "pada hari "+(today?"ini, ":"")+dayLabel(date)+timing,
     formatGroup(weekly,"PROGRAM MINGGUAN",themes,dueDay,noFixed,dateISO>=SATKER_START),
-    formatGroup(reminders,"PROGRAM HARIAN",themes,dueDay),
+    formatGroup(reminders,"PROGRAM HARIAN",themes,dueDay,"",dateISO>=SATKER_START),
     formatGroup(monthly,"PROGRAM BULANAN",themes,dueDay),
     deadlineReminder(date,excluded,groups,today)
   ].filter(Boolean);

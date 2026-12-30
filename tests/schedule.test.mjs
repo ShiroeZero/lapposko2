@@ -413,6 +413,7 @@ test("unverified or omitted entries keep the existing rules, including QW 1.12",
    assert.deepEqual(current.find(r=>r.code===code),SCHEDULE_RULES.find(r=>r.code===code));
  }
  assert.equal(generate("2026-12-29").dailyReportingCount,30);
+ assert.match(generate("2026-12-29").text,/QW 1\.11 Patroli polisi perairan, paling lambat Rabu \(H\+1\)/);
  assert.doesNotMatch(generate("2026-12-29").text,/08\.00 WIB|20\.00 WIB|2 laporan per hari/);
  assert.ok(codes(rulesForDates(["2026-12-29","2026-12-31"])).includes("4.1"));
  assert.ok(!codes(rulesForDates(["2026-12-30","2026-12-31"])).includes("4.1"));
