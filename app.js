@@ -1,7 +1,7 @@
-import {setupComplaints} from "./complaint-ui.mjs?v=satker-20261230";
-import {createPdfReport} from "./pdf-report.mjs?v=satker-20261230";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=satker-20261230";
-import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=satker-20261230";
+import {setupComplaints} from "./complaint-ui.mjs?v=presisi-20261230";
+import {createPdfReport} from "./pdf-report.mjs?v=presisi-20261230";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=presisi-20261230";
+import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,timeSummary,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=presisi-20261230";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -306,7 +306,9 @@ function renderAssignments(assignments){
       const row=document.createElement("p"),label=document.createElement("strong");
       label.textContent="QW "+task.code+" "+task.activity;
       const detail=document.createElement("span");
-      detail.textContent=task.note+(task.deadline==="H+1"?"":" · paling lambat pukul "+task.deadline+" WIB");
+      detail.textContent=task.nextTime
+        ?task.note+" · pagi paling lambat pukul "+task.deadline+" WIB, malam pukul "+task.nextTime+" WIB keesokan harinya"
+        :task.note+(task.deadline==="H+1"?"":" · paling lambat pukul "+task.deadline+" WIB");
       row.append(label,detail);
       section.append(row);
     }
@@ -316,7 +318,7 @@ function renderAssignments(assignments){
 function renderMonth(iso){
   const preview=monthPreview(iso,weekMode.value);
   if(!preview)return;
-  const {day,days,weeks,month,fixed,flexible,deadline}=preview;
+  const {day,days,weeks,month,fixed,flexible}=preview;
   const today=todayWIB();
   $("monthName").textContent=month;
   $("calendarDate").value=day.iso;
@@ -351,14 +353,13 @@ function renderMonth(iso){
   $("selectedWeek").textContent="Minggu ke-"+day.week.number+
     (day.week.period===month?"":" periode "+day.week.period)+" · "+weekTopic(day.week);
   $("calendarFixed").textContent=fixed.length
-    ?fixed.map(rule=>"QW "+rule.code+" "+rule.activity).join(" · ")
+    ?fixed.map(rule=>"QW "+rule.code+" "+rule.activity+(rule.note==="Senin pagi"&&!rule.activity.includes(rule.note)?" (Senin pagi)":"")).join(" · ")
     :"Tidak ada kegiatan mingguan dengan hari tetap.";
   renderAssignments(preview.assignments);
-  const timed=preview.assignments.filter(task=>task.deadline!=="H+1");
-  $("calendarDue").textContent=timed.length
-    ?"Pukul "+timed[0].deadline+" WIB pada hari pelaksanaan · "+timed.map(task=>"QW "+task.code+" ("+task.owner+")").join(", ")+". Untuk ketentuan H+1, batasnya "+deadline+"."
-    :"Batas H+1 jatuh pada "+deadline+".";
-  const flexibleCodes=new Intl.ListFormat("id-ID").format(flexible.map(rule=>"QW "+rule.code));
+  $("calendarDue").textContent=timeSummary(preview);
+  $("calendarQuotas").hidden=!preview.notes.length;
+  $("calendarQuotas").textContent=preview.notes.map(task=>"QW "+task.code+" · "+task.note+".").join(" ");
+  const flexibleCodes=new Intl.ListFormat("id-ID").format(flexible.map(rule=>"QW "+rule.code+(rule.code==="2.1"?" (patroli Ditsamapta)":"")));
   $("calendarRule").textContent=flexibleCodes+" dilaksanakan sekali seminggu dengan hari menyesuaikan. "+
     "Minggu pertama dihitung mulai "+(weekMode.value==="monday"?"Senin pertama":"tanggal 1")+
     " tiap bulan. Cocokkan tema dengan Posko. Kalender umum ini tidak mengubah laporan Excel.";
@@ -422,7 +423,7 @@ function renderSchedule(){
   const day=result.date==="all"?result.dates.at(-1):result.date;
   for(const rule of rulesForDates([day])){
     const label=$("narrativeCodeList").querySelector('input[value="'+rule.code+'"] + span small');
-    if(label)label.textContent=rule.tasks?rule.tasks.map(t=>t.activity+" ("+t.owner+")").join(" · "):rule.activity;
+    if(label)label.textContent=rule.tasks?rule.tasks.map(t=>t.activity+(t.owner?" ("+t.owner+")":"")).join(" · "):rule.activity;
   }
   const schedule=getScheduleFromExcel(day,dataRows,{
     excludedCodes:excludedNarrativeCodes,weekMode:weekMode.value,themeMode:themeMode.value
@@ -434,9 +435,7 @@ function renderSchedule(){
   $("scheduleScope").textContent=schedule.supported
     ? fixed+" kegiatan khusus hari "+schedule.day+" · "+(schedule.weeklyCount-fixed)+" mingguan fleksibel · "+
       schedule.dailyReportingCount+" pengingat harian · "+schedule.monthlyCount+" bulanan · "+
-      (schedule.sameDay.length?"Batas pukul "+schedule.sameDay[0].deadline+" WIB pada hari pelaksanaan untuk "+schedule.sameDay.map(r=>"QW "+r.code+" ("+r.owner+")").join(", ")+". ":"")+
-      (schedule.hasNextDay?"Batas H+1 pada "+schedule.deadline+". ":"")+
-      (schedule.updated?"Pembaruan satker 30 Desember 2026.":"Acuan jadwal Posko 10 Desember 2026.")
+      timeSummary(schedule)+(schedule.updated?" Acuan Quick Wins Presisi dan satker, 30 Desember 2026.":" Acuan jadwal Posko 10 Desember 2026.")
     : "Tidak ada rincian kegiatan yang dapat dibaca untuk tanggal tersebut.";
   $("scheduleNarrative").value=schedule.text;
   $("scheduleNarrative").scrollTop=0;

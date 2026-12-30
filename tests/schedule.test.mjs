@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {getScheduleFromExcel,classifyCadence,SCHEDULE_RULES,rulesForDates,calendarForDate,weeklyByLevel,monthPreview} from "../schedule.mjs";
+import {getScheduleFromExcel,classifyCadence,SCHEDULE_RULES,rulesForDates,timeSummary,calendarForDate,weeklyByLevel,monthPreview} from "../schedule.mjs";
 const report=(day,time="07:00",code="1.9",reportDay=day)=>({"Tanggal kegiatan":day,"Tanggal lapor (WIB)":reportDay+" "+time,"Kode":code});
 const codes=list=>list.map(x=>x.code);
 const generate=(day,options={})=>getScheduleFromExcel(day,[report(day)],options);
@@ -135,7 +135,7 @@ test("four themes match Monday–Sunday windows, including New Year and a fifth 
    const notes=r.text.split("\n").filter(line=>line.includes("tema minggu ke-"));
    assert.equal(notes.length,code?1:0);
    if(code)assert.ok(notes[0].includes("QW "+code+" ")&&notes[0].includes("ke-"+n));
-   assert.equal(r.eventCount,date<"2026-12-30"?27:21);
+   assert.equal(r.eventCount,date<"2026-12-30"?27:3);
  }
  assert.equal(generate("2027-01-02").calendar.week.label,"28 Desember 2026–3 Januari 2027");
 });
@@ -272,12 +272,12 @@ test("old split preferences cannot revive an event section, even with filters or
    const r=generate(date,{themeMode,excludedCodes,separateEvents:true});
    assert.equal(r.text,generate(date,{themeMode,excludedCodes}).text);
    const newSchedule=date>="2026-12-30";
-   const count=newSchedule?23:27;
+   const count=newSchedule?22:27;
    assert.equal(r.dailyReportingCount,count);
    assert.doesNotMatch(r.text,/SETIAP ADA KEGIATAN|Dilaporkan setiap kali|NIHIL|QW (?:1\.10|4\.1|8\.1)\b/);
    const daily=r.text.split("*PROGRAM HARIAN*")[1].split("*PROGRAM BULANAN*")[0];
    const items=[...daily.matchAll(/^(\d+)\. QW ([\d.]+) /gm)];
-   const weekly=newSchedule?["2.1","2.2","2.4","3.3","8.3"]:[];
+   const weekly=newSchedule?["2.2","2.4","3.3","4.1","4.2","4.3","8.3"]:[];
    const shifts=newSchedule?["1.14"]:[];
    assert.deepEqual(items.map(m=>m[2]),["1.9","1.11",...shifts,...expectedEvents.filter(x=>![...weekly,...excludedCodes].includes(x))]);
    assert.deepEqual(items.map(m=>Number(m[1])),Array.from({length:count},(_,i)=>i+1));
@@ -305,22 +305,22 @@ test("six satker and twelve assignments are date-scoped without changing the 41-
  ]);
  assert.equal(tasks.length,12);
  assert.equal(new Set(codes(tasks)).size,11);
- assert.equal(first.total,34);
+ assert.equal(first.total,31);
  assert.equal(rulesForDates(["2026-12-29","2026-12-30"]).filter(x=>x.code==="1.14").length,1);
  assert.deepEqual(generate("2026-12-29"),last);
 });
 test("same-day deadlines are isolated from H+1 and monthly DIMTAQ",()=>{
  const r=generate("2026-12-30");
  const [,weekly,daily,monthly,attention]=r.text.split(/\*PROGRAM [^*]+\*|\*ATENSI BATAS PELAPORAN[^*]*\*/);
- assert.deepEqual(codes(r.groups.daily),["1.9","1.10","1.11","1.14","6.1"]);
- assert.equal(r.dailyReportingCount,26);
- assert.equal(r.eventCount,21);
- assert.deepEqual(codes(r.sameDay),["1.11","1.14","6.1"]);
- assert.match(daily,/1\.10 .*Ditsamapta.*2 laporan per hari, pagi dan malam/);
+ assert.deepEqual(codes(r.groups.daily),["1.9","1.10","1.11","1.14","2.1","2.3","3.1","3.2","5.1","5.2","5.3","5.4","6.1","6.2","6.3","7.1","7.2","7.3","7.4","8.1","8.2"]);
+ assert.equal(r.dailyReportingCount,24);
+ assert.equal(r.eventCount,3);
+ assert.deepEqual(codes(r.sameDay),["1.10","1.11","1.14","6.1"]);
+ assert.match(daily,/1\.10 .*Ditsamapta.*2 laporan per hari.*pagi.*20\.00.*malam.*08\.00/);
  assert.match(daily,/1\.11 .*Ditpolairud.*1 laporan per hari.*20\.00 WIB/);
  assert.match(daily,/1\.14 DIMTAQ \(Ditsamapta\).*1 laporan per hari.*20\.00 WIB/);
- assert.match(daily,/6\.1 Bersih ke Dalam \(Ditintelkam\).*1 kegiatan per hari.*20\.00 WIB/);
- assert.equal((daily.match(/20\.00 WIB/g)||[]).length,3);
+ assert.match(daily,/6\.1 Layanan SIM, SKCK, dan tilang tanpa pungli \(Ditintelkam\).*1 kegiatan per hari.*20\.00 WIB/);
+ assert.equal((daily.match(/20\.00 WIB/g)||[]).length,4);
  assert.doesNotMatch(attention,/QW (1\.11|1\.14|6\.1)\b/);
  assert.match(monthly,/QW 1\.14 DIMTAQ internal \(Bidpropam\).*1 laporan per bulan/);
  assert.doesNotMatch(monthly,/20\.00 WIB|Ditsamapta|eksternal/);
@@ -338,22 +338,96 @@ test("new weekly tasks leave daily reminders across New Year, weekdays and theme
   assert.deepEqual(codes(monthPreview(date).flexible),flexible);
   for(const code of flexible){
    assert.ok(weekly.includes("QW "+code+" "));
-   assert.ok(!daily.includes("QW "+code+" "));
+   assert.equal(daily.includes("QW "+code+" "),code==="2.1");
   }
   assert.equal(weekly.includes("QW 1.3 "),r.day==="Kamis");
   assert.ok(daily.includes("QW 2.3 "));
   assert.deepEqual(weeklyByLevel(r.groups.weekly,{polda:["2.1","2.3"],polres:["8.3","2.2"],polsek:["1.14"]}),{polda:["2.1"],polres:["2.2","8.3"],polsek:[]});
  }
- assert.match(generate("2027-01-04").text,/2\.1 Patroli kawasan narkoba .*tema minggu ke-1/);
+ assert.match(generate("2027-01-04").text,/2\.1 Pemberantasan dan pemulihan kawasan narkoba .*tema minggu ke-1/);
  assert.match(generate("2026-12-31").text,/QW 1\.3 .*Ditbinmas.*Kamis/);
 });
 test("exclusions cover both DIMTAQ assignments and every deadline, without hiding unrelated codes",()=>{
  const date="2027-01-04";
- const r=generate(date,{excludedCodes:["1.14","1.11","6.1","2.1"]});
+ const r=generate(date,{excludedCodes:["1.14","1.11","6.1","2.1","1.10"]});
  assert.doesNotMatch(r.text,/DIMTAQ|QW (?:1\.14|1\.11|6\.1|2\.1)\b|20\.00 WIB|PROGRAM BULANAN|tema minggu ke-1/);
- assert.equal(r.total,generate(date).total-4);
+ assert.equal(r.total,generate(date).total-5);
  const only=generate(date,{excludedCodes:codes(SCHEDULE_RULES).filter(c=>c!=="6.1")});
  assert.match(only.text,/20\.00 WIB/);
  assert.doesNotMatch(only.text,/H\+1|ATENSI|QW 1\./);
  assert.equal(generate(date,{excludedCodes:codes(SCHEDULE_RULES)}).text,"");
+});
+
+test("Presisi confirms Monday morning, patrol shift times, activity and report quantities",()=>{
+ const monday=generate("2027-01-04");
+ assert.match(monday.text,/1\.1 Pengaturan lalu lintas .*Ka\/Waka, Senin pagi/);
+ assert.match(monday.text,/1\.2 Polisi peduli pendidikan .*, Senin pagi/);
+ assert.match(monday.text,/1\.9 Patroli .*08\.00 WIB keesokan harinya \(H\+1\)/);
+ assert.match(monday.text,/1\.10 Patroli .*2 laporan .*pagi .*20\.00 WIB .*malam .*08\.00 WIB keesokan harinya/);
+ assert.match(monday.text,/5\.1 SP2HP .*beberapa kegiatan.*satu laporan/);
+ for(const code of ["5.3","5.4"])assert.ok(monday.text.split("\n").some(l=>l.includes("QW "+code+" ")&&l.includes("1 kegiatan per hari")));
+ assert.match(monday.text,/8\.2 Penanganan .*2 laporan per hari/);
+ assert.deepEqual(codes(monthPreview(monday.date).notes),["5.1","5.3","5.4","8.2"]);
+ const dec=generate("2026-12-31");
+ assert.deepEqual(codes(dec.nextMorning),["1.9","1.10"]);
+ assert.equal(timeSummary(dec),timeSummary(monthPreview(dec.date)));
+ assert.match(timeSummary(dec),/20\.00 WIB .*1\.10 pagi.*08\.00 WIB .*1\.9 .*1\.10 malam.*Jumat, 1 Januari 2027/);
+ const filtered=generate(dec.date,{excludedCodes:["1.10","1.9","5.1","8.2"]});
+ assert.doesNotMatch(filtered.text+timeSummary(filtered),/08\.00 WIB|QW (?:1\.10|1\.9|5\.1|8\.2)\b/);
+ assert.match(filtered.text,/QW 1\.11 /);
+});
+
+test("Friday SPKT deadlines never carry to Saturday, even over a year boundary",()=>{
+ const friday=generate("2027-01-01"),sat=generate("2027-01-02");
+ const spkt=["4.1","4.2","4.3"];
+ assert.deepEqual(codes(monthPreview(friday.date).fixed),["1.5","1.6",...spkt]);
+ assert.deepEqual(codes(friday.groups.event),["3.4","4.4","8.4"]);
+ assert.match(friday.text,/Batas laporan mingguan QW 4\.1, QW 4\.2, dan QW 4\.3 .*Jumat, 1 Januari 2027 pukul 20\.00 WIB/);
+ assert.doesNotMatch(friday.text.split("*PROGRAM HARIAN*")[1].split("*PROGRAM BULANAN*")[0],/QW 4\.[123]\b/);
+ for(const day of ["2026-12-30","2026-12-31","2027-01-02","2027-01-03","2027-01-04","2027-01-05"]){
+   const report=generate(day);
+   assert.doesNotMatch(report.text+timeSummary(report),/QW 4\.[123]\b/);
+   assert.match(report.text,/QW 4\.4 Layanan ramah perempuan dan anak;/);
+ }
+ for(const code of spkt){
+  const rule=friday.sameDay.find(v=>v.code===code);
+  assert.equal(rule.weekday,5);
+  assert.equal(rule.deadline,"20.00");
+  assert.ok(friday.text.split("*PROGRAM HARIAN*")[0].split("\n").some(l=>l.includes("QW "+code+" ")&&l.includes("Jumat pukul 20.00 WIB")));
+  const filtered=generate(friday.date,{excludedCodes:[code]});
+  assert.ok(!(filtered.text+timeSummary(filtered)).includes("QW "+code+" "));
+ }
+ assert.match(sat.text,/QW 1\.5 Green Policing .*QW 1\.6 Jumat keliling/);
+ assert.match(sat.text,/QW 1\.9 dan QW 1\.10 patroli malam .*Jumat, 1 Januari 2027 .*08\.00 WIB/);
+ assert.doesNotMatch(sat.text.split("*ATENSI")[1],/1\.10 pagi/);
+ const alone=generate(friday.date,{excludedCodes:codes(SCHEDULE_RULES).filter(c=>c!=="4.2")});
+ assert.doesNotMatch(alone.text+timeSummary(alone),/H\+1|Sabtu|4\.1 |4\.3 /);
+ assert.match(alone.text,/4\.2 .*Jumat pukul 20\.00 WIB/);
+});
+
+test("unverified or omitted entries keep the existing rules, including QW 1.12",()=>{
+ const all=Array.from({length:7},(_,i)=>"2027-01-0"+(i+1));
+ const current=rulesForDates(all);
+ assert.equal(current.length,41);
+ for(const code of ["1.4","1.5","1.6","1.7","1.8","1.12","3.4","4.4","8.4"]){
+   assert.deepEqual(current.find(r=>r.code===code),SCHEDULE_RULES.find(r=>r.code===code));
+ }
+ assert.equal(generate("2026-12-29").dailyReportingCount,30);
+ assert.doesNotMatch(generate("2026-12-29").text,/08\.00 WIB|20\.00 WIB|2 laporan per hari/);
+ assert.ok(codes(rulesForDates(["2026-12-29","2026-12-31"])).includes("4.1"));
+ assert.ok(!codes(rulesForDates(["2026-12-30","2026-12-31"])).includes("4.1"));
+});
+
+test("general QW 2.1 and the Ditsamapta patrol share one selector and a single thematic note",()=>{
+ const date="2027-01-04",r=generate(date);
+ assert.equal(classifyCadence("2.1",date).type,"daily");
+ assert.equal(classifyCadence("2.1",date,"Ditsamapta").type,"flexible_weekly");
+ assert.match(r.text,/2\.1 Patroli kawasan narkoba \(Ditsamapta\), 1 kali seminggu/);
+ assert.match(r.text,/2\.1 Pemberantasan dan pemulihan kawasan narkoba/);
+ assert.equal((r.text.match(/tema minggu ke-1/g)||[]).length,1);
+ assert.equal(rulesForDates([date]).filter(t=>t.code==="2.1").length,1);
+ const without=generate(date,{excludedCodes:["2.1"]});
+ assert.doesNotMatch(without.text,/QW 2\.1 |tema minggu ke-1/);
+ assert.equal(without.weeklyCount,r.weeklyCount-1);
+ assert.equal(without.dailyReportingCount,r.dailyReportingCount-1);
 });

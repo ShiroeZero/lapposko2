@@ -297,3 +297,23 @@ test("Polda historical reference is scheduled and isolated from other levels",as
  assert.deepEqual(r.comparisonCodes.polres,["7.1"]);
  assert.deepEqual(r.comparisonCodes.polsek,["7.3"]);
 });
+
+test("Friday SPKT only changes the historical checklist, preserving separately observed unit reports",async()=>{
+ const {POLDA_HISTORY_CODES}=await import("../core.mjs");
+ function sample(date){
+   return analyze({dataRows:[
+    report(date,"Polda","Polda Jawa Timur","","1.10","P1"),
+    report(date,"Polda","Polda Jawa Timur","","4.2","P2"),
+    report(date,"Polres","Polres Alfa","Polres Alfa","4.3","R1"),
+    report(date,"Polsek","Polsek Gondang","Polres Alfa","7.1","S1")
+   ],date,rosterRows:roster,poldaReferenceCodes:POLDA_HISTORY_CODES});
+ }
+ for(const date of ["2026-12-31","2027-01-01","2027-01-02"]){
+  const r=sample(date);
+  assert.deepEqual(r.observedCodes.polda,["1.10","4.2"]);
+  assert.deepEqual(r.comparisonCodes.polres,["4.3"]);
+  assert.deepEqual(r.comparisonCodes.polsek,["7.1"]);
+  assert.deepEqual(r.polda[0].notObserved.filter(k=>/^4\.[123]$/.test(k)),date==="2027-01-01"?["4.1","4.3"]:[]);
+  assert.ok(r.polda[0].notObserved.includes("4.4"));
+ }
+});

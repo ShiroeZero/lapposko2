@@ -56,7 +56,7 @@ test("PDF is available globally and pre-cached by the service worker",()=>{
   const sw=fs.readFileSync(new URL("../sw.js",import.meta.url),"utf8");
   assert.match(html,/id="downloadPdfBtn"/);
   assert.match(app,/createPdfReport\(result,\{excludedCodes:excludedNarrativeCodes,hidePolsek:hidePolsekInNarrative\}\)/);
-  assert.match(sw,/pdf-report\.mjs\?v=satker-20261230/);
+  assert.match(sw,/pdf-report\.mjs\?v=presisi-20261230/);
   assert.match(sw,/pdf-fonts\.mjs\?v=pdf-20261221/);
 });
 
