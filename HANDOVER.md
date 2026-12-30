@@ -319,7 +319,7 @@ Halaman utama tanpa penanda URL menampilkan Laporan Harian di kiri dan Keluhan M
 
 Acuan pembaruan berupa rincian tugas enam satker yang disampaikan operator pada 30 Desember. Tanggal penerimaan dipakai sebagai awal tampilan jadwal baru karena tanggal mulai resmi belum dicantumkan. Kalender dan narasi sebelum tanggal itu memakai acuan lama. Enam pengampu melaporkan sudah memiliki grup. Keanggotaan seluruh Polres belum terverifikasi.
 
-- Ditsamapta mengampu QW 1.10 pagi dan malam, QW 1.14 harian paling lambat pukul 20.00 WIB dan QW 2.1 mingguan.
+- Ditsamapta mengampu QW 1.10 pagi dan malam serta QW 1.14 harian paling lambat pukul 20.00 WIB.
 - Ditpolairud mengampu QW 1.11 harian dan Ditintelkam mengampu QW 6.1 harian. Batas keduanya pukul 20.00 WIB.
 - Bidpropam mengampu QW 1.14 internal bulanan. Satu kode dapat muncul pada dua bagian jadwal. Pengecualian berlaku untuk keduanya. Pembanding Excel tetap menghitung satu kode unik.
 - Ditbinmas mengampu QW 1.3, 2.2, 2.4, 3.3 dan 8.3 mingguan. QW 1.3 tetap Kamis mengacu pada ketentuan hari sebelumnya. Biro SDM mengampu QW 1.13 mingguan.
@@ -332,6 +332,6 @@ Jadwal hanya memakai pembaruan yang tegas dari daftar operator. Acuan awal 30 De
 
 - QW 1.1 dan 1.2 khusus Senin pagi. QW 1.3 Kamis. QW 1.4–1.8, 1.12, 3.4, 4.4 dan 8.4 tetap seperti sebelumnya. Keterangan satu kali mengenai Kamis untuk 4.4 tidak digunakan sebagai tenggat berulang.
 - QW 1.9 dan 1.10 malam paling lambat pukul 08.00 WIB keesokan harinya. QW 1.10 pagi pukul 20.00 WIB pada hari pelaksanaan. Ketentuan jam khusus lainnya tetap. QW 1.14 Ditsamapta harian dan DIMTAQ internal Bidpropam bulanan.
-- QW 2.1 kegiatan umum harian. Patroli Ditsamapta tetap mengacu pada jadwal khusus mingguan. Pembanding absen menghitung satu kode. QW 2.2, 2.4, 3.3 dan 8.3 tetap mingguan fleksibel.
+- QW 2.1 hanya Pemberantasan dan Pemulihan Kawasan Narkoba, dilaporkan harian tanpa penugasan khusus Ditsamapta. Tema pekan pertama tidak mengubah frekuensi. QW 2.2, 2.4, 3.3 dan 8.3 tetap mingguan fleksibel.
 - QW 4.1–4.3 masuk mingguan dengan tenggat Jumat pukul 20.00 WIB tanpa atensi H+1 hari Sabtu. Kode historis Polda ini hanya menjadi pembanding pada Jumat. Laporan yang benar-benar tercatat di Excel tetap terbaca setiap hari pada jenjangnya.
 - QW 5.1 mengizinkan penambahan beberapa kegiatan dalam satu laporan. QW 5.3 dan 5.4 masing-masing satu kegiatan sehari. QW 8.2 dua laporan per hari. Keterangan jumlah pada jadwal tidak mengubah absen per subkode menjadi penilaian jumlah laporan atau sif.

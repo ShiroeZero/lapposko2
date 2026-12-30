@@ -56,7 +56,6 @@ export const SATKER_START="2026-12-30";
 const satkerRules=Object.freeze([
   ["Ditsamapta","1.10","daily","Patroli Sabhara","2 laporan per hari","20.00","08.00"],
   ["Ditsamapta","1.14","daily","DIMTAQ","1 laporan per hari","20.00"],
-  ["Ditsamapta","2.1","flexible_weekly","Patroli kawasan narkoba"],
   ["Ditpolairud","1.11","daily",null,"1 laporan per hari","20.00"],
   ["Ditintelkam","6.1","daily",null,"1 kegiatan per hari","20.00"],
   ["Bidpropam","1.14","monthly","DIMTAQ internal","1 laporan per bulan"],
@@ -75,7 +74,7 @@ const satkerRules=Object.freeze([
 // Daftar Presisi dari operator, 30/12. Hanya masukkan ketentuan yang jelas.
 // Entri tanpa frekuensi terverifikasi tetap mengikuti acuan sebelumnya.
 const dailyNotes=new Map([
-  ["2.3",""],["3.1",""],["3.2",""],
+  ["2.1","setiap hari"],["2.3",""],["3.1",""],["3.2",""],
   ["5.1","beberapa kegiatan dapat ditambahkan secara bertahap dalam satu laporan"],
   ["5.2",""],["5.3","1 kegiatan per hari"],["5.4","1 kegiatan per hari"],
   ["6.2",""],["6.3",""],["7.1",""],["7.2",""],["7.3",""],["7.4",""],
@@ -91,10 +90,6 @@ function applyUpdate(base){
   }
   if(dailyNotes.has(base.code))return {...base,type:"daily",note:dailyNotes.get(base.code)};
   const tasks=satkerRules.filter(r=>r.code===base.code);
-  if(base.code==="2.1"){
-    const general=Object.freeze({...base,type:"daily"});
-    return {...general,tasks:Object.freeze([general,...tasks])};
-  }
   if(tasks.length<2)return tasks[0]||base;
   return {...base,type:"by_owner",deadline:null,note:"",tasks:Object.freeze(tasks)};
 }
@@ -102,7 +97,7 @@ const currentCatalogue=Object.freeze(SCHEDULE_RULES.map(base=>Object.freeze(appl
 function catalogue(day){return day>=SATKER_START?currentCatalogue:SCHEDULE_RULES;}
 export function classifyCadence(code,day=todayWIB(),owner=""){
   const entry=catalogue(day).find(rule=>rule.code===code);
-  const rule=owner&&entry?.tasks?entry.tasks.find(task=>task.owner===owner):entry;
+  const rule=owner?(entry?.tasks||[entry]).find(task=>task?.owner===owner):entry;
   const type=rule?.type||"unknown";
   return {type,slot:({daily:"day",fixed_weekly:"weekday",flexible_weekly:"week",monthly:"month",event:"event",by_owner:"owner"})[type]||"unknown"};
 }
@@ -335,7 +330,7 @@ function formatGroup(list,heading,themes,dueDay,description="",updated=false){
       line+=v.owner?", "+v.note+", paling lambat H+1 setelah pelaksanaan":
         ", dilaksanakan 1 kali sebulan untuk internal (Propam) dan eksternal (Samapta), paling lambat H+1 setelah pelaksanaan. Khusus DIMTAQ eksternal, paling lama 1 x 24 jam setelah diamankan";
     }
-    if(v.code!=="2.1"||!v.owner)line+=themeNote(v,themes);
+    line+=themeNote(v,themes);
     return line+(i===list.length-1?".":";");
   }).join("\n");
 }

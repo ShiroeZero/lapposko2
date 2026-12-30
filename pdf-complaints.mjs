@@ -1,4 +1,4 @@
-import {pdfDrawing,width,wrap,serialize} from "./pdf-report.mjs?v=presisi2-20261230";
+import {pdfDrawing,width,wrap,serialize} from "./pdf-report.mjs?v=presisi3-20261230";
 import {programs,labels,displayStamp,displayDate} from "./complaints.mjs?v=keluhan-20261229";
 
 const L=30,R=565,A=R-L,B=793,navy="#142F45",teal="#075F5E",muted="#465E70",gold="#D9A244";

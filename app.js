@@ -1,7 +1,7 @@
-import {setupComplaints} from "./complaint-ui.mjs?v=presisi2-20261230";
-import {createPdfReport} from "./pdf-report.mjs?v=presisi2-20261230";
-import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=presisi2-20261230";
-import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,timeSummary,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=presisi2-20261230";
+import {setupComplaints} from "./complaint-ui.mjs?v=presisi3-20261230";
+import {createPdfReport} from "./pdf-report.mjs?v=presisi3-20261230";
+import {analyze,generatePolda,generatePolres,POLDA_HISTORY_CODES} from "./core.mjs?v=presisi3-20261230";
+import {getScheduleFromExcel,SCHEDULE_RULES,rulesForDates,timeSummary,weeklyByLevel,monthPreview,todayWIB} from "./schedule.mjs?v=presisi3-20261230";
 
 const $=id=>document.getElementById(id);
 function setupPWA(){
@@ -358,8 +358,8 @@ function renderMonth(iso){
   renderAssignments(preview.assignments);
   $("calendarDue").textContent=timeSummary(preview);
   $("calendarQuotas").hidden=!preview.notes.length;
-  $("calendarQuotas").textContent=preview.notes.map(task=>"QW "+task.code+" · "+task.note+".").join(" ");
-  const flexibleCodes=new Intl.ListFormat("id-ID").format(flexible.map(rule=>"QW "+rule.code+(rule.code==="2.1"?" (patroli Ditsamapta)":"")));
+  $("calendarQuotas").textContent=preview.notes.map(task=>"QW "+task.code+(task.code==="2.1"?" "+task.activity:"")+" · "+task.note+".").join(" ");
+  const flexibleCodes=new Intl.ListFormat("id-ID").format(flexible.map(rule=>"QW "+rule.code));
   $("calendarRule").textContent=flexibleCodes+" dilaksanakan sekali seminggu dengan hari menyesuaikan. "+
     "Minggu pertama dihitung mulai "+(weekMode.value==="monday"?"Senin pertama":"tanggal 1")+
     " tiap bulan. Cocokkan tema dengan Posko. Kalender umum ini tidak mengubah laporan Excel.";
