@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=manual-20261230">
+  <link rel="stylesheet" href="./style.css?v=rekap-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=manual-20261230"></script>
+  <script type="module" src="./app.js?v=rekap-20261230"></script>
 </head>
 <body class="is-home">
 <div class="shell">
@@ -296,13 +296,14 @@
           </div>
         </div>
         <div id="caseExports">
-          <div><h3>Unduh PDF</h3><p>Seluruh satuan dan program sesuai batas rekap. Filter pencarian hanya berlaku di layar.</p></div>
+          <div><h3>Ekspor rekap</h3><p>Seluruh satuan dan program sesuai batas rekap. Pilihan status hanya untuk PDF.</p></div>
           <select id="caseScope" aria-label="Status rincian PDF">
             <option value="open">Belum selesai</option><option value="done">Selesai</option>
             <option value="all">Semua status</option><option value="review">Perlu cek</option>
           </select>
           <button class="primary" type="button" id="pdfPolda"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF Polda</button>
           <button class="primary" type="button" id="pdfPolres"><svg aria-hidden="true" class="glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF Polres</button>
+          <button class="secondary" type="button" id="casePpt" aria-haspopup="dialog" aria-controls="slideDialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18M5 3v13h14V3M12 16v4M8 22l4-2 4 2M8 12V9m4 3V7m4 5v-2"/></svg>Rekap PPT</button>
         </div>
         <p id="caseMessage" role="status"></p>
         <div class="case-levels" role="group" aria-label="Tingkat satuan">
@@ -349,6 +350,22 @@
   <footer>© LAPHAR Quick Wins <span>·</span> Polda Jawa Timur</footer>
 </div>
 <div id="caseToast" class="notice" role="status" hidden></div>
+<dialog id="slideDialog" aria-labelledby="slideHeading">
+  <div class="guide-heading">
+    <div><h2 id="slideHeading">Rekap PPT</h2><p>Gabungan Polda dan Polres · Semua status · 16:9</p></div>
+    <button type="button" id="closeSlide" aria-label="Tutup rekap PPT" autofocus>×</button>
+  </div>
+  <div class="slide-frame">
+    <canvas id="slideCanvas" width="2048" height="1152" role="img" aria-label="Pratinjau rekap keluhan"></canvas>
+  </div>
+  <div class="slide-actions">
+    <label for="slideNumber">Nomor slide <input id="slideNumber" type="text" inputmode="numeric" value="13" maxlength="3" placeholder="–"></label>
+    <button type="button" class="secondary" id="copySlide">Salin gambar</button>
+    <button type="button" class="secondary" id="saveSlidePng">Unduh PNG</button>
+    <button type="button" class="primary" id="saveSlidePpt">Unduh PPTX</button>
+  </div>
+  <p id="slideNote" role="status"></p>
+</dialog>
 <dialog id="caseEditor" aria-labelledby="editHeading" aria-describedby="editRef editOriginal editScope">
   <div class="guide-heading">
     <h2 id="editHeading">Ubah penyelesaian</h2>
@@ -408,6 +425,7 @@
     <p>Kosongkan batas rekap untuk memakai seluruh data. Jika diisi, aplikasi memeriksa waktu lapor dan riwayat yang tersedia hingga menit tersebut. Status yang meragukan ditandai Perlu cek. Cocokkan nomor referensinya di Dasbor PBM.</p>
     <p>Pilih tingkat satuan, status, lalu nama satuan untuk melihat rincian. Tentukan status rincian PDF secara terpisah. Perubahan dihitung dari dua rekap lengkap terakhir berdasarkan nomor referensi. Baru masuk mencakup semua referensi baru, termasuk yang sudah selesai. Baru selesai hanya menghitung yang sebelumnya belum selesai. Referensi yang tidak muncul kembali perlu dicek.</p>
     <p>Klik label berwarna di kolom Penyelesaian untuk mengoreksi satu referensi. Pilih Kembali ke otomatis untuk membatalkan koreksi. Status manual berlaku pada batas rekap yang sama dan masuk ke rekap, narasi serta PDF. Status Excel, Dasbor PBM dan perbandingan antarunggahan tetap mengikuti sumber. Jika sumber referensi berubah atau hilang, aplikasi memberi tahu sebelum menghapus koreksi tersebut.</p>
+    <p>Buka Rekap PPT untuk melihat ringkasan Polda dan Polres sesuai batas rekap. Grafik memuat hingga 10 Polres dengan sisa keluhan terbanyak. Perlu cek ditampilkan terpisah bila ada. Tanpa batas rekap, waktu pada slide mengikuti laporan terakhir di Excel. Kosongkan nomor slide untuk menyembunyikannya. Salin gambar untuk ditempel di PowerPoint, unduh PNG, atau pilih PPTX untuk mengedit angka, tabel dan grafik.</p>
     <p>Di tab Polres, pilih Salin ucapan terima kasih untuk satuan yang seluruh keluhannya sudah selesai atau Salin pengingat untuk satuan yang masih memiliki tagihan. Keduanya mencakup semua Polres dan program sesuai batas rekap, terlepas dari filter tabel. Satuan tanpa keluhan tercatat dan satuan yang hanya menunggu verifikasi tidak masuk kedua daftar.</p>
     <p>Rekap keluhan, koreksi manual dan pembandingnya disimpan di browser pada perangkat ini. Orang yang menggunakan profil browser yang sama dapat melihatnya. Hapus data untuk membersihkan semuanya. Simpan Excel sumber sebagai cadangan. Absen harian hanya bertahan sampai halaman dimuat ulang.</p>
     <h3>Absen Input Harian</h3>

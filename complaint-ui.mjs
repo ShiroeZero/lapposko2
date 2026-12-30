@@ -254,7 +254,81 @@ export function setupComplaints({ensureExcelReader,download}){
       }
     };
   }
+  const slideDialog=$("slideDialog"),canvas=$("slideCanvas"),page=$("slideNumber"),note=$("slideNote");
+  const slideButtons=[$("copySlide"),$("saveSlidePng"),$("saveSlidePpt")];
+  let activeSlide=null,slideSerial=0;
+  function lockSlide(on){
+    page.disabled=on;
+    for(const b of slideButtons)b.disabled=on;
+  }
+  function redraw(){
+    if(!activeSlide)return;
+    const {tools,base,info}=activeSlide;
+    tools.renderSlide(canvas,base,info,page.value);
+    note.textContent="Salin gambar untuk ditempel di PowerPoint. Angka, tabel dan grafik dapat diedit di PPTX.";
+  }
+  function dismissSlide(){
+    slideSerial++;
+    activeSlide=null;
+    canvas.width=canvas.width; // discard the previous report pixels
+    canvas.setAttribute("aria-label","Pratinjau rekap keluhan");
+    note.textContent="";
+  }
+  page.oninput=()=>{page.value=page.value.replace(/[^0-9]/g,"");redraw();};
+  $("closeSlide").onclick=()=>slideDialog.close();
+  slideDialog.addEventListener("close",()=>{if(!slideDialog.open)dismissSlide();});
+  window.addEventListener("hashchange",()=>slideDialog.close());
+  $("casePpt").onclick=async()=>{
+    if(reading||!cutoff.reportValidity())return;
+    if(model.cutoff!==cutoff.value)rebuild();
+    if(!model.polres.total&&!model.polda.total)return;
+    const serial=++slideSerial;
+    lockSlide(true);
+    note.textContent="Menyiapkan pratinjau…";
+    slideDialog.showModal();
+    try{
+      const tools=await import("./complaint-slide.mjs?v=rekap-20261230");
+      const art=await tools.loadSlideArt();
+      if(serial!==slideSerial||!slideDialog.open)return;
+      const info=tools.slideSummary(model),base=document.createElement("canvas");
+      tools.slideBackdrop(base,info,art);
+      activeSlide={base,info,tools};
+      canvas.setAttribute("aria-label",info.cards.map(c=>c.label+" "+c.value).join(". ")+". "+info.source);
+      redraw();lockSlide(false);
+    }catch(error){
+      if(serial===slideSerial)note.textContent="Tidak dapat membuka rekap. "+error.message;
+    }
+  };
+  for(const b of slideButtons)b.onclick=async()=>{
+    if(!activeSlide)return;
+    const current=activeSlide,{tools,base,info}=current;
+    const ppt=b.id==="saveSlidePpt",copy=b.id==="copySlide";
+    lockSlide(true);
+    note.textContent=copy?"Menyalin gambar…":"Menyiapkan file…";
+    try{
+      if(ppt){
+        const file=await tools.makePowerPoint(base,info,page.value);
+        if(current!==activeSlide)return;
+        download(file,info.filename+".pptx");
+      }else{
+        const png=new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("PNG gagal dibuat.")),"image/png"));
+        if(copy){
+          if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error("Clipboard gambar tidak didukung.");
+          await navigator.clipboard.write([new ClipboardItem({"image/png":png})]);
+        }else{
+          const file=await png;
+          if(current!==activeSlide)return;
+          download(file,info.filename+".png");
+        }
+      }
+      if(current===activeSlide)note.textContent=copy?"Gambar disalin. Tempel di PowerPoint.":"Unduhan "+(ppt?"PPTX":"PNG")+" dimulai.";
+    }catch(error){
+      if(current===activeSlide)note.textContent=copy?"Gambar tidak bisa disalin di browser ini. Pilih Unduh PNG.":"Unduhan gagal. "+error.message;
+    }finally{if(current===activeSlide)lockSlide(false);}
+  };
+
   function refresh(openIds){
+    $("casePpt").disabled=!model.polres.total&&!model.polda.total;
     showChanges();
     const report=model[level];
     for(const [key,title] of Object.entries(names)){
@@ -319,6 +393,7 @@ export function setupComplaints({ensureExcelReader,download}){
     results.hidden=!model;
     sync();
     if(!model){
+      slideDialog.close();
       $("caseUnits").replaceChildren();
       $("caseComplete").querySelector("div").replaceChildren();
       $("caseComplete").open=false;

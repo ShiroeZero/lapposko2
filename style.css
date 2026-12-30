@@ -521,7 +521,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
 .case-time label{font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted)}
 .case-time input{flex:1;min-width:0;max-width:100%;padding:8px 11px;min-height:42px;font-size:14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--field)}
 #caseExports,.case-board,#caseStats button{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-#caseExports,.case-filters{display:grid;align-items:center;gap:10px;padding:18px 20px;grid-template-columns:1fr 175px auto auto}
+#caseExports,.case-filters{display:grid;align-items:center;gap:10px;padding:18px 20px;grid-template-columns:1fr 175px auto auto auto}
 #caseExports p,.case-filters p{margin-top:4px}
 #caseExports button{padding:0 14px;font-size:13px}
 #caseMessage:not(:empty){margin-top:6px;color:var(--accent)}
@@ -565,7 +565,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--cta);margin:0;fle
   .bar-inner{flex-wrap:wrap;padding-block:12px;row-gap:10px}
   .main-modes{order:3;width:100%}
   .main-modes button{flex:1 1 0;min-width:0;padding-inline:4px}
-  #caseExports{grid-template-columns:1fr auto auto}
+  #caseExports{grid-template-columns:1fr auto auto auto}
   #caseExports>div{grid-column:1/-1}
   .case-filters{grid-template-columns:1fr 165px}
   .case-filters>div{grid-column:1/-1}
@@ -796,4 +796,26 @@ a.brand,.home-return{color:inherit;text-decoration:none}
   #casePreview textarea{font-size:16px}
   .case-item .state-trigger{min-height:40px;margin-top:4px}
   #casePreview summary{padding:5px 0}
+}
+
+/* Combined slide preview stays out of the way until the operator needs it. */
+#casePpt{color:var(--accent);background:var(--tint);border-color:var(--line-strong)}
+#casePpt:hover:enabled{border-color:var(--accent)}
+#slideDialog{width:min(1180px,100% - 32px,146dvh);max-height:96dvh;padding:18px 22px 14px}
+#slideDialog p{font-size:13px;color:var(--muted)}
+#closeSlide{font-size:24px;flex:none}
+.slide-frame{background:var(--soft);border-radius:9px;overflow:hidden;margin:12px 0 15px}
+#slideCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.slide-actions,.slide-actions label{display:flex;gap:10px;align-items:center}
+.slide-actions label{margin-right:auto;color:var(--copy);font-size:13px;font-weight:700}
+#slideNumber{width:68px;padding:7px 9px;text-align:center;border-radius:10px;border:1px solid var(--line-strong);background:var(--field);color:var(--text);font-size:16px}
+#slideNote{margin-top:8px;min-height:21px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #casePpt{grid-column:1/-1}
+  #slideDialog{padding:14px;width:calc(100% - 16px)}
+  #slideDialog p{font-size:12px}
+  .slide-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .slide-actions label,.slide-actions button{font-size:13px;padding:0}
+  .slide-actions label,#saveSlidePpt{grid-column:1/-1}
+  .slide-actions label{justify-content:space-between;width:100%}
 }
