@@ -1,3 +1,4 @@
+import {manualForm} from "./anev-form.mjs?v=isian-20261230";
 import {readProgramWorkbook,analyze,START,END,dayDate,codes} from "./anev.mjs?v=anev-20261230";
 import {readReference} from "./anev-reference.mjs?v=anev-20261230";
 import {annualLabels,annualWarnings,dataset,excelBytes,fmt} from "./anev-tables.mjs?v=anev-20261230";
@@ -81,13 +82,14 @@ export function setupAnev({ensureExcelReader,download}){
   const now=new Date(Date.now()+7*3600000).toISOString().slice(0,16);
   stamp.value=now.slice(0,10)<START?START+"T00:00":now.slice(0,10)>END?END+"T23:59":now;
   full.checked=now.slice(0,10)>END;
+  let manual=true;
   const fields=annualLabels.map((label)=>{
     const row=node("div");row.append(node("span",label));
     const pair=[2025,2026].map(year=>{
       const labelYear=node("label",String(year));
       const input=node("input");input.type="number";input.min="0";input.step="1";input.placeholder=String(year);
       input.setAttribute("aria-label",label+" "+year);
-      input.oninput=render;
+      input.oninput=()=>{if(manual)form.persist();render();};
       labelYear.append(input);row.append(labelYear);return input;
     });
     $("avFields").append(row);return pair;
@@ -96,11 +98,31 @@ export function setupAnev({ensureExcelReader,download}){
     const input=row[i];
     return input.validity.valid&&Number.isSafeInteger(input.valueAsNumber)?input.valueAsNumber:null;
   }));
+  const form=manualForm({stamp,full,fields,annual,render,summaryCards});
+  form.enter();
+  function switchMode(next){
+    if(next===manual||busy)return;
+    manual=next;
+    if(manual)form.enter();else form.leave();
+    $("avManualMode").setAttribute("aria-pressed",String(manual));
+    $("avImportMode").setAttribute("aria-pressed",String(!manual));
+    $("avManualIntro").hidden=!manual;
+    $("avPicks").hidden=manual;
+    $("avGuide").open=!manual&&!source;
+    notice("");refresh();
+  }
+  $("avManualMode").onclick=()=>switchMode(true);
+  $("avImportMode").onclick=()=>switchMode(false);
   function render(){
+    for(const b of $("avNav").children)b.setAttribute("aria-pressed",String(b.dataset.view===view));
+    if(manual){
+      ({tables,issues}=form.draw(view,busy));
+      if(view==="annual"&&tables[0]?.id==="annual")results.append(card(tables[0]));
+      return;
+    }
     const years=annual(),missing=annualWarnings(years);
     $("avAnnualNote").textContent=missing.join(" ");
     $("avAnnual").hidden=view!=="annual";
-    for(const b of $("avNav").children)b.setAttribute("aria-pressed",String(b.dataset.view===view));
     const notes=[...reference?.warnings||[],...model?.warnings||[]];
     if(reference?.total!=null&&model?.complaints){
       const t=model.complaints.totals;
@@ -153,8 +175,8 @@ export function setupAnev({ensureExcelReader,download}){
     $("avPhase").textContent="Periode "+(day<=30?"I":day<=60?"II":"III")+"  ·  "+(100-day)+" hari tersisa";
     const n=day-(full.checked?0:1);
     $("avScope").textContent="Total sampai "+displayStamp(stamp.value)+". "+(n?"Rata-rata dan konsistensi sampai "+displayDate(dayDate(n))+" ("+n+" hari penuh).":"Belum ada hari penuh.");
-    $("avFilter").hidden=source?.propamRows==null;
-    if(source)model=analyze(source,stamp.value,full.checked,corrections,$("avFunction").value==="propam");
+    $("avFilter").hidden=manual||source?.propamRows==null;
+    if(source&&!manual)model=analyze(source,stamp.value,full.checked,corrections,$("avFunction").value==="propam");
     render();
   }
   async function applyCorrections(){
@@ -171,14 +193,15 @@ export function setupAnev({ensureExcelReader,download}){
     view=v;render();
   }
   for(const button of $("avNav").children)button.onclick=()=>go(button.dataset.view);
-  for(const el of [stamp,full,$("avFunction")])el.onchange=()=>{notice("");refresh();};
+  for(const el of [stamp,full,$("avFunction")])el.onchange=()=>{notice("");if(manual)form.persist();refresh();};
   window.addEventListener("hashchange",async()=>{
-    if(location.hash==="#anev"&&source&&!busy){await applyCorrections();refresh();}
+    if(location.hash==="#anev"&&!manual&&source&&!busy){await applyCorrections();refresh();}
   });
   function loading(value){
     busy=value;
-    for(const id of ["avRead","avChoose","avFull","avStamp","avSave","avFunction"])$(id).disabled=value;
+    for(const id of ["avManualMode","avImportMode","avClearDraft","avRead","avChoose","avFull","avStamp","avSave","avFunction"])$(id).disabled=value;
     for(const input of fields.flat())input.disabled=value;
+    if(manual)render();
   }
   for(const [button,id] of [["avChoose","avExcel"],["avRead","avPpt"]]){
     const input=$(id);
@@ -186,6 +209,7 @@ export function setupAnev({ensureExcelReader,download}){
     input.onchange=async()=>{
       const file=input.files[0];input.value="";
       if(!file||busy)return;
+      if(manual)switchMode(false);
       loading(true);notice("Menyiapkan data…");
       try{
         if(id==="avPpt"){
@@ -211,11 +235,11 @@ export function setupAnev({ensureExcelReader,download}){
     loading(true);notice("Menyiapkan bahan Anev…");
     try{
       await ensureExcelReader();
-      const notes=["Batas rekap "+displayStamp(stamp.value),$("avScope").textContent,model?.complaintScope||"Belum ada Excel kegiatan",...issues,
+      const notes=["Batas rekap "+displayStamp(stamp.value),$("avScope").textContent,manual?"Sumber isian manual. Kolom kosong belum memiliki data.":model?.complaintScope||"Belum ada Excel kegiatan",...issues,
         "Periksa materi, dasar penugasan dan pelaksana pada slide 1–3, 5, 14 dan 15 sebelum penyajian.",
         "Jam dan lampiran menunjukkan keterisian. Kualitas substansi perlu verifikasi."];
       const bytes=excelBytes(window.XLSX,tables,notes);
-      download(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"Bahan_Anev_"+stamp.value.replace(/[-:]/g,"").replace("T","_")+".xlsx");
+      download(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),(manual?"Bahan_Anev_Manual_":"Bahan_Anev_")+stamp.value.replace(/[-:]/g,"").replace("T","_")+".xlsx");
       notice("Bahan Excel disiapkan. Lihat lembar Baca dahulu untuk cakupan dan catatan pemeriksaan.");
     }catch(e){notice("Bahan belum dapat diunduh. "+e.message);}
     finally{loading(false);render();}

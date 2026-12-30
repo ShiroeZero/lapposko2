@@ -26,9 +26,9 @@
   </script>
   <link rel="preload" href="./assets/manrope-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./assets/suramadu.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=anev-20261230">
+  <link rel="stylesheet" href="./style.css?v=isian-20261230">
   <!-- Excel reader is loaded from mirrored CDN only when user uploads a file. -->
-  <script type="module" src="./app.js?v=anev-20261230"></script>
+  <script type="module" src="./app.js?v=isian-20261230"></script>
 </head>
 <body class="is-home">
 <div class="shell">
@@ -107,7 +107,17 @@
           <span id="avPhase"></span></div>
       </section>
       <section class="av-card av-input" aria-label="Sumber data Anev">
-        <div class="av-picks">
+        <div class="av-modes" role="group" aria-label="Cara mengisi Anev">
+          <button id="avManualMode" type="button" aria-pressed="true">Isi manual</button>
+          <button id="avImportMode" type="button" aria-pressed="false">Impor Excel / PPTX</button>
+        </div>
+        <div id="avManualIntro">
+          <p>Isi kolom yang tersedia atau tempel blok angka dari Excel. Biarkan kosong jika belum diketahui. Masukkan 0 bila nihil.</p>
+          <div class="av-draft"><span id="avDraftState" role="status">Draf manual disimpan di browser ini.</span>
+            <button type="button" id="avClearDraft" disabled>Hapus draf</button>
+          </div>
+        </div>
+        <div class="av-picks" id="avPicks" hidden>
           <button type="button" id="avChoose" aria-controls="avExcel">
             <span class="av-type">XLSX</span><span><b>Impor Excel Anev</b><small id="avName">Ekspor kumulatif Posko PBM sejak 15 Oktober</small></span><span aria-hidden="true">↗</span>
           </button>
@@ -139,13 +149,15 @@
       </nav>
       <section id="avAnnual" class="av-card" hidden>
         <div class="av-kicker">Slide 4 · Januari – Desember</div><h2>Pengaduan dan pelanggaran</h2>
-        <p>Gunakan angka resmi Bidpropam atau baca grafik dari PPTX acuan. Aduan melalui QR Code termasuk dalam jumlah Dumas.</p>
+        <p>Isi Dumas, Disiplin dan KKEP per tingkat sesuai rekap resmi Bidpropam. Aduan melalui QR Code termasuk dalam jumlah Dumas.</p>
         <div id="avFields"></div>
         <p id="avAnnualNote" role="status"></p>
       </section>
       <div id="avResults"></div>
-      <details id="avGuide" class="av-card" open>
+      <div id="avEditor"></div>
+      <details id="avGuide" class="av-card">
         <summary>Data yang dibutuhkan untuk 15 slide</summary>
+        <p>Dalam mode manual, isi hanya bagian yang diperlukan. Nilai otomatis muncul saat seluruh komponen tersedia. Kosongkan angka pengganti untuk kembali ke hasil hitung. Untuk memakai file sebagai sumber terpisah, pilih Impor Excel / PPTX.</p>
         <div class="av-guide">
           <div><b>01–03 · 05 · 15</b><strong>Materi dan penugasan</strong><p>Cek sampul, 8 program, dasar Sprin, uraian tugas, ketua tim dan penutup. Pastikan DIMTAQ internal dan eksternal sesuai penugasan terakhir.</p></div>
           <div><b>04</b><strong>Rekap Bidpropam</strong><p>Siapkan Dumas, Disiplin dan KKEP Polda serta Polres tahun 2025 dan 2026, termasuk jumlah Dumas melalui QR Code. Isi di Program 5.</p></div>
@@ -155,7 +167,7 @@
           <div><b>14</b><strong>Sasaran dan pelaksana</strong><p>Cocokkan kondisi terakhir dengan sasaran hari ke-100 dan penanggung jawab. Periksa kembali arahan pimpinan sebelum paparan.</p></div>
         </div>
       </details>
-      <p class="av-foot">File diproses di perangkat ini selama halaman terbuka. Impor Anev tidak mengubah jadwal, data Keluhan tersimpan, atau file asli.</p>
+      <p class="av-foot">Draf manual tersimpan di browser ini sampai dihapus. File impor hanya diproses selama halaman terbuka. Kedua sumber terpisah dan tidak mengubah Monitoring Keluhan atau jadwal.</p>
     </div>
     <div class="wrap content" id="dailyPanel" hidden>
       <section class="upload-card" aria-labelledby="fileTitle">
